@@ -353,6 +353,16 @@
   },
   "otherSites": [
    {
+    "name": "뉴럴 클라우드 계산기",
+    "desc": "인형 능력치 · 피해량 계산하기",
+    "url": "https://pnc-dps.pages.dev/app/"
+   },
+   {
+    "name": "뉴럴 클라우드 명함 제작",
+    "desc": "게임 명함 꾸미고 저장하기",
+    "url": "https://pnc-profilecard.pages.dev/"
+   },
+   {
     "name": "뉴럴 클라우드 취향픽",
     "desc": "나만의 인형 취향표 만들기",
     "url": "https://pnc-pick.pages.dev/"
