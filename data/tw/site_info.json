@@ -352,6 +352,16 @@
   },
   "otherSites": [
    {
+    "name": "뉴럴 클라우드 계산기",
+    "desc": "計算人形屬性與傷害",
+    "url": "https://pnc-dps.pages.dev/app/"
+   },
+   {
+    "name": "뉴럴 클라우드 명함 제작",
+    "desc": "裝飾並儲存遊戲名片",
+    "url": "https://pnc-profilecard.pages.dev/"
+   },
+   {
     "name": "뉴럴 클라우드 취향픽",
     "desc": "製作屬於自己的人形喜好表",
     "url": "https://pnc-pick.pages.dev/"

@@ -352,6 +352,16 @@
   },
   "otherSites": [
    {
+    "name": "뉴럴 클라우드 계산기",
+    "desc": "Calculate Doll stats and damage",
+    "url": "https://pnc-dps.pages.dev/app/"
+   },
+   {
+    "name": "뉴럴 클라우드 명함 제작",
+    "desc": "Decorate and save an in-game profile card",
+    "url": "https://pnc-profilecard.pages.dev/"
+   },
+   {
     "name": "뉴럴 클라우드 취향픽",
     "desc": "Make your own Doll preference chart",
     "url": "https://pnc-pick.pages.dev/"
