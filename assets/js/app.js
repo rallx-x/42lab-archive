@@ -969,7 +969,7 @@ function showChoice(node,target){
  const b=data.blocks[node.choice],info=b?.choice;if(!info){target.append(error('선택지 데이터를 찾을 수 없습니다: '+node.choice));cursor++;pump();return}
  const mode=node.mode||'branch',opts=info.options||[],isAll=mode==='selectAll',isRevisit=mode==='revisit';
  const box=el('section','entry choice');box.dataset.uid=node.choice;
- box.append(el('h3','',isAll?'모든 질문을 확인하세요':isRevisit?'질문을 선택해 확인하세요':mode==='branch'?'선택지 · 다른 갈래도 볼 수 있습니다':'선택지를 골라 진행하세요'));
+ box.append(el('h3','',L(isAll?'모든 질문을 확인하세요':isRevisit?'질문을 선택해 확인하세요':mode==='branch'?'선택지 · 다른 갈래도 볼 수 있습니다':'선택지를 골라 진행하세요')));
  const area=el('div','choice-output'),gate=el('p','choice-note status','선택해야 다음 대화로 진행합니다.');
  const chosen=new Set(),controls=[],paths=new Map();
  function renderParts(parts,holder){
@@ -1024,7 +1024,7 @@ function showChoice(node,target){
    set('choices.'+current+'.'+node.choice,[...chosen]);refreshPositions();
   };
  });
- const viewAll=el('button','choice-view-all','전부 보기');viewAll.type='button';box.append(viewAll);
+ const viewAll=el('button','choice-view-all',L('전부 보기'));viewAll.type='button';box.append(viewAll);
  viewAll.onclick=()=>{
   // Render every branch in the normal reading stream (not a limited-height preview).
   // A choice is shown once, with each branch's dialogue/action in its original order.
@@ -1724,7 +1724,7 @@ function renderEffects(){
    const fxDolls=(x.dolls||[]).length<=FX_DOLL_MAX?(x.dolls||[]):[];/* 여러 인형이 같이 쓰는 공통 효과는 인형 칩 빼기 */
    if(fxDolls.length||x.algo){const w=el('div','tip-dolls');
     for(const h of fxDolls){const d=byHero.get(+h);if(!d)continue;const b=el('button','doll-chip link tip-doll');b.type='button';b.append(ic('user'),document.createTextNode(' '+d.name));b.onclick=()=>showDoll(d.voiceKey,{part:'skill'});w.append(b)}
-    if(x.algo){const b=el('button','doll-chip link tip-doll','알고리즘');b.type='button';b.onclick=()=>showAlgos();w.append(b)}
+    if(x.algo){const b=el('button','doll-chip link tip-doll',L('알고리즘'));b.type='button';b.onclick=()=>showAlgos();w.append(b)}
     body.append(w)}
    c.append(top,body);list.append(c)}
   if(rows.length>400)list.append(el('p','load-note','처음 400개만 보여요. 기록 찾기로 좁혀 보세요.'));
@@ -1768,7 +1768,7 @@ function renderFairy(){
  if(fairyTab==='info'){
   const sp=sprite();
   // 스킬 (등급 C · B · A · S 단추)
-  const ss=el('section','fy-sec');const sh=el('div','fy-sec-head');sh.append(el('h3','',sp.name+' · 스킬 '+sp.skills.length));
+  const ss=el('section','fy-sec');const sh=el('div','fy-sec-head');sh.append(el('h3','',sp.name+' · '+L('스킬')+' '+sp.skills.length));
   const rb=el('div','fy-rar');D.rarity.slice().sort((a,b)=>a.level-b.level).forEach(r=>{const b=el('button','fy-rar-b '+RAR_CLS[r.level-1]+(r.level===fairyRar?' on':''));b.type='button';b.append(el('b','',r.name),el('small','',r.rate+'%'));b.onclick=()=>{fairyRar=r.level;set('fairyRar',r.level);renderFairy()};rb.append(b)});
   sh.append(rb);ss.append(sh,el('p','load-note','스킬은 등급(C · B · A · S)에 따라 수치가 달라요. 단추 아래 숫자는 게임에 표시된 등급 확률이에요. 「고유」는 이 성령만의 스킬이에요.'));
   const g=el('div','fy-skills');sp.skills.filter(x=>x.special).concat(sp.skills.filter(x=>!x.special)).forEach(x=>g.append(skillCard(x,fairyRar)));ss.append(g);host.append(ss);
@@ -1888,7 +1888,7 @@ async function showOasis({push=true,cat=null}={}){
  const iname=i=>D.items?.[i]?.[0]||i;
  const chip=(i,n,pre)=>{const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',(pre||'')+iname(i)));if(n!=null)c.append(el('span','item-chip-n',(typeof n==='number'?'×'+fmt(n):n)));return c};
  const chips=obj=>{const w=el('span','fy-cost');for(const [i,n] of Object.entries(obj||{}))w.append(chip(i,n));return w};
- const hm=sec=>{const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return (h?h+'시간 ':'')+(m?m+'분':'')||'0분'};
+ const hm=sec=>{const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return ((h?h+'시간 ':'')+(m?m+'분':'')).trim()||'0분'};
  const list=el('div','oa-list');host.append(list);
  const draw=()=>{const q=dnorm(si.value.trim());list.replaceChildren();
   if(oasisTab==='factory'){let n=0;
