@@ -16,7 +16,13 @@
 | 작은 그림 | `npic_<이름>.png` (GetCharacterSmallPicPath) | 16LAB 「카드」 역할 후보 (구도 일정한지 확인) |
 | 머리 아이콘 | `heroheadicon` (마인드 조각 선택지 등) | 인형 얼굴 정사각형 후보 |
 
-## 순서
+## 작업 흐름 (사용자 정함, 2026-12-04)
+1. **클라이언트에서 추출** (사용자 · PC): 스탠딩 · 표정 · 작은 그림 번들
+2. **값 맞추기** (Claude): 게임 얼굴 값 / 얼굴 인식 / 어림으로 그림마다 [가운데 x, 가운데 y, 한 변] → `tools/faces.json` + 프사 생성
+3. **확인 · 개별 수정** (사용자): 확인 · 고치기 페이지에서 원 옮기고 크기 조절 → 「고친 것 복사」
+4. **수치 확인 후 다시 넣기** (Claude): `tools/face_fix.json` 반영 → 고친 그림만 다시 자르기 → `image_map.json` · 배포
+
+## 세부 순서
 1. **(PC · 저녁)** 샘플 번들 몇 개 받기: `florence_avg` · `sueyoi_avg` 의 `lpic_*_avg.ab` + 그 폴더의 `Face/` 번들 + `npic_` · `heroheadicon` 번들
 2. 샘플로 확인: avgFacePos/Size 가 채워져 있는지 · 표정 그림이 얼굴 부분만인지 · npic/heroheadicon 구도
 3. 방식 고르기 — 우선순위 **손으로 고친 값 > 게임 얼굴 값(avgFace) > 카드형 그림(npic · heroheadicon) > 얼굴 인식 > 머리 위치 어림**
