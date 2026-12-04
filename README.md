@@ -1,3 +1,15 @@
+# 42LAB Archive · 42LAB 기록 열람실
+
+**https://42lab-archive.pages.dev/**
+
+소녀전선: 뉴럴 클라우드(Girls' Frontline: Neural Cloud) 비공식 팬 아카이브 — 스토리 뷰어 · 인형 도감 · 스킬 · 효과 사전 · 육성 계산.
+Unofficial fan archive for Girls' Frontline: Neural Cloud (Project Neural Cloud) — story viewer, Doll database, skills, effects and growth calculator.
+한국어 · 日本語 · English · 繁體中文 · 简体中文
+
+비공식 팬 아카이브이며 MICA Team, Sunborn과 무관합니다. 게임 텍스트와 아트의 권리는 원저작자에게 있습니다.
+
+---
+
 # 42LAB 기록 열람실 v0.9.12
 
 - 탭 이름 //:_42LAB_ARCV, 탭 아이콘, 헤더 42LAB 문양(테마별 색)
