@@ -623,7 +623,7 @@ function renderLanding(host){
  const chip=(label,href,cls='')=>{const a=el(href?'a':'span','home-chip'+(cls?' '+cls:'')+(href?'':' disabled'),label);if(href){a.href=href;a.target='_blank';a.rel='noopener'}chips.append(a)};
  for(const s of home.otherSites||[])chip(s.name+(s.url?'':' · 준비 중'),s.url||'');
  chips.append(el('span','home-chip-sep','│'));
- chip('피드백 폼',feedbackURL()||fb.form||'','primary');chip('X '+(fb.xHandle||''),fb.x||'');if(fb.email)chip(fb.email,'mailto:'+fb.email);
+ chip('피드백 폼',feedbackURL()||fb.form||'','primary');if(fb.email)chip(fb.email,'mailto:'+fb.email);
  ext.append(chips);host.append(ext);
  // 공지 (리스트)
  const notice=landingCard('home-notice','공지','menu');const list=el('div','notice-list');
@@ -661,7 +661,7 @@ function feedbackLinks(){
  const fb=siteInfo?.home?.feedback||{};
  const form=el('a','home-link primary');form.href=feedbackURL()||fb.form||'#';form.target='_blank';form.rel='noopener';form.append(el('strong','','피드백 폼'),el('small','','오류 · 오탈자 · 기능 제안은 폼으로 먼저 보내 주세요.'));
  const contact=el('div','home-contact');contact.append(el('div','home-contact-label','개인 연락처'));
- const x=el('a','home-link');x.href=fb.x||'#';x.target='_blank';x.rel='noopener';x.append(el('strong','','X '+(fb.xHandle||'')),el('small','',fb.x?fb.x.replace(/^https?:\/\//,''):''));contact.append(x);
+ 
  if(fb.email){const m=el('a','home-link');m.href='mailto:'+fb.email;m.append(el('strong','','이메일'),el('small','',fb.email));contact.append(m)}
  contact.append(el('p','home-contact-note','되도록이면 피드백 사항은 피드백 폼으로 제출 부탁드리겠습니다.'));
  return [form,contact];

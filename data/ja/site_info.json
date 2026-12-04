@@ -2,7 +2,7 @@
  "schema": "42lab-site-info/0.2",
  "footer": [
   "非公式のファンアーカイブであり、MICA Team・Sunbornとは関係ありません。ゲームのテキストとアートの権利は原著作者に帰属します。",
-  "ⓒSunborn Network Technology Co., Ltd. / MICA Team | 制作 X @BPT2xNoa"
+  "ⓒSunborn Network Technology Co., Ltd. / MICA Team"
  ],
  "languages": [
   "ko",
@@ -222,7 +222,7 @@
     "グローバルサーバーに文章がない人形4人（ハヴォック、オリヴィア、イノーラ、エニアック）に関する文章は、全文をClaude（AI）で翻訳しました。",
     "そのため、一部のキャラクターの説明や口調が不自然な場合があります。修正のご要望やご報告は、メインページのGoogleフォームで受け付けています。",
     "ほとんどの不具合報告やお問い合わせはGoogleフォームで受け付けています。",
-    "一部の特別なお問い合わせは、X（旧Twitter）@BPT2xNoa へのAskまたはDMでお送りいただければ、できる限り対応します。",
+    "一部の特別なお問い合わせは、rallentandox.x@gmail.com までメールでお送りいただければ、できる限り対応いたします。",
     "ありがとうございます。"
    ]
   },
@@ -305,8 +305,6 @@
   },
   "feedback": {
    "form": "https://forms.gle/Qpm366A2ZY7m77VX7",
-   "x": "https://x.com/BPT2xNoa",
-   "xHandle": "@BPT2xNoa",
    "prefill": {
     "base": "https://docs.google.com/forms/d/e/1FAIpQLSdEKEWcJOLX3Lp97301iYnZcEaPGUI5M3sMqNV1OsXdIx7uCA/viewform",
     "language": "entry.1183328224",

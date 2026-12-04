@@ -2,7 +2,7 @@
  "schema": "42lab-site-info/0.2",
  "footer": [
   "本站为非官方粉丝存档，与 MICA Team、Sunborn 无关。游戏文本与美术的权利归原著作权人所有。",
-  "ⓒSunborn Network Technology Co., Ltd. / MICA Team | 制作 X @BPT2xNoa"
+  "ⓒSunborn Network Technology Co., Ltd. / MICA Team"
  ],
  "languages": [
   "ko",
@@ -221,7 +221,7 @@
     "国际服没有文本的 4 名人形（赫瓦可、莉维雅、依诺拉、埃妮阿克）的相关内容，在韩、日、英版本中由 Claude（AI）翻译；简体中文为国服原文。",
     "因此，部分角色的说明或语气可能不够自然。修改意见与反馈可通过主页的 Google 表单提交。",
     "大部分错误反馈与咨询都可通过 Google 表单提交。",
-    "部分特殊咨询可通过 X（原推特）@BPT2xNoa 的提问箱或私信联系，我会尽力处理。",
+    "部分特殊咨询可发送邮件至 rallentandox.x@gmail.com，我会尽力处理。",
     "谢谢。"
    ]
   },
@@ -304,8 +304,6 @@
   },
   "feedback": {
    "form": "https://forms.gle/Qpm366A2ZY7m77VX7",
-   "x": "https://x.com/BPT2xNoa",
-   "xHandle": "@BPT2xNoa",
    "prefill": {
     "base": "https://docs.google.com/forms/d/e/1FAIpQLSdEKEWcJOLX3Lp97301iYnZcEaPGUI5M3sMqNV1OsXdIx7uCA/viewform",
     "language": "entry.1183328224",
