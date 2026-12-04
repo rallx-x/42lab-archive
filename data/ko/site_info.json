@@ -2,7 +2,7 @@
  "schema": "42lab-site-info/0.2",
  "footer": [
   "비공식 팬 아카이브이며 MICA Team, Sunborn과 무관합니다. 게임 텍스트와 아트의 권리는 원저작자에게 있습니다.",
-  "ⓒSunborn Network Technology Co., Ltd. / MICA Team | 제작 X @BPT2xNoa"
+  "ⓒSunborn Network Technology Co., Ltd. / MICA Team"
  ],
  "languages": [
   "ko",
@@ -306,8 +306,6 @@
   },
   "feedback": {
    "form": "https://forms.gle/Qpm366A2ZY7m77VX7",
-   "x": "https://x.com/BPT2xNoa",
-   "xHandle": "@BPT2xNoa",
    "prefill": {
     "base": "https://docs.google.com/forms/d/e/1FAIpQLSdEKEWcJOLX3Lp97301iYnZcEaPGUI5M3sMqNV1OsXdIx7uCA/viewform",
     "language": "entry.1183328224",

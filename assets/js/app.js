@@ -623,7 +623,7 @@ function renderLanding(host){
  const chip=(label,href,cls='')=>{const a=el(href?'a':'span','home-chip'+(cls?' '+cls:'')+(href?'':' disabled'),label);if(href){a.href=href;a.target='_blank';a.rel='noopener'}chips.append(a)};
  for(const s of home.otherSites||[])chip(s.name+(s.url?'':' · 준비 중'),s.url||'');
  chips.append(el('span','home-chip-sep','│'));
- chip('피드백 폼',feedbackURL()||fb.form||'','primary');chip('X '+(fb.xHandle||''),fb.x||'');if(fb.email)chip(fb.email,'mailto:'+fb.email);
+ chip('피드백 폼',feedbackURL()||fb.form||'','primary');if(fb.email)chip(fb.email,'mailto:'+fb.email);
  ext.append(chips);host.append(ext);
  // 공지 (리스트)
  const notice=landingCard('home-notice','공지','menu');const list=el('div','notice-list');
@@ -635,7 +635,8 @@ function renderLanding(host){
   notice.querySelector('.home-card-head').append(b)}
  if(!notices.length)list.append(el('p','bm-empty',siteInfo?'등록된 공지가 없습니다.':'공지를 불러오는 중…'));
  for(const n of notices){const b=el('button','notice-row'+(n.pinned?' pinned':''));b.type='button';b.append((()=>{const s=el('span','notice-pin');if(n.pinned)s.append(ic('pin'));return s})(),el('span','notice-date',noticeDate(n)),el('span','notice-title',n.title||''));b.onclick=()=>openNotice(n);list.append(b)}
- notice.append(list);
+ const fbA=el('a','home-link primary notice-feedback');fbA.href=feedbackURL()||fb.form||'#';fbA.target='_blank';fbA.rel='noopener';fbA.append(el('strong','','피드백 폼'),el('small','','오류 · 오탈자 · 기능 제안은 폼으로 먼저 보내 주세요.'));
+ notice.append(fbA,list);
  // 생일 달력 (PC만)
  const cal=landingCard('home-birthday','생일');renderBirthday(cal);
  // 외부 URL · 피드백 · 연락처 (PC만) — 한 칸에서 ‹ › 로 쪽 넘김 (v0.12.21)
@@ -643,8 +644,7 @@ function renderLanding(host){
  const sites=el('div','home-page');
  for(const s of home.otherSites||[]){const a=el(s.url?'a':'div','home-link'+(s.url?'':' disabled'));if(s.url){a.href=s.url;a.target='_blank';a.rel='noopener'}a.append(el('strong','',s.name),el('small','',s.url?(s.desc||''):(s.desc?s.desc+' · ':'')+'준비 중'));sites.append(a)}
  if(!(home.otherSites||[]).length)sites.append(el('p','bm-empty','준비 중'));
- const fbPage=el('div','home-page');fbPage.append(...feedbackLinks());
- side.append(pagedCard('home-other',[['외부 URL',sites],['피드백 · 연락처',fbPage]]));
+ const other=landingCard('home-other','외부 URL');other.append(sites);side.append(other);
  wrap.append(notice,cal,side);host.append(wrap);
 }
 function sortedNotices(){return (siteInfo?.notices||[]).map((n,i)=>[n,i]).sort(([a,i],[b,j])=>(b.pinned===true)-(a.pinned===true)||String(b.date||'').localeCompare(String(a.date||''))||i-j).map(([n])=>n)}
@@ -655,11 +655,13 @@ function maybePopup(){
  const show=()=>{if($('#infoDialog').open)return;openNotice(n);$('#infoDialog').addEventListener('close',()=>set('popupSeen.'+n.id,true),{once:true})};
  const w=$('#welcome');if(w&&w.open)w.addEventListener('close',()=>setTimeout(show,250),{once:true});else show();
 }
+// 문의 창: 머리줄 편지 단추 · 바닥글 단추에서 (구글 폼 응답 · 이메일은 개발자만 봄)
+function openContact(){openInfo({title:'문의 · 피드백',items:[]});const b=$('#infoBody');b.append(el('p','contact-intro','오류 제보 · 오탈자 · 기능 제안 · 자료 제보 · 협업 문의 모두 환영해요. 보내 주신 내용은 개발자만 확인해요.'));const box=el('div','popup-links');box.append(...feedbackLinks());b.append(box)}
 function feedbackLinks(){
  const fb=siteInfo?.home?.feedback||{};
  const form=el('a','home-link primary');form.href=feedbackURL()||fb.form||'#';form.target='_blank';form.rel='noopener';form.append(el('strong','','피드백 폼'),el('small','','오류 · 오탈자 · 기능 제안은 폼으로 먼저 보내 주세요.'));
  const contact=el('div','home-contact');contact.append(el('div','home-contact-label','개인 연락처'));
- const x=el('a','home-link');x.href=fb.x||'#';x.target='_blank';x.rel='noopener';x.append(el('strong','','X '+(fb.xHandle||'')),el('small','',fb.x?fb.x.replace(/^https?:\/\//,''):''));contact.append(x);
+ 
  if(fb.email){const m=el('a','home-link');m.href='mailto:'+fb.email;m.append(el('strong','','이메일'),el('small','',fb.email));contact.append(m)}
  contact.append(el('p','home-contact-note','되도록이면 피드백 사항은 피드백 폼으로 제출 부탁드리겠습니다.'));
  return [form,contact];
@@ -1177,7 +1179,7 @@ function showOpenError(id,e){
 function goHome(){$('#search').value='';showHome(null)}
 window.addEventListener('popstate',e=>{if(!index)return;const st=e.state;restoreRoute().then(()=>{if(parseRoute().type!=='episode')restoreScroll(st)})});
 window.addEventListener('hashchange',()=>{if(index)restoreRoute()});
-$('#homeBtn').onclick=goHome;$('#back').onclick=()=>{const n=episodeNeighbors(current);if(n.groupId||n.dorm)backToChapter(n);else goHome()};$('#resumeBtn').onclick=resume;$('#shareBtn').onclick=()=>{const r=parseRoute();const t=r.type==='episode'?$('#epTitle')?.textContent:r.type==='doll'?$('.doll-name')?.textContent:'';shareNow(t||'')};$('#userBtn').onclick=openUser;$('#userClose').onclick=()=>$('#userDialog').close();$('#userBack').onclick=()=>selectUserPage('root');document.querySelectorAll('[data-user-page]').forEach(b=>b.onclick=()=>selectUserPage(b.dataset.userPage));$('#bmToggle').onclick=()=>{if(current)toggleBookmark(current)};
+$('#homeBtn').onclick=goHome;$('#back').onclick=()=>{const n=episodeNeighbors(current);if(n.groupId||n.dorm)backToChapter(n);else goHome()};$('#resumeBtn').onclick=resume;$('#shareBtn').onclick=()=>{const r=parseRoute();const t=r.type==='episode'?$('#epTitle')?.textContent:r.type==='doll'?$('.doll-name')?.textContent:'';shareNow(t||'')};$('#userBtn').onclick=openUser;$('#contactBtn')&&($('#contactBtn').onclick=openContact);$('#userClose').onclick=()=>$('#userDialog').close();$('#userBack').onclick=()=>selectUserPage('root');document.querySelectorAll('[data-user-page]').forEach(b=>b.onclick=()=>selectUserPage(b.dataset.userPage));$('#bmToggle').onclick=()=>{if(current)toggleBookmark(current)};
 // Settings: quick controls and independent subpages.
 const settings=$('#settings');let settingsPage='root';
 const fontValues={fontSize:[14,16,18,20,22,24],letterSpacing:[0,.5,1,1.5,2],lineHeight:[140,160,180,200]};
@@ -1210,6 +1212,7 @@ function renderFooter(info){
  (info.footer||[]).forEach(t=>{const p=el('p','');const m=t.match(/@([A-Za-z0-9_]+)/);
   if(m){p.append(document.createTextNode(t.slice(0,m.index)));const a=el('a','footer-x',m[0]);a.href='https://x.com/'+m[1];a.target='_blank';a.rel='noopener';p.append(a,document.createTextNode(t.slice(m.index+m[0].length)))}else p.textContent=t;
   top.append(p)});
+ const em=siteInfo?.home?.feedback?.email;if(em){const p=el('p','footer-mail');p.append(el('span','','문의'),document.createTextNode(' : '));const a=el('a','footer-x',em);a.href='mailto:'+em;p.append(a);top.append(p)}
  f.append(top);
 }
 function openInfo(pg){

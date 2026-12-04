@@ -550,7 +550,7 @@ html,body{overflow-x:hidden}
 
 /* v0.9.5 아이콘 (assets/icons, 모양만 따서 글자색으로 칠함) */
 .ic{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.14em;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-.ic-user{--ic:url(../icons/user.png)}.ic-share{--ic:url(../icons/share.png)}.ic-settings{--ic:url(../icons/settings.png)}.ic-volume{--ic:url(../icons/volume.png)}
+.ic-user{--ic:url(../icons/user.png)}.ic-share{--ic:url(../icons/share.png)}.ic-settings{--ic:url(../icons/settings.png)}.ic-mail{--ic:url(../icons/mail.png)}.ic-volume{--ic:url(../icons/volume.png)}
 .ic-menu{--ic:url(../icons/menu.png)}.ic-close{--ic:url(../icons/close.png)}.ic-check{--ic:url(../icons/check.png)}
 .ic-lock{--ic:url(../icons/lock.png)}.ic-unlock{--ic:url(../icons/unlock.png)}.ic-expand{--ic:url(../icons/expand.png)}
 .ic-music{--ic:url(../icons/music.png)}.ic-play{--ic:url(../icons/play.png)}.ic-pause{--ic:url(../icons/pause.png)}
@@ -1841,3 +1841,12 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 .grow-go .fy-link{margin-top:0;font-size:13px;padding:5px 12px}
 .grow2 .stats-wrap{grid-template-columns:1fr}
 .grow2 .stats-bonus{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+
+.footer-contact{margin-top:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.footer-contact:hover{border-color:var(--accent);color:var(--accent)}
+.contact-intro{margin:0 0 12px;color:var(--sub);font-size:13px;line-height:1.7}
+@media(max-width:480px){.tools{gap:4px}.tools .icon-btn{width:34px;height:34px}.tools .icon-btn .ic{font-size:17px}}
+@media(max-width:360px){#contactBtn{display:none}}
+@media(max-width:480px){.top .brand{min-width:0;flex:0 1 auto;overflow:hidden}.top .brand>*{min-width:0}.top .brand strong,.top .brand-over,.top .brand-under{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.top .tools{flex:none;margin-left:auto}}
+.notice-feedback{margin:0 0 10px;padding:10px 14px}.notice-feedback small{display:block}
+.footer-mail{margin-top:2px}

@@ -2,7 +2,7 @@
  "schema": "42lab-site-info/0.2",
  "footer": [
   "An unofficial fan archive, not affiliated with MICA Team or Sunborn. All rights to the game text and art belong to their original owners.",
-  "ⓒSunborn Network Technology Co., Ltd. / MICA Team | Made by X @BPT2xNoa"
+  "ⓒSunborn Network Technology Co., Ltd. / MICA Team"
  ],
  "languages": [
   "ko",
@@ -305,8 +305,6 @@
   },
   "feedback": {
    "form": "https://forms.gle/Qpm366A2ZY7m77VX7",
-   "x": "https://x.com/BPT2xNoa",
-   "xHandle": "@BPT2xNoa",
    "prefill": {
     "base": "https://docs.google.com/forms/d/e/1FAIpQLSdEKEWcJOLX3Lp97301iYnZcEaPGUI5M3sMqNV1OsXdIx7uCA/viewform",
     "language": "entry.1183328224",
