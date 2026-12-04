@@ -655,6 +655,8 @@ function maybePopup(){
  const show=()=>{if($('#infoDialog').open)return;openNotice(n);$('#infoDialog').addEventListener('close',()=>set('popupSeen.'+n.id,true),{once:true})};
  const w=$('#welcome');if(w&&w.open)w.addEventListener('close',()=>setTimeout(show,250),{once:true});else show();
 }
+// 문의 창: 머리줄 편지 단추 · 바닥글 단추에서 (구글 폼 응답 · 이메일은 개발자만 봄)
+function openContact(){openInfo({title:'문의 · 피드백',items:[]});const b=$('#infoBody');b.append(el('p','contact-intro','오류 제보 · 오탈자 · 기능 제안 · 자료 제보 · 협업 문의 모두 환영해요. 보내 주신 내용은 개발자만 확인해요.'));const box=el('div','popup-links');box.append(...feedbackLinks());b.append(box)}
 function feedbackLinks(){
  const fb=siteInfo?.home?.feedback||{};
  const form=el('a','home-link primary');form.href=feedbackURL()||fb.form||'#';form.target='_blank';form.rel='noopener';form.append(el('strong','','피드백 폼'),el('small','','오류 · 오탈자 · 기능 제안은 폼으로 먼저 보내 주세요.'));
@@ -1177,7 +1179,7 @@ function showOpenError(id,e){
 function goHome(){$('#search').value='';showHome(null)}
 window.addEventListener('popstate',e=>{if(!index)return;const st=e.state;restoreRoute().then(()=>{if(parseRoute().type!=='episode')restoreScroll(st)})});
 window.addEventListener('hashchange',()=>{if(index)restoreRoute()});
-$('#homeBtn').onclick=goHome;$('#back').onclick=()=>{const n=episodeNeighbors(current);if(n.groupId||n.dorm)backToChapter(n);else goHome()};$('#resumeBtn').onclick=resume;$('#shareBtn').onclick=()=>{const r=parseRoute();const t=r.type==='episode'?$('#epTitle')?.textContent:r.type==='doll'?$('.doll-name')?.textContent:'';shareNow(t||'')};$('#userBtn').onclick=openUser;$('#userClose').onclick=()=>$('#userDialog').close();$('#userBack').onclick=()=>selectUserPage('root');document.querySelectorAll('[data-user-page]').forEach(b=>b.onclick=()=>selectUserPage(b.dataset.userPage));$('#bmToggle').onclick=()=>{if(current)toggleBookmark(current)};
+$('#homeBtn').onclick=goHome;$('#back').onclick=()=>{const n=episodeNeighbors(current);if(n.groupId||n.dorm)backToChapter(n);else goHome()};$('#resumeBtn').onclick=resume;$('#shareBtn').onclick=()=>{const r=parseRoute();const t=r.type==='episode'?$('#epTitle')?.textContent:r.type==='doll'?$('.doll-name')?.textContent:'';shareNow(t||'')};$('#userBtn').onclick=openUser;$('#contactBtn')&&($('#contactBtn').onclick=openContact);$('#userClose').onclick=()=>$('#userDialog').close();$('#userBack').onclick=()=>selectUserPage('root');document.querySelectorAll('[data-user-page]').forEach(b=>b.onclick=()=>selectUserPage(b.dataset.userPage));$('#bmToggle').onclick=()=>{if(current)toggleBookmark(current)};
 // Settings: quick controls and independent subpages.
 const settings=$('#settings');let settingsPage='root';
 const fontValues={fontSize:[14,16,18,20,22,24],letterSpacing:[0,.5,1,1.5,2],lineHeight:[140,160,180,200]};
@@ -1210,6 +1212,7 @@ function renderFooter(info){
  (info.footer||[]).forEach(t=>{const p=el('p','');const m=t.match(/@([A-Za-z0-9_]+)/);
   if(m){p.append(document.createTextNode(t.slice(0,m.index)));const a=el('a','footer-x',m[0]);a.href='https://x.com/'+m[1];a.target='_blank';a.rel='noopener';p.append(a,document.createTextNode(t.slice(m.index+m[0].length)))}else p.textContent=t;
   top.append(p)});
+ const cb=el('button','footer-contact');cb.type='button';cb.append(ic('mail'),el('span','','문의 · 피드백 · 협업'));cb.onclick=openContact;top.append(cb);
  f.append(top);
 }
 function openInfo(pg){
