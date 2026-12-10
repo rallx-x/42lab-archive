@@ -140,7 +140,7 @@
 
 ## ALL IN ONE 계획 (2026-12-10)
 사설 사이트를 42LAB 밑 폴더(예 /pick/ · /card/ · /dps/)로 합치기 — **먼저 사이트별로 언어 추가 · 편의성 개선 → 그다음 합치기**
-- 저장소 (전부 GitHub rallx-x): pnc-dps(계산기) · pnc-profile(명함) · pnc-pick(취향픽) · pnc-doll-card(인형증) · pnc-bg-card(보드게임 TCG 카드) · pnc-bg-chess(보드게임 말) · pnc-chara(?) · pnc-wiki(?)
+- 저장소 (전부 GitHub rallx-x): pnc-dps(계산기) · pnc-profile(명함) · pnc-pick(취향픽) · pnc-doll-card(인형증) · pnc-bg-card(보드게임 TCG 카드) · pnc-bg-chess(보드게임 말) · pnc-chara(캐릭터 소개) · pnc-wiki(위키)
 - 합칠 때: 42LAB 머리줄 · 메뉴 · 바닥글 · 5개 언어 공통, 메뉴에 「도구」 카테고리, 예전 주소는 새 주소로 이동(_redirects)
 - 주의: 브라우저 저장(localStorage)은 주소별 → 취향픽 · 인형증 · 명함 등은 내보내기/가져오기 또는 자동 이전 장치 필요
 - 그림 · 보이스 · BGM 창고(pnc-item · 42lab-illust · voice · bgm)는 그대로
