@@ -10,7 +10,7 @@
 | pnc-pick | 취향픽 | /pick/ | pnc-pick.md | |
 | pnc-doll-card | 인형증 | /doll-card/ | pnc-doll-card.md | |
 | pnc-bg-card | 보드게임 TCG 카드 | /bg-card/ | pnc-bg-card.md | ✔ 끝 (v0.8.0 · handoff/pnc-bg-card.md) |
-| pnc-bg-chess | 보드게임 플레이어 말 | /bg-chess/ | pnc-bg-chess.md | |
+| pnc-bg-chess | 보드게임 플레이어 말 | /bg-chess/ | pnc-bg-chess.md | ⏳ 준비 중 (v0.1.8 · 남은 일: 언어 · 테마 · 머리줄 분리 · 저장 키 · 백업 · 검색 · 휴대폰 — handoff/pnc-bg-chess.md) |
 | pnc-chara | 캐릭터 소개 | /chara/ 또는 42LAB 인형 페이지와 합침 | pnc-chara.md | |
 | pnc-wiki | 위키 | /wiki/ 또는 42LAB 효과 사전 등과 합침 | pnc-wiki.md | |
 
