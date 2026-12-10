@@ -3,16 +3,16 @@
 사설 사이트를 42LAB(`42lab-archive.pages.dev`) 밑 폴더로 합치기 전에, **사이트(채팅)별로 먼저 다듬는다.**
 각 채팅에는 이 파일의 「공통 체크리스트」 + 그 사이트 파일(`<저장소>.md`)을 붙여 넣고 시작.
 
-| 저장소 | 사이트 | 합친 뒤 주소(안) | 파일 |
-|---|---|---|---|
-| pnc-dps | 뉴럴 클라우드 계산기 | /dps/ | pnc-dps.md |
-| pnc-profile | 명함 제작 | /profile/ | pnc-profile.md |
-| pnc-pick | 취향픽 | /pick/ | pnc-pick.md |
-| pnc-doll-card | 인형증 | /doll-card/ | pnc-doll-card.md |
-| pnc-bg-card | 보드게임 TCG 카드 | /bg-card/ | pnc-bg-card.md |
-| pnc-bg-chess | 보드게임 플레이어 말 | /bg-chess/ | pnc-bg-chess.md |
-| pnc-chara | 캐릭터 소개 | /chara/ 또는 42LAB 인형 페이지와 합침 | pnc-chara.md |
-| pnc-wiki | 위키 | /wiki/ 또는 42LAB 효과 사전 등과 합침 | pnc-wiki.md |
+| 저장소 | 사이트 | 합친 뒤 주소(안) | 파일 | 준비 |
+|---|---|---|---|---|
+| pnc-dps | 뉴럴 클라우드 계산기 | /dps/ | pnc-dps.md | |
+| pnc-profile | 명함 제작 | /profile/ | pnc-profile.md | |
+| pnc-pick | 취향픽 | /pick/ | pnc-pick.md | |
+| pnc-doll-card | 인형증 | /doll-card/ | pnc-doll-card.md | |
+| pnc-bg-card | 보드게임 TCG 카드 | /bg-card/ | pnc-bg-card.md | ✔ 끝 (v0.8.0 · handoff/pnc-bg-card.md) |
+| pnc-bg-chess | 보드게임 플레이어 말 | /bg-chess/ | pnc-bg-chess.md | |
+| pnc-chara | 캐릭터 소개 | /chara/ 또는 42LAB 인형 페이지와 합침 | pnc-chara.md | |
+| pnc-wiki | 위키 | /wiki/ 또는 42LAB 효과 사전 등과 합침 | pnc-wiki.md | |
 
 ## 공통 체크리스트 (모든 사이트)
 - [ ] **언어 5개** — 42LAB 과 같은 방식: 한국어 원문 + 번역 표(ko · ja · en · tw · zh), 언어 이름 · 순서 같게, 주소는 `/ja/` `/en/` `/tw/` `/zh/`
