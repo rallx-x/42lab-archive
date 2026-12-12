@@ -1851,3 +1851,6 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 .notice-feedback{margin:0 0 10px;padding:10px 14px}.notice-feedback small{display:block}
 .footer-mail{margin-top:2px}
 .home-grid.no-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:750px){.home-grid.no-side{grid-template-columns:1fr}}
+.grp-switch{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
+.grp-tab{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.grp-tab.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);cursor:default}

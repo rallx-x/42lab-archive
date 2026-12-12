@@ -848,25 +848,28 @@ function renderArchiveMenu(){
  // v0.10.0 인형 기록
  const dollLink=el('button','archive-menu-link archive-menu-home archive-menu-dolls','인형 기록');dollLink.type='button';dollLink.onclick=()=>{closeArchiveMenu();$('#search').value='';showDolls()};host.append(dollLink);
  {const sec=el('button','archive-menu-section archive-menu-section-link','자료실');sec.type='button';sec.onclick=()=>{closeArchiveMenu();$('#search').value='';showArchive()};host.append(sec)}
- const recFill=box=>{const put=()=>{box.replaceChildren();for(const t of (wrData?.types||[]).filter(t=>t.id)){const n=(wrData.records||[]).filter(r=>r.type===t.id).length;if(!n)continue;const link=el('button','archive-menu-chapter',t.name);link.type='button';link.onclick=()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:String(t.id)})};box.append(link)}};
-  if(wrData)put();else loadRecords().then(put).catch(()=>{})};
- host.append(foldRow('시계 기록',()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:'0'})},recFill,'archive-menu-top'));
- // v1.8.2 자료실 칸마다 ▶ 펼치기 (세부 분류 바로가기). 데이터가 필요한 칸은 펼칠 때 불러옴
  const subLink=(box,name,go)=>{const link=el('button','archive-menu-chapter',name);link.type='button';link.onclick=()=>{closeArchiveMenu();$('#search').value='';go()};box.append(link)};
  const lazyFill=(load,put)=>box=>{const run=d=>{box.replaceChildren();put(box,d)};load().then(run).catch(()=>{})};
  const go=f=>()=>{closeArchiveMenu();$('#search').value='';f()};
- host.append(foldRow('로딩 팁',go(()=>showTips()),box=>{for(const [g,n] of TIP_GROUPS.filter(([g])=>g!=='all'))subLink(box,n,()=>showTips({cat:g}))},'archive-menu-top'));
+ const recFill=box=>{const put=()=>{box.replaceChildren();for(const t of (wrData?.types||[]).filter(t=>t.id)){const n=(wrData.records||[]).filter(r=>r.type===t.id).length;if(!n)continue;const link=el('button','archive-menu-chapter',t.name);link.type='button';link.onclick=()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:String(t.id)})};box.append(link)}};
+  if(wrData)put();else loadRecords().then(put).catch(()=>{})};
+ host.append(foldRow('시계 기록',()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:'0'})},box=>{const recBox=el('div');box.append(recBox);recFill(recBox);box.append(foldRow('로딩 팁',go(()=>showTips()),b2=>{for(const [g,n] of TIP_GROUPS.filter(([g])=>g!=='all'))subLink(b2,n,()=>showTips({cat:g}))},'archive-menu-sub'))},'archive-menu-top'));
+ // v1.8.2 자료실 칸마다 ▶ 펼치기 (세부 분류 바로가기). 데이터가 필요한 칸은 펼칠 때 불러옴
  host.append(foldRow('아이템',go(()=>showItems()),box=>{for(const [pg,n] of ITEM_PAGES.filter(([pg])=>pg!==0))subLink(box,n,()=>showItems({cat:String(pg)}))},'archive-menu-top'));
- host.append(foldRow('알고리즘',go(()=>showAlgos()),lazyFill(loadAlgos,(box,d)=>{for(const [k,a] of Object.entries(d.areas||{}))if((d.sets||[]).some(x=>String(x.area)===k))subLink(box,a.name,()=>showAlgos({cat:k}))}),'archive-menu-top'));
- host.append(foldRow('함수',go(()=>showFunctions()),box=>{subLink(box,'대상별',()=>showFunctions({cat:'mark'}));subLink(box,'세트별',()=>showFunctions({cat:'tag'}))},'archive-menu-top'));
- host.append(foldRow('효과 사전',go(()=>showEffects()),lazyFill(loadEffects,(box,d)=>{for(const [k,n] of d.cats||[])subLink(box,n,()=>showEffects({cat:k}))}),'archive-menu-top'));
- host.append(foldRow('지휘 스킬',go(()=>showCommander()),lazyFill(loadCommander,(box,d)=>{for(const f of d.families||[])subLink(box,f.name,()=>{cmdFocus=f.key;showCommander()})}),'archive-menu-top'));
  // v1.8.5 큰 분류 「게임」: 육성(인형 · 성령) — 나중에 오아시스 건축 등
  {const sec=el('button','archive-menu-section archive-menu-section-link','게임');sec.type='button';sec.onclick=go(()=>showGame());host.append(sec)}
  host.append(foldRow('육성 · 계산기',go(()=>showGrowth()),box=>{subLink(box,'인형',()=>showGrowth({cat:'doll'}));subLink(box,'성령',()=>showGrowth({cat:'sprite'}))},'archive-menu-top'));
+ host.append(foldRow('기믹',go(()=>showAlgos()),box=>{
+  box.append(foldRow('알고리즘',go(()=>showAlgos()),lazyFill(loadAlgos,(box,d)=>{for(const [k,a] of Object.entries(d.areas||{}))if((d.sets||[]).some(x=>String(x.area)===k))subLink(box,a.name,()=>showAlgos({cat:k}))}),'archive-menu-sub'));
+  box.append(foldRow('함수',go(()=>showFunctions()),box=>{subLink(box,'대상별',()=>showFunctions({cat:'mark'}));subLink(box,'세트별',()=>showFunctions({cat:'tag'}))},'archive-menu-sub'));
+  box.append(foldRow('효과 사전',go(()=>showEffects()),lazyFill(loadEffects,(box,d)=>{for(const [k,n] of d.cats||[])subLink(box,n,()=>showEffects({cat:k}))}),'archive-menu-sub'));
+  box.append(foldRow('지휘 스킬',go(()=>showCommander()),lazyFill(loadCommander,(box,d)=>{for(const f of d.families||[])subLink(box,f.name,()=>{cmdFocus=f.key;showCommander()})}),'archive-menu-sub'));
+ },'archive-menu-top'));
  host.append(foldRow('오아시스 건축',go(()=>showOasis()),box=>{subLink(box,'오아시스 건물',()=>showOasis({cat:'oasis'}));subLink(box,'섹터 건물',()=>showOasis({cat:'sector'}));subLink(box,'가공소',()=>showOasis({cat:'factory'}))},'archive-menu-top'));
- host.append(foldRow('업적',go(()=>showProgress('achieve')),lazyFill(loadProgress,(box,d)=>{for(const c of d.achievements||[])subLink(box,c.name,()=>showProgress('achieve',{cat:String(c.id)}));subLink(box,'업적 레벨',()=>showProgress('achieve',{cat:'level'}))}),'archive-menu-top'));
- host.append(foldRow('클라우드 이정표',go(()=>showProgress('mile')),lazyFill(loadProgress,(box,d)=>{for(const m of d.milestones||[])subLink(box,m.name,()=>showProgress('mile',{cat:String(m.id)}))}),'archive-menu-top'));
+ host.append(foldRow('업적 · 클라우드 이정표',go(()=>showProgress('achieve')),box=>{
+  box.append(foldRow('업적',go(()=>showProgress('achieve')),lazyFill(loadProgress,(box,d)=>{for(const c of d.achievements||[])subLink(box,c.name,()=>showProgress('achieve',{cat:String(c.id)}));subLink(box,'업적 레벨',()=>showProgress('achieve',{cat:'level'}))}),'archive-menu-sub'));
+  box.append(foldRow('클라우드 이정표',go(()=>showProgress('mile')),lazyFill(loadProgress,(box,d)=>{for(const m of d.milestones||[])subLink(box,m.name,()=>showProgress('mile',{cat:String(m.id)}))}),'archive-menu-sub'));
+ },'archive-menu-top'));
 }
 $('#menuBtn').onclick=()=>{const menu=$('#archiveMenu');if(!menu.classList.contains('open')){renderArchiveMenu();menu.classList.add('open');menu.removeAttribute('aria-hidden');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuBtn').classList.add('is-open')}else closeArchiveMenu()};
 $('#archiveMenuClose').onclick=closeArchiveMenu;
@@ -1489,7 +1492,7 @@ function renderRecords(){
  const all=wrData.records||[],types=wrData.types||[],tname=new Map(types.map(t=>[t.id,t.name]));
  if(!types.some(t=>t.id===wrCat&&(t.id===0||all.some(r=>r.type===t.id))))wrCat=0;
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / PERCEPTION RECORDS'),el('h2','','시계 기록'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('rec'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','시계 기록 분류');
  const tabBtns=[];
  for(const ty of types){
@@ -1567,6 +1570,14 @@ const TIP_GROUPS=[['all','전체'],['wiki','마그라세아 백과사전'],['sec
 const TIP_SUBS=[['corp','기업'],['faction','세력'],['etc','그 외']]; // 「그 외」 안 세부 분류
 let tipData=null,tipCat=get('tipCat','all'),tipQuery='';if(!['all','wiki','sector','etc'].includes(tipCat))tipCat='all';
 // v1.5 자료실: 메뉴 「자료실」 항목을 한 화면에 카드로 (누르면 바로 그 화면)
+// v1.9.6 묶음 탭: 같은 묶음 화면끼리 오가기 (시계 기록 · 로딩 팁 / 기믹 4종 / 업적 · 이정표)
+const GROUP_SWITCH={rec:'records',tip:'records',algo:'gimmick',fn:'gimmick',fx:'gimmick',cmd:'gimmick',ach:'progress',mile:'progress'};
+const GROUP_ITEMS={records:[['rec','시계 기록',()=>showRecords({cat:'0'})],['tip','로딩 팁',()=>showTips()]],
+ gimmick:[['algo','알고리즘',()=>showAlgos()],['fn','함수',()=>showFunctions()],['fx','효과 사전',()=>showEffects()],['cmd','지휘 스킬',()=>showCommander()]],
+ progress:[['ach','업적',()=>showProgress('achieve')],['mile','클라우드 이정표',()=>showProgress('mile')]]};
+const GROUP_NAME={records:'시계 기록',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
+function groupSwitch(cur){const g=GROUP_SWITCH[cur];const nav=el('nav','grp-switch');nav.setAttribute('aria-label',GROUP_NAME[g]);
+ for(const [k,n,go] of GROUP_ITEMS[g]){const b=el('button','grp-tab'+(k===cur?' on':''),n);b.type='button';if(k===cur)b.setAttribute('aria-current','page');else b.onclick=go;nav.append(b)}return nav}
 async function showArchive({push=true}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='자료실';
  if(push)saveRoute({type:'archive'});
@@ -1576,24 +1587,14 @@ async function showArchive({push=true}={}){
  const card=(eyebrow,name,desc,go)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));
   const n=el('span','arc-n');b.append(tx,n,ic('right','tri'));c.append(b);grid.append(c);return {c,n}};
- const rec=card('WORLD RECORDS','시계 기록','게임 속 세계 기록 · 장문 기록',()=>showRecords({cat:'0'}));
- const tip=card('LOADING TIPS','로딩 팁','로딩 화면에 나오는 백과사전 · 섹터 팁',()=>showTips());
+ const rec=card('WORLD RECORDS','시계 기록','게임 속 세계 기록 · 장문 기록 · 로딩 팁',()=>showRecords({cat:'0'}));
  const itm=card('ITEMS','아이템','창고 · 숙소 가구 · 이벤트 보상',()=>showItems());
- const alg=card('ALGORITHMS','알고리즘','세트 효과 · 구역 · 기본 능력치',()=>showAlgos());
- const fnc=card('FUNCTIONS','함수','대상별 · 세트별 함수 도감',()=>showFunctions());
- loadFunctions().then(d=>{if(tok!==routeToken)return;cnt(fnc,(d.functions||[]).length);chipRow(fnc,[['대상별',()=>showFunctions({cat:'mark'})],['세트별',()=>showFunctions({cat:'tag'})]])}).catch(()=>{});
- const cmd=card('COMMANDER SKILLS','지휘 스킬','교수의 지휘 스킬 · 변형 · 성령 변형',()=>showCommander());
- loadCommander().then(d=>{if(tok!==routeToken)return;cnt(cmd,(d.families||[]).reduce((a,f)=>a+f.skills.length,0))}).catch(()=>{});
- const efx=card('EFFECTS','효과 사전','초록 · 빨간 · 주황 · 인형 고유 · 필드 효과',()=>showEffects());
- loadEffects().then(d=>{if(tok!==routeToken)return;cnt(efx,(d.effects||[]).length);chipRow(efx,(d.cats||[]).map(([k,n])=>[n,()=>showEffects({cat:k})]))}).catch(()=>{});
  const cnt=(o,n)=>{if(tok===routeToken&&n)o.n.textContent=n.toLocaleString(window.UI_LOCALE||'ko-KR')+'개'};
  loadRecords().then(()=>{if(tok!==routeToken)return;cnt(rec,(wrData.records||[]).length);
   const sub=el('div','arc-sub');for(const ty of (wrData.types||[]).filter(x=>x.id)){const k=(wrData.records||[]).filter(r=>r.type===ty.id).length;if(!k)continue;const b=el('button','arc-chip rec',ty.name);b.type='button';b.onclick=()=>showRecords({cat:String(ty.id)});sub.append(b)}
+  {const b=el('button','arc-chip',L('로딩 팁'));b.type='button';b.onclick=()=>showTips();sub.append(b)}
   if(sub.childNodes.length)rec.c.append(sub)}).catch(()=>{});
   const chipRow=(o,list)=>{const sub=el('div','arc-sub');for(const [name,go] of list){const b=el('button','arc-chip',name);b.type='button';b.onclick=go;sub.append(b)}if(sub.childNodes.length)o.c.append(sub)};
- (tipData?Promise.resolve(tipData):fetchJSON(dataPath('loading_tips.json')).then(d=>tipData=d)).then(d=>{if(tok!==routeToken)return;cnt(tip,(d.tips||[]).length);
-  chipRow(tip,TIP_GROUPS.filter(([g])=>g!=='all'&&(d.tips||[]).some(x=>x.group===g)).map(([g,n])=>[n,()=>showTips({cat:g})]))}).catch(()=>{});
- loadAlgos().then(d=>{if(tok!==routeToken)return;cnt(alg,(d.sets||[]).filter(x=>x.two||x.three).length);chipRow(alg,Object.entries(d.areas||{}).filter(([k])=>(d.sets||[]).some(x=>String(x.area)===k)).map(([k,a])=>[a.name,()=>showAlgos({cat:k})]))}).catch(()=>{});
  loadItems().then(d=>{if(tok!==routeToken)return;cnt(itm,(d.items||[]).filter(o=>!String(o.grp||'').startsWith('widget:')).length);
   chipRow(itm,ITEM_PAGES.filter(([pg])=>pg).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
 }
@@ -1614,7 +1615,7 @@ async function showAlgos({push=true,cat=null}={}){
  if(algoCat!=='all'&&!areas[algoCat])algoCat='all';
  host.replaceChildren();
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / ALGORITHMS'),el('h2','','알고리즘'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('algo'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');
  const btns=[];
  for(const [g,name] of [['all','전체'],...Object.entries(areas).map(([k,a])=>[k,a.name])]){
@@ -1687,7 +1688,7 @@ function renderEffects(){
  const all=fxData.effects||[],cats=[['all','전체'],...(fxData.cats||[])];
  if(!cats.some(([k])=>k===fxCat))fxCat='all';
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / EFFECTS'),el('h2','','효과 사전'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','효과 분류');
  const btns=[];
  for(const [g,name] of cats){
@@ -1826,8 +1827,8 @@ async function showGame({push=true}={}){
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));b.append(tx,el('span','arc-n'),ic('right','tri'));c.append(b);
   if(chips){const sub=el('div','arc-sub');for(const [n,g] of chips){const x=el('button','arc-chip',n);x.type='button';x.onclick=g;sub.append(x)}c.append(sub)}grid.append(c);return c};
  card('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})]]);
- card('ACHIEVEMENTS','업적','분류별 업적 · 업적 레벨 보상',()=>showProgress('achieve'));
- card('CLOUD MILESTONES','클라우드 이정표','모듈별 할 일 · 단계 보상',()=>showProgress('mile'));
+ card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬',()=>showAlgos(),[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()]]);
+ card('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
  card('OASIS','오아시스 건축','건물 · 레벨별 강화 재료 · 가공소',()=>showOasis(),[['오아시스 건물',()=>showOasis({cat:'oasis'})],['섹터 건물',()=>showOasis({cat:'sector'})],['가공소',()=>showOasis({cat:'factory'})]]);
 }
 let growTab=get('growTab','doll'),growDoll=get('growDoll','');
@@ -1929,7 +1930,7 @@ async function showProgress(kind,{push=true,cat=null}={}){
  let cur=isAch?achCat:mileCat;if(!tabsList.some(([k])=>k===cur))cur=tabsList[0]?.[0]||'';
  if(push)saveRoute({type:isAch?'achieve':'mile',cat:cur});
  host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow',isAch?'GAME / ACHIEVEMENTS':'GAME / CLOUD MILESTONES'),el('h2','',isAch?'업적':'클라우드 이정표'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow',isAch?'GAME / ACHIEVEMENTS':'GAME / CLOUD MILESTONES'),el('h2','',isAch?'업적':'클라우드 이정표'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch(isAch?'ach':'mile'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n,c] of tabsList){const b=el('button','cat-tab wr-tab'+(k===cur?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showProgress(kind,{cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
@@ -1961,7 +1962,7 @@ async function showCommander({push=true}={}){
  try{await Promise.all([loadCommander(),loadEffects().catch(()=>null)])}catch(e){if(tok===routeToken)host.replaceChildren(error('지휘 스킬을 불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;
  host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / COMMANDER SKILLS'),el('h2','','지휘 스킬'));head.append(t);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / COMMANDER SKILLS'),el('h2','','지휘 스킬'));head.append(t);host.append(head);host.append(groupSwitch('cmd'));
  host.append(el('p','load-note','교수가 전투 중 쓰는 지휘 스킬이에요. 계열마다 기본 스킬과 변형이 있고, 「성령」 표시는 성령으로 바뀌는 변형이에요.'));
  const bar=el('div','skill-arma-bar');const tabs=el('div','wr-tabs');
  const lvBtns=[['1','Lv.1'],['max','Lv.MAX']].map(([k,n])=>{const b=el('button','cat-tab wr-tab',n);b.type='button';b.onclick=()=>{cmdLv=k;set('cmdLv',k);draw()};tabs.append(b);return [k,b]});
@@ -1999,7 +2000,7 @@ function renderFunctions(){
  const tagsOf=o=>[...new Set((o.tags||[]).map(t=>canon.get(t)??t))];
  const markOf=new Map(marks.map(m=>[m[0],m])),tagOf=new Map(tags.map(t=>[t[0],t]));
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / FUNCTIONS'),el('h2','','함수'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fn'));
  host.append(el('p','load-note','게임 속 함수 카드예요. 카드 테두리 색은 게임 카드 색(파랑 · 보라 · 주황)이고, 수치만 다른 같은 함수는 설명 아래 단추로 바꿔 볼 수 있어요.'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');
  const modeBtns=[];
@@ -2063,7 +2064,7 @@ function renderTips(){
  const host=$('#dollView');host.replaceChildren();
  const all=tipData.tips||[];
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / LOADING TIPS'),el('h2','','로딩 팁'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('tip'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','로딩 팁 분류');
  const btns=[];
  for(const [g,name] of TIP_GROUPS){
