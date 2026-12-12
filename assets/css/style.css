@@ -1889,3 +1889,4 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 .oa-lv-table td,.oa-lv-table th{text-align:center;white-space:nowrap}
 .oa-lv-table td.oa-lv-eff{white-space:normal;text-align:left;min-width:180px}
 .oa-lv-table tr.oa-lv-max td{background:color-mix(in srgb,var(--accent) 28%,transparent);font-weight:700}
+.oa-art-img{object-position:56% 50%}
