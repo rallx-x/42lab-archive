@@ -1873,6 +1873,16 @@ async function showGrowth({push=true,cat=null}={}){
 // ---------- v1.8.8 오아시스 건축 (data/<언어>/oasis.json ← tools/client_extract/oasis.py): 건물 · 레벨별 재료 · 가공소 ----------
 let oasisData=null,oasisTab=get('oasisTab','oasis');
 const loadOasis=()=>oasisData?Promise.resolve(oasisData):fetchJSON(dataPath('oasis.json')).then(d=>oasisData=d);
+// 오아시스 ⓘ: 레벨별 시설 효과 표 (게임 정보창의 i 와 같음)
+function openOasisLevels(b){
+ openInfo({title:b.name,items:[]});const body=$('#infoBody');
+ const cols=[];for(const l of b.levels)for(const [a] of l.fx||[])if(!cols.includes(a))cols.push(a);
+ const hasEff=b.levels.some(l=>(l.effect||[]).length);
+ const tb=el('table','algo-table fy-table oa-lv-table');const hr=el('tr');[L('레벨'),...cols,...(hasEff?[L('효과')]:[])].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
+ for(const l of b.levels){const tr=el('tr'+'');if(l===b.levels[b.levels.length-1])tr.className='oa-lv-max';tr.append(el('td','',String(l.lv)));
+  const m=Object.fromEntries(l.fx||[]);for(const c of cols)tr.append(el('td','',m[c]??'-'));
+  if(hasEff)tr.append(el('td','oa-lv-eff',(l.effect||[]).map(cleanTags).join(' / ')||'-'));tb.append(tr)}
+ const w=el('div','algo-table-wrap oa-lv-wrap');w.append(tb);body.append(w)}
 async function showOasis({push=true,cat=null}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='오아시스 건축';
  if(cat&&['oasis','sector','factory'].includes(cat)){oasisTab=cat;set('oasisTab',cat)}
@@ -1908,8 +1918,21 @@ async function showOasis({push=true,cat=null}={}){
   for(const b of D.buildings.filter(b=>b.kind===oasisTab&&(!q||dnorm(b.name).includes(q)||dnorm(b.intro).includes(q)))){const k=sig(b);if(gi.has(k))gi.get(k).copies.push(b);else{const o={b,copies:[b]};gi.set(k,o);groups.push(o)}}
   count.textContent=groups.length+'개';
   const g=el('div','oa-grid');
-  for(const {b,copies} of groups){const c=el('div','oa-card');const top=el('div','oa-top');top.append(itemIcon((b.kind==='oasis'&&b.small)?'oasis/'+b.small:(b.icon?'oasis/'+b.icon:''),'oa-ic'));/* 오아시스 큰 그림(OasisBuliding_*)은 내보내기에 없어서 작은 그림 */const tx=el('div','');tx.append(el('strong','oa-name',b.name),el('span','oa-en',b.en||''));top.append(tx);c.append(top);
-   if(b.intro)c.append(el('p','pg-desc',cleanTags(b.intro)));
+  for(const {b,copies} of groups){const c=el('div','oa-card');
+   // v1.9.6 게임 건물 정보창처럼: 왼쪽 그림 판(아이콘 · 건설 수) | 오른쪽 이름 · 최대 레벨 · 시설 효과(최대 레벨) · 긴 설명
+   const top=el('div','oa-info');
+   const art=el('div','oa-art');const big=b.kind==='oasis'?b.icon:'';/* 오아시스 건물 그림(OasisBuliding_*) — 있으면 크게, 없으면 아이콘을 가운데 */
+   const icn=(b.kind==='oasis'&&b.small)?'oasis/'+b.small:(b.icon?'oasis/'+b.icon:'');
+   if(big){const im=el('img','oa-art-img');im.alt='';im.loading='lazy';im.src=itemIconBase().replace(/\/?$/,'/')+'oasis/'+encodeURIComponent(big)+'.webp';im.onerror=()=>{im.remove();art.classList.add('no-art')};art.append(im)}else art.classList.add('no-art');
+   art.append(itemIcon(icn,'oa-art-ic'));
+   const badge=el('div','oa-art-badge');badge.append(el('span','',L('건설 가능')),el('b','',String(copies.length)));art.append(badge);
+   const tx=el('div','oa-main');const hd=el('div','oa-head');const nm=el('div','');nm.append(el('strong','oa-name',b.name),el('span','oa-en',b.en||''));
+   const lvBox=el('div','oa-maxlv');lvBox.append(el('b','',String(b.levels.length||1).padStart(2,'0')),el('span','','LEVEL'));hd.append(nm,lvBox);tx.append(hd);
+   const last=b.levels[b.levels.length-1];
+   if(last&&(last.fx?.length||last.effect?.length)){const lab=el('div','oa-fx-label');lab.append(el('span','',L('시설 효과')));
+    if(b.levels.length>1){const ib=el('button','oa-info-btn','i');ib.type='button';ib.title=L('레벨별 시설 효과');ib.setAttribute('aria-label',L('레벨별 시설 효과'));ib.onclick=()=>openOasisLevels(b);lab.append(ib)}tx.append(lab);const w=el('div','oa-fx oa-fx-big');for(const [a,v] of last.fx||[]){const r=el('div','oa-fx-row');r.append(el('span','',a),el('b','',v));w.append(r)}for(const e of last.effect||[]){const r=el('div','oa-fx-row');r.append(el('span','',cleanTags(e)));w.append(r)}tx.append(w)}
+   if(b.long||b.intro)tx.append(el('p','oa-long',cleanTags(b.long||b.intro)));
+   top.append(art,tx);c.append(top);
    if(copies.length>1){const box=el('div','oa-copies');box.append(el('strong','oa-copies-n',L('N개 건설 가능').replace('N',copies.length)));const ol=el('ol','oa-copy-list');
     for(const x of copies){const li=el('li','');const nd=x.levels[0]?.need||[];li.append(nd.length?el('span','',nd.join(' · ')):el('span','oa-copy-free',L('조건 없음')));ol.append(li)}box.append(ol);c.append(box)}
    if(b.levels.length){const det=el('details','oa-levels');det.append(el('summary','','레벨 '+b.levels.length+'단계 · 재료 · 효과'));

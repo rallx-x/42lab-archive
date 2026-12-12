@@ -1859,3 +1859,33 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 .oa-copy-list{margin:0;padding-left:20px;color:var(--sub);line-height:1.7}
 .oa-copy-free{color:var(--sub)}
 .oa-card:has(details[open]){grid-column:1/-1}
+/* v1.9.6 오아시스 건물 카드 — 게임 정보창 모양 */
+.oa-grid{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+.oa-info{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;align-items:start}
+.oa-art{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#3b6b74,#1d3a40 60%,#15292d);display:grid;place-items:center}
+.oa-art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.oa-art .oa-art-ic.item-ic{position:absolute;left:8px;top:8px;width:30px;height:30px;background:none}
+.oa-art.no-art .oa-art-ic.item-ic{position:static;width:86px;height:86px;opacity:.9}
+.oa-art-ic img{width:100%;height:100%;object-fit:contain}
+.oa-art-badge{position:absolute;right:6px;top:8px;display:flex;align-items:center;border-radius:4px;overflow:hidden;font-size:11px}
+.oa-art-badge span{background:#000a;color:#fff;padding:2px 7px}.oa-art-badge b{background:#fff;color:#222;padding:2px 8px}
+.oa-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.oa-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.oa-head .oa-name{font-size:24px;font-weight:900;line-height:1.15}
+.oa-head .oa-en{display:block;font-size:13px;letter-spacing:.02em;color:var(--sub);font-family:var(--mono-font,inherit);text-transform:uppercase}
+.oa-maxlv{display:flex;flex-direction:column;align-items:center;line-height:1;flex:none}
+.oa-maxlv b{font-size:34px;font-weight:300;letter-spacing:-.04em}
+.oa-maxlv span{font-size:9px;font-weight:800;background:var(--ink);color:var(--panel);padding:1px 4px;margin-top:2px}
+.oa-fx-label{font-size:12px;color:var(--sub);margin-top:6px}
+.oa-fx.oa-fx-big{background:#2b2b2b;color:#f1f1f1;border-radius:3px;padding:2px 12px;min-width:0}
+.oa-fx.oa-fx-big .oa-fx-row{font-size:13px;padding:7px 0}
+.oa-long{font-style:italic;color:var(--sub);font-size:13px;line-height:1.7;margin:8px 0 0}
+@media(max-width:600px){.oa-grid{grid-template-columns:1fr}.oa-info{grid-template-columns:110px minmax(0,1fr);gap:10px}.oa-head .oa-name{font-size:19px}.oa-maxlv b{font-size:26px}}
+.oa-fx-label{display:flex;justify-content:space-between;align-items:center}
+.oa-info-btn{width:22px;height:22px;border-radius:50%;padding:0;display:grid;place-items:center;font:italic 800 13px/1 Georgia,serif;background:var(--ink);color:var(--panel);border:0}
+.oa-info-btn:hover{background:var(--accent)}
+.oa-lv-wrap{max-height:60vh;overflow:auto}
+.oa-lv-table th{position:sticky;top:0;background:var(--panel);z-index:1}
+.oa-lv-table td,.oa-lv-table th{text-align:center;white-space:nowrap}
+.oa-lv-table td.oa-lv-eff{white-space:normal;text-align:left;min-width:180px}
+.oa-lv-table tr.oa-lv-max td{background:color-mix(in srgb,var(--accent) 28%,transparent);font-weight:700}
