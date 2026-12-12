@@ -150,4 +150,4 @@
 - 효율표 칸 구성 확인 받기 (시간당 생산 × 건설 수 · 최대 수확량 · 가득 차는 시간)
 - 「메인 스토리 #100105」 = 프롤로그? 이름 정하기
 - 사용자 PC: D 드라이브 정리 (pnc-cdn · pnc-image · pnc-chara 로컬 폴더 지움, pnc-ref 는 남김)
-- Cloudflare 4곳(pnc-item · 42lab-voice · 42lab-illust · 42lab-bgm)은 이름 · 주소 그대로 유지 → tools/cdn_backup.ps1 로 내려받아 원본 폴더 만들기(D:\pnc-ref\04_assets\cdn) → 없는 것만 ab 에서 다시 뽑기 → 같은 프로젝트로 다시 올리기 (문제 생기면 Deployments → Rollback)
+- Cloudflare 4곳은 이름 · 주소 그대로 유지. **보이스 · BGM 은 안 건드림 → 그림(pnc-item · 42lab-illust)만** tools/cdn_backup.ps1 -Only 로 내려받아 원본 폴더 만들기(D:\pnc-ref\04_assets\cdn) → 없는 것만 ab 에서 다시 뽑기 → 같은 프로젝트로 다시 올리기 (문제 생기면 Deployments → Rollback)
