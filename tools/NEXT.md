@@ -151,3 +151,9 @@
 - 「메인 스토리 #100105」 = 프롤로그? 이름 정하기
 - 사용자 PC: D 드라이브 정리 (pnc-cdn · pnc-image · pnc-chara 로컬 폴더 지움, pnc-ref 는 남김)
 - Cloudflare 4곳은 이름 · 주소 그대로 유지. **보이스 · BGM 은 안 건드림 → 그림(pnc-item · 42lab-illust)만** tools/cdn_backup.ps1 -Only 로 내려받아 원본 폴더 만들기(D:\pnc-ref\04_assets\cdn) → 없는 것만 ab 에서 다시 뽑기 → 같은 프로젝트로 다시 올리기 (문제 생기면 Deployments → Rollback)
+
+## 연출 · UI 참고 (2026-12-12, 사용자가 본 것)
+- scrolltide.co — 3D · 스크롤 웹 연출 프롬프트 + 코드 600여 개 (첫 화면 PV → 배너 전환 같은 스크롤 연출 참고)
+- snapblocks.site — UI 블록 모음 (카드 · 탭 · 메뉴 등 다듬을 때)
+- scrollshaders.com — 히어로 칸 움직이는 배경(셰이더 · 영상 · 그림) (배너 · 테마 배경)
+- 쓸 때 확인: 라이선스 · 외부 라이브러리 크기(빌드 없이 붙일 수 있는지) · 휴대폰 성능 · 「움직임 줄이기」 대응
