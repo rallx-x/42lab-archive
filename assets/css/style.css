@@ -1890,3 +1890,22 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 .oa-lv-table td.oa-lv-eff{white-space:normal;text-align:left;min-width:180px}
 .oa-lv-table tr.oa-lv-max td{background:color-mix(in srgb,var(--accent) 28%,transparent);font-weight:700}
 .oa-art-img{object-position:56% 50%}
+/* v1.9.6 첫 화면 PV */
+.hero .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .5s}
+.hero.pv-on .hero-video{opacity:1}
+.hero.pv-on::before{background:linear-gradient(90deg,#0d141cd9 0%,#0d141c99 34%,#0d141c33 62%,transparent 100%),linear-gradient(0deg,#0d141c80,transparent 45%)}
+.hero-pv-btn{position:absolute;left:18px;bottom:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff40;background:#0d141cb3;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hero-pv-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hero-pv-ic{font-size:10px;width:12px;text-align:center}
+.hero-pv-credit{position:absolute;right:14px;top:10px;z-index:2;font-size:9px;letter-spacing:.08em;color:#ffffff70;opacity:0;transition:opacity .4s}
+.hero.pv-on .hero-pv-credit{opacity:1}
+.intro-lock,.intro-lock body{overflow:hidden}
+.intro-ov{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#000;overflow:hidden;transition:top .75s cubic-bezier(.7,0,.2,1),left .75s cubic-bezier(.7,0,.2,1),width .75s cubic-bezier(.7,0,.2,1),height .75s cubic-bezier(.7,0,.2,1),border-radius .75s,opacity .45s}
+.intro-ov.gone{opacity:0}
+.intro-video{width:100%;height:100%;object-fit:cover}
+.intro-ov .hero-pv-credit{opacity:1;top:auto;bottom:14px}
+.intro-skip{position:absolute;right:20px;top:20px;border:1px solid #ffffff55;background:#0008;color:#fff;border-radius:999px;padding:7px 16px;font-size:13px}
+.intro-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#ffffffcc;font-size:12px;letter-spacing:.2em;animation:introHint 1.6s ease-in-out infinite}
+@keyframes introHint{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+.intro-ov.closing .intro-skip,.intro-ov.closing .intro-hint{opacity:0}
+@media(max-width:750px){.hero-pv-btn{left:12px;bottom:10px}}
