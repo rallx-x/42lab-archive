@@ -25,7 +25,7 @@ foreach ($proj in $m.files.PSObject.Properties.Name) {
     $i++; $dest = Join-Path $dir ($p -replace '/', '\')
     if (Test-Path -LiteralPath $dest) { $skip++; continue }
     New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
-    $url = $base + (($p -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+    $url = $base + ((($p -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
     try { Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing; $ok++ }
     catch { $miss += $p; if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest } }
     if ($i % 200 -eq 0) { Write-Host "$proj $i / $($list.Count)" }
