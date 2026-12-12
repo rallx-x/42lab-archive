@@ -144,3 +144,10 @@
 - 합칠 때: 42LAB 머리줄 · 메뉴 · 바닥글 · 5개 언어 공통, 메뉴에 「도구」 카테고리, 예전 주소는 새 주소로 이동(_redirects)
 - 주의: 브라우저 저장(localStorage)은 주소별 → 취향픽 · 인형증 · 명함 등은 내보내기/가져오기 또는 자동 이전 장치 필요
 - 그림 · 보이스 · BGM 창고(pnc-item · 42lab-illust · voice · bgm)는 그대로
+
+## 내일 할 것 (2026-12-12 밤 메모)
+- 배포 대기(브랜치): 외부 URL 빼기 · 메뉴 묶기(시계 기록+로딩 팁 · 기믹 · 업적+이정표 · 오아시스→육성) · 오아시스 개편(중복 묶기 · 정보창 카드 · ⓘ 표 · 건물 그림 assets/img/oasis)
+- 효율표 칸 구성 확인 받기 (시간당 생산 × 건설 수 · 최대 수확량 · 가득 차는 시간)
+- 「메인 스토리 #100105」 = 프롤로그? 이름 정하기
+- 사용자 PC: D 드라이브 정리 (pnc-cdn · pnc-image · pnc-chara 로컬 폴더 지움, pnc-ref 는 남김)
+- Cloudflare 4곳(pnc-item · 42lab-voice · 42lab-illust · 42lab-bgm)은 이름 · 주소 그대로 유지 → tools/cdn_backup.ps1 로 내려받아 원본 폴더 만들기(D:\pnc-ref\04_assets\cdn) → 없는 것만 ab 에서 다시 뽑기 → 같은 프로젝트로 다시 올리기 (문제 생기면 Deployments → Rollback)
