@@ -349,38 +349,7 @@
    },
    "email": "rallentandox.x@gmail.com"
   },
-  "otherSites": [
-   {
-    "name": "뉴럴 클라우드 계산기",
-    "desc": "인형 능력치 · 피해량 계산하기",
-    "url": "https://pnc-dps.pages.dev/app/"
-   },
-   {
-    "name": "뉴럴 클라우드 명함 제작",
-    "desc": "게임 명함 꾸미고 저장하기",
-    "url": "https://pnc-profilecard.pages.dev/"
-   },
-   {
-    "name": "뉴럴 클라우드 취향픽",
-    "desc": "나만의 인형 취향표 만들기",
-    "url": "https://pnc-pick.pages.dev/"
-   },
-   {
-    "name": "뉴럴 클라우드 인형증",
-    "desc": "인형 카드 직접 만들고 저장하기",
-    "url": "https://pnc-doll-card.pages.dev/"
-   },
-   {
-    "name": "보드게임 TCG 카드",
-    "desc": "보드게임용 TCG 카드 직접 만들고 저장하기",
-    "url": "https://pnc-tcg.pages.dev/"
-   },
-   {
-    "name": "보드게임 플레이어 말",
-    "desc": "보드게임용 플레이어 말 직접 만들고 저장하기",
-    "url": "https://pnc-chess.pages.dev/"
-   }
-  ],
+  "otherSites": [],
   "bgmBase": "https://42lab-bgm.pages.dev/",
   "itemIconBase": "https://pnc-item.pages.dev/"
  },

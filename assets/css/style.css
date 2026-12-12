@@ -1850,3 +1850,4 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 @media(max-width:480px){.top .brand{min-width:0;flex:0 1 auto;overflow:hidden}.top .brand>*{min-width:0}.top .brand strong,.top .brand-over,.top .brand-under{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.top .tools{flex:none;margin-left:auto}}
 .notice-feedback{margin:0 0 10px;padding:10px 14px}.notice-feedback small{display:block}
 .footer-mail{margin-top:2px}
+.home-grid.no-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:750px){.home-grid.no-side{grid-template-columns:1fr}}

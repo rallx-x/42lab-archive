@@ -626,7 +626,7 @@ function renderLanding(host){
  for(const s of home.otherSites||[])chip(s.name+(s.url?'':' · 준비 중'),s.url||'');
  chips.append(el('span','home-chip-sep','│'));
  chip('피드백 폼',feedbackURL()||fb.form||'','primary');if(fb.email)chip(fb.email,'mailto:'+fb.email);
- ext.append(chips);host.append(ext);
+ ext.append(chips);if((home.otherSites||[]).length)host.append(ext);
  // 공지 (리스트)
  const notice=landingCard('home-notice','공지','menu');const list=el('div','notice-list');
  // v1.3 업데이트 공지는 가장 최신 하나만 목록에, 지난 것은 오른쪽 위 「이전 기록」에서
@@ -647,7 +647,7 @@ function renderLanding(host){
  for(const s of home.otherSites||[]){const a=el(s.url?'a':'div','home-link'+(s.url?'':' disabled'));if(s.url){a.href=s.url;a.target='_blank';a.rel='noopener'}a.append(el('strong','',s.name),el('small','',s.url?(s.desc||''):(s.desc?s.desc+' · ':'')+'준비 중'));sites.append(a)}
  if(!(home.otherSites||[]).length)sites.append(el('p','bm-empty','준비 중'));
  const other=landingCard('home-other','외부 URL');other.append(sites);side.append(other);
- wrap.append(notice,cal,side);host.append(wrap);
+ if((home.otherSites||[]).length)wrap.append(notice,cal,side);else{wrap.classList.add('no-side');wrap.append(notice,cal)}host.append(wrap);
 }
 function sortedNotices(){return (siteInfo?.notices||[]).map((n,i)=>[n,i]).sort(([a,i],[b,j])=>(b.pinned===true)-(a.pinned===true)||String(b.date||'').localeCompare(String(a.date||''))||i-j).map(([n])=>n)}
 function openNotice(n){openInfo({title:n.title,items:[{title:noticeDate(n),lines:n.lines||[]}]});if(n.popup){const box=el('div','popup-links');box.append(...feedbackLinks());$('#infoBody').append(box)}}
