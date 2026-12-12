@@ -858,14 +858,15 @@ function renderArchiveMenu(){
  host.append(foldRow('아이템',go(()=>showItems()),box=>{for(const [pg,n] of ITEM_PAGES.filter(([pg])=>pg!==0))subLink(box,n,()=>showItems({cat:String(pg)}))},'archive-menu-top'));
  // v1.8.5 큰 분류 「게임」: 육성(인형 · 성령) — 나중에 오아시스 건축 등
  {const sec=el('button','archive-menu-section archive-menu-section-link','게임');sec.type='button';sec.onclick=go(()=>showGame());host.append(sec)}
- host.append(foldRow('육성 · 계산기',go(()=>showGrowth()),box=>{subLink(box,'인형',()=>showGrowth({cat:'doll'}));subLink(box,'성령',()=>showGrowth({cat:'sprite'}))},'archive-menu-top'));
+ host.append(foldRow('육성 · 계산기',go(()=>showGrowth()),box=>{subLink(box,'인형',()=>showGrowth({cat:'doll'}));subLink(box,'성령',()=>showGrowth({cat:'sprite'}));
+  box.append(foldRow('오아시스 건축',go(()=>showOasis()),box=>{subLink(box,'오아시스 건물',()=>showOasis({cat:'oasis'}));subLink(box,'섹터 건물',()=>showOasis({cat:'sector'}));subLink(box,'가공소',()=>showOasis({cat:'factory'}))},'archive-menu-sub'));
+ },'archive-menu-top'));
  host.append(foldRow('기믹',go(()=>showAlgos()),box=>{
   box.append(foldRow('알고리즘',go(()=>showAlgos()),lazyFill(loadAlgos,(box,d)=>{for(const [k,a] of Object.entries(d.areas||{}))if((d.sets||[]).some(x=>String(x.area)===k))subLink(box,a.name,()=>showAlgos({cat:k}))}),'archive-menu-sub'));
   box.append(foldRow('함수',go(()=>showFunctions()),box=>{subLink(box,'대상별',()=>showFunctions({cat:'mark'}));subLink(box,'세트별',()=>showFunctions({cat:'tag'}))},'archive-menu-sub'));
   box.append(foldRow('효과 사전',go(()=>showEffects()),lazyFill(loadEffects,(box,d)=>{for(const [k,n] of d.cats||[])subLink(box,n,()=>showEffects({cat:k}))}),'archive-menu-sub'));
   box.append(foldRow('지휘 스킬',go(()=>showCommander()),lazyFill(loadCommander,(box,d)=>{for(const f of d.families||[])subLink(box,f.name,()=>{cmdFocus=f.key;showCommander()})}),'archive-menu-sub'));
  },'archive-menu-top'));
- host.append(foldRow('오아시스 건축',go(()=>showOasis()),box=>{subLink(box,'오아시스 건물',()=>showOasis({cat:'oasis'}));subLink(box,'섹터 건물',()=>showOasis({cat:'sector'}));subLink(box,'가공소',()=>showOasis({cat:'factory'}))},'archive-menu-top'));
  host.append(foldRow('업적 · 클라우드 이정표',go(()=>showProgress('achieve')),box=>{
   box.append(foldRow('업적',go(()=>showProgress('achieve')),lazyFill(loadProgress,(box,d)=>{for(const c of d.achievements||[])subLink(box,c.name,()=>showProgress('achieve',{cat:String(c.id)}));subLink(box,'업적 레벨',()=>showProgress('achieve',{cat:'level'}))}),'archive-menu-sub'));
   box.append(foldRow('클라우드 이정표',go(()=>showProgress('mile')),lazyFill(loadProgress,(box,d)=>{for(const m of d.milestones||[])subLink(box,m.name,()=>showProgress('mile',{cat:String(m.id)}))}),'archive-menu-sub'));
@@ -1571,11 +1572,12 @@ const TIP_SUBS=[['corp','기업'],['faction','세력'],['etc','그 외']]; // �
 let tipData=null,tipCat=get('tipCat','all'),tipQuery='';if(!['all','wiki','sector','etc'].includes(tipCat))tipCat='all';
 // v1.5 자료실: 메뉴 「자료실」 항목을 한 화면에 카드로 (누르면 바로 그 화면)
 // v1.9.6 묶음 탭: 같은 묶음 화면끼리 오가기 (시계 기록 · 로딩 팁 / 기믹 4종 / 업적 · 이정표)
-const GROUP_SWITCH={rec:'records',tip:'records',algo:'gimmick',fn:'gimmick',fx:'gimmick',cmd:'gimmick',ach:'progress',mile:'progress'};
+const GROUP_SWITCH={grow:'growth',oasis:'growth',rec:'records',tip:'records',algo:'gimmick',fn:'gimmick',fx:'gimmick',cmd:'gimmick',ach:'progress',mile:'progress'};
 const GROUP_ITEMS={records:[['rec','시계 기록',()=>showRecords({cat:'0'})],['tip','로딩 팁',()=>showTips()]],
  gimmick:[['algo','알고리즘',()=>showAlgos()],['fn','함수',()=>showFunctions()],['fx','효과 사전',()=>showEffects()],['cmd','지휘 스킬',()=>showCommander()]],
+ growth:[['grow','육성 · 계산기',()=>showGrowth()],['oasis','오아시스 건축',()=>showOasis()]],
  progress:[['ach','업적',()=>showProgress('achieve')],['mile','클라우드 이정표',()=>showProgress('mile')]]};
-const GROUP_NAME={records:'시계 기록',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
+const GROUP_NAME={growth:'육성 · 계산기',records:'시계 기록',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
 function groupSwitch(cur){const g=GROUP_SWITCH[cur];const nav=el('nav','grp-switch');nav.setAttribute('aria-label',GROUP_NAME[g]);
  for(const [k,n,go] of GROUP_ITEMS[g]){const b=el('button','grp-tab'+(k===cur?' on':''),n);b.type='button';if(k===cur)b.setAttribute('aria-current','page');else b.onclick=go;nav.append(b)}return nav}
 async function showArchive({push=true}={}){
@@ -1826,10 +1828,9 @@ async function showGame({push=true}={}){
  const card=(eyebrow,name,desc,go,chips)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));b.append(tx,el('span','arc-n'),ic('right','tri'));c.append(b);
   if(chips){const sub=el('div','arc-sub');for(const [n,g] of chips){const x=el('button','arc-chip',n);x.type='button';x.onclick=g;sub.append(x)}c.append(sub)}grid.append(c);return c};
- card('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})]]);
+ card('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령 / 오아시스 건축',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})],['오아시스 건축',()=>showOasis()]]);
  card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬',()=>showAlgos(),[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()]]);
  card('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
- card('OASIS','오아시스 건축','건물 · 레벨별 강화 재료 · 가공소',()=>showOasis(),[['오아시스 건물',()=>showOasis({cat:'oasis'})],['섹터 건물',()=>showOasis({cat:'sector'})],['가공소',()=>showOasis({cat:'factory'})]]);
 }
 let growTab=get('growTab','doll'),growDoll=get('growDoll','');
 async function showGrowth({push=true,cat=null}={}){
@@ -1839,7 +1840,7 @@ async function showGrowth({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await Promise.all([loadGrowth(),loadDollIndex(),loadFairy(),loadEffects().catch(()=>null),loadStats().catch(()=>null),loadArma().catch(()=>null),window.siteReady?.catch(()=>{})])}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n] of [['doll','인형'],['sprite','성령']]){const b=el('button','cat-tab wr-tab'+(k===growTab?' selected':''),n);b.type='button';b.onclick=()=>showGrowth({cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
@@ -1879,7 +1880,7 @@ async function showOasis({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await loadOasis()}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;const D=oasisData;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / OASIS'),el('h2','','오아시스 건축'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / OASIS'),el('h2','','오아시스 건축'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('oasis'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  const nB=k=>D.buildings.filter(b=>b.kind===k).length;
  for(const [k,n,c] of [['oasis','오아시스 건물',nB('oasis')],['sector','섹터 건물',nB('sector')],['factory','가공소',D.orders.length]]){const b=el('button','cat-tab wr-tab'+(k===oasisTab?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showOasis({cat:k});tabs.append(b)}
