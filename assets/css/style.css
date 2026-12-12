@@ -1854,3 +1854,8 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 .grp-switch{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
 .grp-tab{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
 .grp-tab.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);cursor:default}
+.oa-copies{margin:8px 0 4px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12px}
+.oa-copies-n{display:block;color:var(--accent);font-size:13px;margin-bottom:4px}
+.oa-copy-list{margin:0;padding-left:20px;color:var(--sub);line-height:1.7}
+.oa-copy-free{color:var(--sub)}
+.oa-card:has(details[open]){grid-column:1/-1}
