@@ -1923,7 +1923,7 @@ async function showOasis({push=true,cat=null}={}){
    const top=el('div','oa-info');
    const art=el('div','oa-art');const big=b.kind==='oasis'?b.icon:'';/* 오아시스 건물 그림(OasisBuliding_*) — 있으면 크게, 없으면 아이콘을 가운데 */
    const icn=(b.kind==='oasis'&&b.small)?'oasis/'+b.small:(b.icon?'oasis/'+b.icon:'');
-   if(big){const im=el('img','oa-art-img');im.alt='';im.loading='lazy';im.src=itemIconBase().replace(/\/?$/,'/')+'oasis/'+encodeURIComponent(big)+'.webp';im.onerror=()=>{im.remove();art.classList.add('no-art')};art.append(im)}else art.classList.add('no-art');
+   if(big){const im=el('img','oa-art-img');im.alt='';im.loading='lazy';im.src='./assets/img/oasis/'+encodeURIComponent(big)+'.webp';/* 건물 그림 8장은 42LAB 저장소 안에 */im.onerror=()=>{im.remove();art.classList.add('no-art')};art.append(im)}else art.classList.add('no-art');
    art.append(itemIcon(icn,'oa-art-ic'));
    const badge=el('div','oa-art-badge');badge.append(el('span','',L('건설 가능')),el('b','',String(copies.length)));art.append(badge);
    const tx=el('div','oa-main');const hd=el('div','oa-head');const nm=el('div','');nm.append(el('strong','oa-name',b.name),el('span','oa-en',b.en||''));
