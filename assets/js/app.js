@@ -68,6 +68,7 @@ const groupKey=g=>String(g.id||g.key);
 function routeHash(route){
  if(route.type==='episode')return '#ep/'+encodeURIComponent(route.id);
  if(route.type==='dolls')return '#dolls';
+ if(route.type==='changelog')return '#changelog'+(route.date?'/'+route.date:'');
  if(route.type==='archive')return '#archive';
  if(route.type==='algos')return '#algorithms'+(route.cat?'/'+encodeURIComponent(route.cat):'');
  if(route.type==='record')return '#record/'+encodeURIComponent(route.id);
@@ -104,6 +105,7 @@ function parseRoute(){
   if(raw==='tips'||raw.startsWith('tips/'))return {type:'tips',cat:raw.startsWith('tips/')?decodeURIComponent(raw.slice(5)):null};
   if(raw==='commander')return {type:'commander'};
   if(raw==='game')return {type:'game'};
+  if(raw==='changelog'||raw.startsWith('changelog/'))return {type:'changelog',date:raw.startsWith('changelog/')?raw.slice(10):null};
   if(raw==='oasis'||raw.startsWith('oasis/'))return {type:'oasis',cat:raw.startsWith('oasis/')?raw.slice(6):null};
   if(raw==='achievements'||raw.startsWith('achievements/'))return {type:'achieve',cat:raw.startsWith('achievements/')?raw.slice(13):null};
   if(raw==='milestones'||raw.startsWith('milestones/'))return {type:'mile',cat:raw.startsWith('milestones/')?raw.slice(11):null};
@@ -190,6 +192,7 @@ async function restoreRoute(){
  if(route.type==='functions'){await showFunctions({push:false,cat:route.cat});return}
  if(route.type==='commander'){await showCommander({push:false});return}
  if(route.type==='game'){await showGame({push:false});return}
+ if(route.type==='changelog'){await showChangelog({push:false,date:route.date});return}
  if(route.type==='oasis'){await showOasis({push:false,cat:route.cat});return}
  if(route.type==='achieve'){await showProgress('achieve',{push:false,cat:route.cat});return}
  if(route.type==='mile'){await showProgress('mile',{push:false,cat:route.cat});return}
@@ -629,7 +632,7 @@ function renderLanding(host){
  chip('피드백 폼',feedbackURL()||fb.form||'','primary');if(fb.email)chip(fb.email,'mailto:'+fb.email);
  ext.append(chips);if((home.otherSites||[]).length)host.append(ext);
  // 공지 (리스트)
- const notice=landingCard('home-notice','공지','menu');const list=el('div','notice-list');
+ const notice=landingCard('home-notice','공지','menu');{const cb=el('button','notice-history notice-changelog','변경 내역');cb.type='button';cb.onclick=()=>showChangelog();notice.querySelector('.home-card-head').append(cb)}const list=el('div','notice-list');
  // v1.3 업데이트 공지는 가장 최신 하나만 목록에, 지난 것은 오른쪽 위 「이전 기록」에서
  const allN=sortedNotices(),updates=allN.filter(n=>n.kind==='update');
  const notices=allN.filter(n=>n.kind!=='update'||n===updates[0]);
@@ -828,7 +831,7 @@ function closeArchiveMenu(){const menu=$('#archiveMenu');menu.classList.remove('
 function renderArchiveMenu(){
  // v0.9.15 메뉴: 홈 / 전체 기록 ▶ (메인 · 전속 · 이벤트 · 그 외 ▶ → 챕터 · 폴더)
  const host=$('#archiveMenuList');host.replaceChildren();
- const homeLink=el('button','archive-menu-link archive-menu-home','홈');homeLink.type='button';homeLink.onclick=()=>{closeArchiveMenu();$('#search').value='';showHome(null)};host.append(homeLink);
+ const homeLink=el('button','archive-menu-link archive-menu-home','홈');homeLink.type='button';homeLink.onclick=()=>{closeArchiveMenu();$('#search').value='';showHome(null)};host.append(homeLink);{const cl=el('button','archive-menu-link archive-menu-home','변경 내역');cl.type='button';cl.onclick=()=>{closeArchiveMenu();showChangelog()};host.append(cl)}
  const foldRow=(name,onLabel,fill,cls)=>{
   const row=el('div','archive-menu-category'+(cls?' '+cls:''));const line=el('div','archive-menu-line');
   const label=el('button','archive-menu-link',name);label.type='button';label.onclick=onLabel;
@@ -1583,6 +1586,74 @@ const GROUP_ITEMS={records:[['rec','시계 기록',()=>showRecords({cat:'0'})],[
 const GROUP_NAME={growth:'육성 · 계산기',records:'시계 기록',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
 function groupSwitch(cur){const g=GROUP_SWITCH[cur];const nav=el('nav','grp-switch');nav.setAttribute('aria-label',GROUP_NAME[g]);
  for(const [k,n,go] of GROUP_ITEMS[g]){const b=el('button','grp-tab'+(k===cur?' on':''),n);b.type='button';if(k===cur)b.setAttribute('aria-current','page');else b.onclick=go;nav.append(b)}return nav}
+// ---------- v1.9.7 변경 내역 (data/<언어>/changelog/<날짜>.json ← tools/changelog.py): 날짜별 · 분류 탭 · 항목 묶음 · 변경 전 / 후 ----------
+let clIndex=null;const clCache={};
+const loadClIndex=()=>clIndex?Promise.resolve(clIndex):fetchJSON(dataPath('changelog/index.json')).then(d=>clIndex=d);
+function clDiff(a,b){ // 낱말 단위로 바뀐 곳 칠하기 (LCS)
+ const tok=t=>(t||'').match(/\s+|[^\s.,·:;!?「」『』()\[\]]+|./g)||[];const A=tok(a),B=tok(b),n=A.length,m=B.length;
+ if(n*m>90000){const x=el('span','cl-del',a),y=el('span','cl-add',b);return [x,y]}
+ const L=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const ba=el('span',''),bb=el('span','');let i=0,j=0;
+ while(i<n||j<m){if(i<n&&j<m&&A[i]===B[j]){ba.append(A[i]);bb.append(B[j]);i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){bb.append(el('mark','cl-add',B[j]));j++}else{ba.append(el('mark','cl-del',A[i]));i++}}
+ return [ba,bb]}
+async function showChangelog({push=true,date=null}={}){
+ const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='변경 내역';
+ const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
+ try{await loadClIndex()}catch(e){if(tok===routeToken)host.replaceChildren(error('변경 내역을 불러오지 못했어요. ('+e.message+')'));return}
+ if(tok!==routeToken)return;const dates=clIndex.dates||[];
+ if(push)saveRoute({type:'changelog',date});
+ host.replaceChildren();const wrap=el('div','cl-wrap');host.append(wrap);
+ const CATN=k=>({dolls:'인형',skills:'스킬',stories:'스토리',items:'아이템',effects:'효과',functions:'함수',algorithms:'알고리즘',oasis:'오아시스'}[k]||k);
+ const fmtDate=d=>{const [y,m,dd]=d.split('-');return L('Y년 M월 D일').replace('Y',y).replace('M',+m).replace('D',+dd)};
+ if(!date){ // 날짜 목록
+  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / CHANGELOG'),el('h2','','변경 내역'));head.append(t);wrap.append(head);
+  wrap.append(el('p','load-note','게임 데이터(인형 · 스킬 · 스토리 · 아이템 · 효과 등)가 바뀐 날을 모았어요. 날짜를 누르면 무엇이 어떻게 바뀌었는지 볼 수 있어요.'));
+  if(!dates.length)wrap.append(el('p','bm-empty','아직 변경 내역이 없어요.'));
+  const g=el('div','cl-dates');for(const d of dates){const b=el('button','cl-date-card');b.type='button';b.onclick=()=>showChangelog({date:d.date});
+   const top=el('div','cl-date-top');top.append(el('strong','',fmtDate(d.date)),ic('right','tri'));b.append(top);
+   if(d.note)b.append(el('p','cl-date-note',d.note));
+   b.append(el('p','cl-date-sum',Object.entries(d.cats||{}).map(([k,n])=>CATN(k)+' '+n).join(' · ')));g.append(b)}
+  wrap.append(g);return}
+ let doc=clCache[date];if(!doc){try{doc=clCache[date]=await fetchJSON(dataPath('changelog/'+date+'.json'))}catch(e){if(tok===routeToken)host.replaceChildren(error('그날 변경 내역이 없어요.'));return}}
+ if(tok!==routeToken)return;
+ const back=el('button','cl-back');back.type='button';back.append(ic('left'),el('span','','변경 내역'));back.onclick=()=>showChangelog();wrap.append(back);
+ wrap.append(el('h2','cl-title',fmtDate(date)));if(doc.note)wrap.append(el('p','cl-note',doc.note));
+ let cur=get('clCat','all');if(cur!=='all'&&!doc.cats.some(c=>c.key===cur))cur='all';
+ const bar=el('div','cl-bar');const tabs=el('div','cl-tabs');const total=doc.cats.reduce((a,c)=>a+c.total,0);
+ const all=el('button','');all.type='button';all.dataset.k='all';all.append(el('span','','전체'),el('small','',String(total)));tabs.append(all);
+ for(const c of doc.cats){const b=el('button','');b.type='button';b.dataset.k=c.key;b.append(el('span','',CATN(c.key)),el('small','',String(c.total)));tabs.append(b)}
+ const exp=el('button','cl-expand','모두 펼치기');exp.type='button';bar.append(tabs,exp);wrap.append(bar);
+ const list=el('div','cl-list');wrap.append(list);
+ const ST={changed:'변경',added:'추가',removed:'삭제'};
+ const draw=()=>{list.replaceChildren();tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
+  for(const c of doc.cats){if(cur!=='all'&&c.key!==cur)continue;
+   const sec=el('section','cl-sec');const sh=el('div','cl-sec-head');sh.append(el('strong','',CATN(c.key)+' '+L('변경')),el('span','',c.total+L('건')));sec.append(sh);
+   const added=c.items.filter(x=>x.status!=='changed');const changed=c.items.filter(x=>x.status==='changed');
+   for(const it of changed){const row=el('details','cl-item');const sum=el('summary','');
+    const d=it.hero&&(dollIndex?.dolls||[]).find(x=>+x.heroId===+it.hero);if(d){const f=el('span','avatar cl-face');const u=dollFace(d);if(u){const im=el('img');im.src=u;im.alt='';im.loading='lazy';f.append(im)}else f.classList.add('fallback');sum.append(f)}
+    sum.append(el('strong','',it.name),el('span','cl-badge',L('바뀐 곳')+' '+it.n));
+    if(it.link){const a=el('a','cl-go');a.href=it.link;a.title=L('바로 가기');a.append(ic('right','tri'));a.onclick=e=>e.stopPropagation();sum.append(a)}
+    row.append(sum);const body=el('div','cl-body');
+    for(const ch of it.changes||[]){const f=el('div','cl-field');f.append(el('div','cl-field-label',ch.label));const [ba,bb]=clDiff(ch.before,ch.after);
+     const pa=el('div','cl-box cl-before');pa.append(el('small','',L('변경 전')),ba);const pb=el('div','cl-box cl-after');pb.append(el('small','',L('변경 후')),bb);
+     const pr=el('div','cl-pair');pr.append(pa,pb);f.append(pr);body.append(f)}
+    if(it.n>(it.changes||[]).length)body.append(el('p','load-note',L('외 N곳').replace('N',it.n-(it.changes||[]).length)));
+    row.append(body);sec.append(row)}
+   if(added.length){for(const s of ['added','removed']){const xs=added.filter(x=>x.status===s);if(!xs.length)continue;
+    const box=el('div','cl-added');box.append(el('div','cl-added-head',L(ST[s])+' '+(c.count?.[s]??xs.length)+L('건')));const ws=el('div','cl-chips');
+    for(const x of xs){const b=el(x.link&&s==='added'?'a':'span','cl-chip',x.name);if(b.tagName==='A')b.href=x.link;ws.append(b)}
+    box.append(ws);sec.append(box)}}
+   if(c.total>c.items.length)sec.append(el('p','load-note',L('외 N건').replace('N',c.total-c.items.length)));
+   list.append(sec)}};
+ tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;set('clCat',cur);draw()};
+ exp.onclick=()=>{const ds=[...list.querySelectorAll('details')];const open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);exp.textContent=L(open?'모두 접기':'모두 펼치기')};
+ draw();
+ // 아래: 이전 / 다음 날짜
+ const i=dates.findIndex(d=>d.date===date);const nav=el('div','cl-nav');
+ const prev=el('button','');prev.type='button';prev.append(ic('left'),el('span','','이전'));const nx=el('button','');nx.type='button';nx.append(el('span','','다음'),ic('right'));
+ const older=dates[i+1],newer=dates[i-1];prev.disabled=!older;nx.disabled=!newer||i<0;if(older)prev.onclick=()=>showChangelog({date:older.date});if(newer)nx.onclick=()=>showChangelog({date:newer.date});
+ nav.append(prev,el('strong','',fmtDate(date)),nx);wrap.append(nav);
+}
 async function showArchive({push=true}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='자료실';
  if(push)saveRoute({type:'archive'});
