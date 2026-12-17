@@ -11,7 +11,7 @@
     <div class="setting-label">PROFESSOR</div>
     <div class="setting-row"><label for="nickname">교수 이름</label><input id="nickname" maxlength="30" placeholder="교수"></div>
     <p class="setting-hint">대사 속 「교수」 호칭이 이 이름으로 바뀌어 표시됩니다.</p>
-    <div class="setting-block"><strong>교수 모습</strong><div class="prof-pick user-prof"><button type="button" class="prof-card" data-prof="f" aria-label="여성 교수" title="여성 교수"><img loading="lazy" src="./assets/img/prof_a.webp" alt=""></button><button type="button" class="prof-card" data-prof="m" aria-label="남성 교수" title="남성 교수"><img loading="lazy" src="./assets/img/prof_b.webp" alt=""></button></div><p class="setting-hint">이야기 속 교수 그림(일부 CG 포함)이 고른 모습으로 바뀝니다.</p></div>
+    <div class="setting-block"><strong>교수 모습</strong><div class="prof-pick user-prof"><button type="button" class="prof-card" data-prof="f" aria-label="여성 교수" title="여성 교수"><img loading="lazy" data-src="./assets/img/prof_a.webp" alt=""></button><button type="button" class="prof-card" data-prof="m" aria-label="남성 교수" title="남성 교수"><img loading="lazy" data-src="./assets/img/prof_b.webp" alt=""></button></div><p class="setting-hint">이야기 속 교수 그림(일부 CG 포함)이 고른 모습으로 바뀝니다.</p></div>
     <div class="setting-label">LAST RECORD</div>
     <div id="userLast"></div>
     <div class="setting-label">BOOKMARKS</div>
@@ -36,16 +36,14 @@
     <div class="setting-block"><strong>음악 (BGM)</strong><div class="vol-row"><i class="ic ic-volume vol-ic" aria-hidden="true"></i><input id="bgmVol" class="vol-range" type="range" min="0" max="100" step="1" aria-label="음악 음량"><span id="bgmVolNum" class="vol-num"></span></div><p class="setting-hint"><i class="ic ic-play" aria-hidden="true"></i> 회차 위의 둥근 막대 단추로 재생 · 멈춤해요. 처음 음량은 30%예요.</p></div>
     <div class="setting-label">DETAILED SETTINGS</div>
     <button type="button" class="setting-link" data-page="font"><span>글꼴<small>글꼴 · 크기 · 자간 · 줄 간격</small></span><b><i class="ic ic-right" aria-hidden="true"></i></b></button>
-    <button type="button" class="setting-link" data-page="theme"><span>테마<small>라이트 · 딤 · 다크 · 잠긴 추가 테마</small></span><b><i class="ic ic-right" aria-hidden="true"></i></b></button>
     <div class="setting-label">LANGUAGE</div>
     <div class="setting-block"><div id="langOptions" class="setting-options"></div><p class="setting-hint">언어를 바꾸면 이야기와 화면 글이 함께 바뀌어요.</p></div>
     <div class="setting-label">FEEDBACK</div>
     <div class="setting-block"><strong>피드백 · 오류 제보</strong><div id="settingsFeedback" class="settings-feedback"></div></div>
   </div>
   <div id="settingsFont" class="setting-subpage" hidden><p class="setting-hint">기본은 기기에 있는 글꼴, 고딕 · 명조는 화면 언어에 맞는 글꼴을 불러와요.</p><div id="fontControls"></div><div class="setting-preview"><p>마그라세아에 남겨진 이야기들을 열람합니다.</p></div></div>
-  <div id="settingsTheme" class="setting-subpage" hidden><p class="setting-hint">잠긴 테마는 기록 검색창에서 특정 키워드를 찾으면 해금됩니다.</p><div id="themeList"></div></div>
 </dialog>
-<dialog id="unlockDialog" class="unlock-dialog" aria-label="숨겨진 테마 해금"><div class="unlock-header"><span>42LAB // SECURE ARCHIVE</span><button id="unlockSkip" type="button">건너뛰기 <i class="ic ic-upright" aria-hidden="true"></i></button></div><pre id="hexOutput" aria-label="복호화 로그"></pre><div id="unlockResult" role="status" aria-live="polite"></div><button id="unlockDone" type="button" hidden>닫기</button></dialog>
+
 <dialog id="infoDialog" class="info-dialog" aria-labelledby="infoTitle"><div class="info-head"><h2 id="infoTitle"></h2><form method="dialog"><button aria-label="닫기"><i class="ic ic-close" aria-hidden="true"></i></button></form></div><div id="infoBody"></div></dialog>
 <dialog id="welcome" class="settings-dialog welcome-dialog" aria-labelledby="welcomeTitle"><div class="settings-header"><h2 id="welcomeTitle">//:_42LAB_ARCV</h2></div><div id="welcomeBody"></div></dialog>
 <dialog id="lore"><form method="dialog"><button class="close" aria-label="닫기"><i class="ic ic-close" aria-hidden="true"></i></button><div class="eyebrow">WORLD RECORD</div><h2 id="loreTitle"></h2><p id="loreText"></p></form></dialog>

@@ -19,8 +19,8 @@ document.documentElement.lang=dataLang();
 // v0.9.1 밝기: 시스템(기본) · 라이트 · 딤 · 다크. 시스템이면 기기 설정을 계속 따라간다.
 const BRIGHT=['light','dim','dark'];
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
-function brightnessMode(){const b=get('brightness',null);if(b)return b;const t=get('theme',null);return t?(BRIGHT.includes(t)?t:'custom'):'system'}
-const currentTheme=()=>brightnessMode()==='system'?(osDark()?'dark':'light'):get('theme','dim');
+function brightnessMode(){const b=get('brightness',null);if(b&&b!=='custom')return b;const t=get('theme',null);return BRIGHT.includes(t)?t:'system'}
+const currentTheme=()=>{const m=brightnessMode();return m==='system'?(osDark()?'dark':'light'):m};
 // 글꼴 (2026-10-30, 기록 175): 고딕 · 명조는 화면 언어에 맞는 Noto 글꼴을 구글 폰트에서 불러오고, 기본은 기기에 있는 글꼴
 const FONT_FAMS={sans:{ko:'Noto Sans KR',en:'Noto Sans KR',ja:'Noto Sans JP',tw:'Noto Sans TC',zh:'Noto Sans SC'},serif:{ko:'Noto Serif KR',en:'Noto Serif KR',ja:'Noto Serif JP',tw:'Noto Serif TC',zh:'Noto Serif SC'}};
 const SYS_FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","Yu Gothic","Microsoft JhengHei","Microsoft YaHei",sans-serif';
@@ -345,7 +345,7 @@ function shareHash(hash,title){const base=location.origin+location.pathname.repl
  (async()=>{if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast(L('링크를 복사했어요.'))}catch{prompt(L('이 링크를 복사하세요.'),url)}})()}
 function linkBtn(hash,title){const b=el('button','item-link');b.type='button';b.title='링크 복사';b.setAttribute('aria-label','링크 복사');b.append(ic('share'));b.onclick=e=>{e.stopPropagation();shareHash(hash,title)};return b}
-function openUser(){wireProgress();renderQuick();$('#nickname').value=nick();selectUserPage('root');renderUserPanel();$('#userDialog').showModal()}
+function openUser(){document.querySelectorAll('#userDialog img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});wireProgress();renderQuick();$('#nickname').value=nick();selectUserPage('root');renderUserPanel();$('#userDialog').showModal()}
 
 // ---------- v0.8.0 검색·필터 ----------
 let cast=null,castLoading=false;
@@ -1160,9 +1160,13 @@ function updateEpisodeNav(){
    host.append(row)}
  }
 }
+// v1.9.7 이야기를 처음 열 때만 화자 목록 · BGM 목록 받기 (첫 화면 가볍게)
+let readerPrep=null;
+function prepReader(){if(!readerPrep){readerPrep=fetchJSON(dataPath('speakers.json')).then(m=>{speakerAliases=m.aliases||{}}).catch(()=>{});Promise.resolve(window.siteReady).then(initBgm,initBgm)}return readerPrep}
 async function openEpisode(id,{push=true}={}){
  const token=++routeToken;
  try{
+  await prepReader();
   let d=await fetchJSON(dataPath('episodes/'+encodeURIComponent(id)+'.json'));
   if(token!==routeToken)return;
   data=d;current=id;
@@ -1195,27 +1199,20 @@ $('#homeBtn').onclick=goHome;$('#back').onclick=()=>{const n=episodeNeighbors(cu
 // Settings: quick controls and independent subpages.
 const settings=$('#settings');let settingsPage='root';
 const fontValues={fontSize:[14,16,18,20,22,24],letterSpacing:[0,.5,1,1.5,2],lineHeight:[140,160,180,200]};
-const themeNames={light:'라이트',dim:'딤',dark:'다크',persica:'페르시카',entropics:'엔트로피'};
-function selectPage(page){settingsPage=page;$('#settingsRoot').hidden=page!=='root';$('#settingsFont').hidden=page!=='font';$('#settingsTheme').hidden=page!=='theme';$('#settingsBack').hidden=page==='root';$('#settingsTitle').textContent=page==='font'?'글꼴':page==='theme'?'테마':'설정';if(page==='theme')renderThemeList();if(page==='font')renderFontControls()}
-function setTheme(t){set('theme',t);set('brightness',BRIGHT.includes(t)?t:'custom');applySettings();renderThemeList();renderQuick()}
+function selectPage(page){settingsPage=page;$('#settingsRoot').hidden=page!=='root';$('#settingsFont').hidden=page!=='font';$('#settingsBack').hidden=page==='root';$('#settingsTitle').textContent=page==='font'?'글꼴':'설정';if(page==='font')renderFontControls()}
+function setTheme(t){set('theme',t);set('brightness',t);applySettings();renderQuick()}
 function renderQuick(){const brightness=brightnessMode();document.querySelectorAll('[data-cg]').forEach(b=>b.classList.toggle('selected',cgMode()===b.dataset.cg));document.querySelectorAll('[data-prof]').forEach(b=>b.classList.toggle('selected',profGender()===b.dataset.prof));document.querySelectorAll('[data-brightness]').forEach(b=>b.classList.toggle('selected',b.dataset.brightness===brightness));const reading=get('readingMode','accessible');document.querySelectorAll('[data-reading]').forEach(b=>b.classList.toggle('selected',b.dataset.reading===reading))}
 function renderFontControls(){let host=$('#fontControls');host.replaceChildren();{const wrap=el('div','setting-block');wrap.append(el('strong','','글꼴'));const opts=el('div','setting-options font-options font-family-options');const cur=get('fontFamily','sans');
  for(const [v,lab,cls] of [['system','기본','ff-system'],['sans','고딕','ff-sans'],['serif','명조','ff-serif']]){const b=el('button',(cur===v?'selected ':'')+cls,lab);b.type='button';b.onclick=()=>{set('fontFamily',v);applySettings();renderFontControls()};opts.append(b)}
  wrap.append(opts);host.append(wrap)}for(const [field,values] of Object.entries(fontValues)){const wrap=el('div','setting-block');const title=el('strong','',field==='fontSize'?'글자 크기':field==='letterSpacing'?'자간':'줄 간격');wrap.append(title);const options=el('div','setting-options font-options');let current=get(field,field==='fontSize'?16:field==='letterSpacing'?0:160);for(let v of values){let label=field==='lineHeight'?(v/100).toFixed(1):v+(field==='fontSize'||field==='letterSpacing'?'px':'');let b=el('button',current===v?'selected':'',label);b.onclick=()=>{set(field,v);applySettings();renderFontControls()};options.append(b)}wrap.append(options);host.append(wrap)}$('#settingsFont').style.setProperty('--preview-size',get('fontSize',16)+'px');$('#settingsFont').style.setProperty('--preview-spacing',get('letterSpacing',0)+'px');$('#settingsFont').style.setProperty('--preview-line',get('lineHeight',160)/100)}
-function renderThemeList(){const host=$('#themeList');host.replaceChildren();for(const [id,name] of Object.entries(themeNames)){let locked=['persica','entropics'].includes(id)&&!get('unlocked.'+id,false);let row=el('div','theme-option');let b=el('button','theme-pick'+(currentTheme()===id?' selected':''));b.disabled=locked;const hidden=['persica','entropics'].includes(id);b.append(el('span','theme-swatch swatch-'+id),hidden?withIc(locked?'lock':'unlock',name):el('span','',name));if(currentTheme()===id){const c=el('span','theme-current');c.append(ic('check'));b.append(c)}b.onclick=()=>setTheme(id);row.append(b);if(!locked&&['persica','entropics'].includes(id)){let replay=el('button','theme-replay');replay.append(ic('replay'),document.createTextNode(' 재생'));replay.onclick=()=>runUnlock(id,true);row.append(replay)}host.append(row)}}
 function renderLang(){const host=$('#langOptions');host.replaceChildren();const cur=uiLang();for(const [id,name] of LANGS){const ready=readyLangs.includes(id);const b=el('button',cur===id?'selected':'',name+(ready?'':' · 준비 중'));b.type='button';b.dataset.lang=id;b.disabled=!ready;b.onclick=()=>{if(uiLang()===id)return;set('lang',id);location.reload()};host.append(b)}}
 $('#settingsBtn').onclick=()=>{selectPage('root');renderQuick();renderLang();settings.showModal()};$('#settingsClose').onclick=()=>settings.close();$('#settingsBack').onclick=()=>selectPage('root');document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>selectPage(b.dataset.page));
 $('#nickname').onchange=e=>{set('nickname',e.target.value.trim()||'교수');if(data&&current)openEpisode(current,{push:false})};
-document.querySelectorAll('[data-brightness]').forEach(b=>b.onclick=()=>{const v=b.dataset.brightness;if(v==='system')set('brightness','system');else setTheme(v);applySettings();renderThemeList();renderQuick()});
+document.querySelectorAll('[data-brightness]').forEach(b=>b.onclick=()=>{const v=b.dataset.brightness;if(v==='system')set('brightness','system');else setTheme(v);applySettings();renderQuick()});
 document.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{set('cgMode',b.dataset.cg);renderQuick()});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(brightnessMode()==='system')applySettings()})}catch(e){}
 document.querySelectorAll('[data-reading]').forEach(b=>b.onclick=()=>{set('readingMode',b.dataset.reading);applySettings();renderQuick()});
-// Hidden theme unlock. Trigger is recognized only in find/search, never nickname.
-let unlockTimer=null,unlockTarget=null,unlockWasUnlocked=false;const unlock=$('#unlockDialog');
-function finishUnlock(){if(unlockTimer){clearInterval(unlockTimer);unlockTimer=null}if(!unlockTarget)return;set('unlocked.'+unlockTarget,true);$('#unlockResult').textContent='ACCESS GRANTED  //  '+(unlockWasUnlocked?'THEME ALREADY UNLOCKED':'THEME UNLOCKED')+' — '+themeNames[unlockTarget];$('#unlockDone').hidden=false;renderThemeList()}
-function runUnlock(target,replay=false){if(unlock.open)unlock.close();unlockTarget=target;unlockWasUnlocked=get('unlocked.'+target,false);$('#hexOutput').textContent='[AUTH] SIGNATURE DETECTED\n[SCAN] DECRYPTING RECORD...\n';$('#unlockResult').textContent='';$('#unlockDone').hidden=true;unlock.classList.toggle('purple',target==='entropics');unlock.classList.toggle('pink',target==='persica');unlock.showModal();if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishUnlock();return}let n=0;unlockTimer=setInterval(()=>{let bytes=Array.from({length:16},()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0').toUpperCase()).join(' ');$('#hexOutput').textContent+=`0x${(0x42A0+n*16).toString(16).toUpperCase()}  ${bytes}\n`;$('#hexOutput').scrollTop=$('#hexOutput').scrollHeight;if(++n>=32)finishUnlock()},65)}
-$('#unlockSkip').onclick=finishUnlock;$('#unlockDone').onclick=()=>unlock.close();unlock.addEventListener('close',()=>{if(unlockTimer)finishUnlock()});
-$('#viewMode').value=viewMode;$('#viewMode').onchange=e=>{viewMode=e.target.value;set('viewMode',viewMode);openFolderId=null;drawLibrary()};$('#search').oninput=()=>{openFolderId=null;let q=$('#search').value.trim().toLowerCase();let trigger=(q==='entropic'||q==='entropics')?'entropics':(q==='2063.09.23'||q==='20630923')?'persica':null;if(trigger){$('#search').value='';runUnlock(trigger);return}drawLibrary()};
+$('#viewMode').value=viewMode;$('#viewMode').onchange=e=>{viewMode=e.target.value;set('viewMode',viewMode);openFolderId=null;drawLibrary()};$('#search').oninput=()=>{openFolderId=null;let q=$('#search').value.trim().toLowerCase();drawLibrary()};
 // Site notices (공지·업데이트·제보·저작권·개인정보) come from data/ko/site_info.json.
 function renderFooter(info){
  const f=$('.site-footer');if(!f||!info)return;f.replaceChildren();
@@ -1232,7 +1229,7 @@ function openInfo(pg){
  for(const item of pg.items||[]){const box=el('section','info-item');if(item.title)box.append(el('h3','',item.title));(item.lines||[]).forEach(t=>box.append(el('p','',t)));body.append(box)}
  $('#infoDialog').showModal();
 }
-window.siteReady=fetchJSON(dataPath('site_info.json')).then(info=>{siteInfo=info;fillHeroTags();renderSettingsFeedback();(window.introDone||Promise.resolve()).then(()=>{maybeWelcome();maybePopup()});initBgm();if(Array.isArray(info.languages)&&info.languages.length)readyLangs=info.languages;renderFooter(info);if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{});
+window.siteReady=fetchJSON(dataPath('site_info.json')).then(info=>{siteInfo=info;fillHeroTags();renderSettingsFeedback();(window.introDone||Promise.resolve()).then(()=>{maybeWelcome();maybePopup()});if(Array.isArray(info.languages)&&info.languages.length)readyLangs=info.languages;renderFooter(info);if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{});
 
 // ---------- v0.9.3 소개 카드 태그 ----------
 function fillHeroTags(){
@@ -2952,7 +2949,7 @@ function renderDoll(p,startPart){
 // 숙소 대화 회차: 목록(분류)에는 없지만 인형 프로필에서 열림 → 앞뒤 · 돌아가기를 그 인형 안에서
 function dormFor(id){for(const g of index?.groups||[]){if(g.category!=='dorm')continue;const i=(g.episodes||[]).findIndex(e=>e.id===id);if(i>=0)return {g,i,e:g.episodes[i]}}return null}
 
-applySettings();fetchJSON(dataPath('speakers.json')).then(m=>speakerAliases=m.aliases||{}).catch(()=>{});fetchJSON('./data/image_map.json',1).then(m=>{imageMap=m.portraits||m;const r=parseRoute();if(r.type==='home'&&!r.category&&document.querySelector('.bday-face'))drawLibrary()}).catch(()=>{});
+applySettings();fetchJSON('./data/image_map.json',1).then(m=>{imageMap=m.portraits||m;const r=parseRoute();if(r.type==='home'&&!r.category&&document.querySelector('.bday-face'))drawLibrary()}).catch(()=>{});
 // v0.9.2a: 느린 연결에서도 첫 화면이 비지 않게, 목록 데이터를 기다리지 않고 먼저 그린다
 {const r=parseRoute();if(r.type==='home'&&!r.category){category=null;drawLibrary()}else{$('#groups').replaceChildren(el('p','loading-note','기록을 불러오는 중…'))}}
 fetchJSON(dataPath('dolls.json')).then(d=>{dolls=d;if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{dolls={dolls:[]}});
@@ -2964,7 +2961,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const hero=document.querySelector('#library .hero');if(!hero){window.introDone=Promise.resolve();return}
  // 가운데 칸
  const box=el('div','home-hero');
- const logo=el('div','home-hero-logo');const lg=el('img');lg.src='./assets/img/42lab-logo.png';lg.alt='';logo.append(lg,el('strong','','42LAB DB'));
+ const logo=el('div','home-hero-logo');const lg=el('img');lg.src='./assets/img/42lab-logo.webp';lg.alt='';logo.append(lg,el('strong','','42LAB DB'));
  const sub=el('div','home-hero-sub');sub.append(el('span','',L('소녀전선: 뉴럴 클라우드')),el('span','home-hero-beta','BETA'));
  const sw=el('label','home-hero-search');const si=el('input');si.type='search';si.placeholder=L('스토리, 인형, 아이템, 효과 검색');si.setAttribute('aria-label',L('기록 찾기'));si.autocomplete='off';
  sw.append(el('span','home-hero-search-ic','//:_'),si,el('kbd','','/'));

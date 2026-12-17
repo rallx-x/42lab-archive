@@ -217,3 +217,10 @@
 - 순서: 그림 추출 → 카드 · 즐겨찾기 프레임 / 정렬 · 필터는 먼저 가능
 - **기본 정렬 = 출시순** (사용자 결정 2026-12-17) — heroId 순서. 콜라보 · 나중 번호가 실제 출시일과 다르면 hero_data · 픽업 일정(가챠 날짜)로 맞춤
 - 인형 카드 그림 = **npic_<인형>_p3 (최종 투영)** 256×512, 93명 전부 있음 → pnc-item/npic/ (스킨 npic 도 같이 · _rectify 는 중국 심의판이라 뺌). 사용자 2026-12-17
+
+## 그림 전부 다시 올리기 — 저장소 나누기 (2026-12-17)
+- 뽑은 그림 고유 약 2.3만 장 (Sprite/Texture 겹침 빼고) → Cloudflare Pages 한 곳 2만 개(무료) 넘음 → 둘로
+  - 42lab-res-ui (spriteatlas · uiprefabs · fairy · spic · npic, 약 1.2만) / 42lab-res-art (character · images · language, 약 1.1만)
+  - tools/client_extract/convert_all.py → D:\pnc-ref\07_res\<저장소>\res\...webp
+- 사이트가 지금 쓰는 주소는 그대로: pnc-item · 42lab-illust (pick_from_png.py + get_missing.ps1 → 06_site)
+- 숨은 테마(페르시카 · 엔트로피) · 검색 키워드 해금 · 테마 화면 삭제 (v1.9.7), 첫 화면에서 교수 그림 · 화자 목록 · BGM 목록 안 받기
