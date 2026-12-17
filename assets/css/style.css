@@ -2592,3 +2592,12 @@ body.is-landing .home-hero-search{max-width:min(720px,100%)}
 body.is-landing #library .hero{grid-template-columns:minmax(0,1fr)!important}
 body.is-landing .home-hero{min-width:0;max-width:100%;box-sizing:border-box}
 .home-hero-search input{width:0;min-width:0;flex:1 1 0%}
+/* v1.9.27 픽업 일정 창: 폰에서 좌우로 밀리던 것 (최소 너비 86vw > 창 안쪽 너비) */
+@media(max-width:750px){
+ .gacha-pop{min-width:0!important;width:100%}
+ .gacha-slot-body{grid-template-columns:minmax(0,1fr)!important}
+ .gacha-slot,.gacha-pick{min-width:0}
+ #infoBody{overflow-x:hidden}
+}
+.gacha-slot-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:750px){.bday-pop{min-width:0!important;width:100%}}
