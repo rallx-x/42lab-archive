@@ -2240,3 +2240,12 @@ body.sky01 .shell,body.sky01 .reader,body.sky02 .shell,body.sky02 .reader,body.s
 .sky-options .sky-sw{height:18px;border-radius:5px;display:flex;overflow:hidden}
 .sky-options .sky-sw i{flex:1}
 .sky-options small{opacity:.65;font-size:10px}
+/* v1.9.16 성급별 옆 띠 색 (게임: 1성 하늘 · 2성 보라 · 3성 주황) */
+.dtile.r1 .dtile-bar{background:#4fb6ea}
+.dtile.r2 .dtile-bar{background:#a46ee6}
+.dtile.r3 .dtile-bar{background:#f7931e}
+/* v1.9.16 전환 애니메이션: 테마는 천천히 섞이고, 화면은 살짝 페이드 */
+html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root){animation-duration:.45s;animation-timing-function:ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view-in{animation:viewIn .28s ease-out}
+@media (prefers-reduced-motion:reduce){.view-in{animation:none}html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root){animation:none}}
