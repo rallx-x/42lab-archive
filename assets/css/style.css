@@ -2584,3 +2584,6 @@ html.theme-xfade body{transition:--bg 4s ease-in-out,--panel 4s ease-in-out,--in
 /* v1.9.25 재료 · 생산품 칩: 알약 → 둥근 사각형 (아이콘 배경 사각형 모서리와 맞게, 사이트 전체) */
 .item-chip{border-radius:10px!important;padding-left:3px}
 .item-chip .item-ic.sm{border-radius:7px}
+/* v1.9.26 홈 검색 칸: 사파리에서 오른쪽으로 삐져나오던 것 (너비 100% + 안쪽 여백 → 테두리 상자 기준으로) */
+.home-hero-search,.home-hero-chips{box-sizing:border-box;max-width:100%}
+body.is-landing .home-hero-search{max-width:min(720px,100%)}
