@@ -326,7 +326,7 @@ function renderUserPanel(){
 function selectUserPage(page){$('#userRoot').hidden=page!=='root';$('#userProgress').hidden=page!=='progress';$('#userBack').hidden=page==='root';$('#userTitle').textContent=page==='progress'?'진척도 코드':'사용자'}
 // 진척도 코드 (2026-10-30, 기록 176): 이 브라우저에 저장된 읽기 기록·설정을 코드 하나로 → 다른 기기에서 불러오기
 // 코드 = 「42L1.」 + (내용 JSON 을 압축한 것, 압축을 못 쓰는 브라우저는 「42L0.」 + 그대로) 을 URL에 써도 되는 글자로
-const PROG_KEYS=['lastEpisode','bookmarks','nickname','profGender','theme','brightness','fontFamily','fontSize','letterSpacing','lineHeight','readingMode','viewMode','cgMode','showCG','voiceRepeat','bgmVolume','dollSort','lang'];
+const PROG_KEYS=['lastEpisode','bookmarks','nickname','profGender','theme','brightness','fontFamily','fontSize','letterSpacing','lineHeight','readingMode','viewMode','cgMode','showCG','voiceRepeat','bgmVolume','dollSort','lang','eaClaimed'];
 const PROG_PREFIX=['position.','completed.','farthest.','choices.','unlocked.'];
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
@@ -2161,11 +2161,16 @@ function techDetail(b,D){
 // v1.9.27 테크 트리 재료 합계: 칸(Lv.1 → 최대) · 줄(섹터) · 직군 열 · 탭 전체
 const techSum=bs=>{const t={};for(const b of bs)for(const l of b.levels)for(const [k,v] of Object.entries(l.cost||{}))t[k]=(t[k]||0)+v;return t};
 function techCostChips(t,D,cls='fy-cost'){const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');const w=el('div',cls);for(const [i,n] of Object.entries(t)){const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',D.items?.[i]?.[0]||i),el('span','item-chip-n','×'+fmt(n)));w.append(c)}return w}
+// v1.9.27 보상 상자 받음 표시: 이 브라우저에만 저장 (미수령 ↔ 수령 완료)
+const eaClaimed=new Set(get('eaClaimed',[]));
+const eaToggle=id=>{eaClaimed.has(id)?eaClaimed.delete(id):eaClaimed.add(id);set('eaClaimed',[...eaClaimed]);document.dispatchEvent(new CustomEvent('ea-claim'))};
 function techGift(b,D){openInfo({title:b.name,items:[]});const body=$('#infoBody');
  const top=el('div','tech-pop-top');const bx=el('span','tech-gift-box big');bx.append(el('span','','🎁'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv',L('미개방')+' → '+L('수령함')));top.append(bx,tt);body.append(top);
  if(b.intro)body.append(el('p','tech-pop-desc',cleanTags(b.intro)));
  const nd=b.levels[0]?.need||[];if(nd.length){const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('해금 조건')));const m=el('div','oa-needs');for(const x of nd)m.append(el('span','oa-need',x));r.append(m);body.append(r)}
- const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('보상')));r.append(el('span','tech-pop-none',L('보상 목록(석영가루 · 디그코인 등)은 게임 데이터에서 찾는 중이에요.')));body.append(r)}
+ const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('보상')));r.append(el('span','tech-pop-none',L('보상 목록(석영가루 · 디그코인 등)은 게임 데이터에서 찾는 중이에요.')));body.append(r);
+ const tg=el('button','tech-claim-btn');tg.type='button';const sync=()=>{const on=eaClaimed.has(b.id);tg.classList.toggle('on',on);tg.textContent=L(on?'✓ 수령 완료 (누르면 취소)':'수령하기');st.textContent=L(on?'수령 완료':'미수령')};
+ const st=top.querySelector('.tech-pop-lv');tg.onclick=()=>{eaToggle(b.id);sync()};sync();body.append(tg,el('p','tech-claim-note',L('받음 표시는 이 브라우저에만 저장돼요.')))}
 async function showTech({push=true,cat=null}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='테크 트리';
  if(cat&&['strat','ea'].includes(cat)){techTab=cat;set('techTab',cat)}
@@ -2211,12 +2216,15 @@ async function showTech({push=true,cat=null}={}){
    if(ids.length)rowsOf.push(ids);else gr--}
   host.append(wrap);
   // 🎁 방정식 확장 피드백: 나무 칸이 아니라 따로 모아서 (게임: 미해금 → 조건 채우면 수령함)
-  if(gifts.length){const gs=el('section','tech-gifts');const h=el('div','tech-gifts-head');h.append(el('h3','',L('방정식 확장 피드백')),el('span','tech-gifts-n',L('보상 상자 '+gifts.length+'개')));gs.append(h,el('p','tech-lead',L('조건 칸을 정해진 레벨까지 올리면 열려요 (미개방 → 수령함).')));
+  if(gifts.length){const gs=el('section','tech-gifts');const h=el('div','tech-gifts-head');h.append(el('h3','',L('방정식 확장 피드백')),el('span','tech-gifts-n',L('보상 상자 '+gifts.length+'개')));gs.append(h,el('p','tech-lead',L('조건 칸을 정해진 레벨까지 올리면 받을 수 있어요. 오른쪽 「미수령」을 누르면 받음으로 표시돼요 (이 브라우저에만 저장).')));
    const gl=el('div','tech-gift-list');
    for(const b of gifts){const nd=(b.levels[0]?.need||[])[0]||'';const it=el('button','tech-gift-row');it.type='button';it.title=b.name;
-    const ic2=el('span','tech-gift-box');ic2.append(el('span','','🎁'));const st=el('span','tech-gift-state',L('미개방'));
-    const tx=el('span','tech-gift-tx');tx.append(el('b','',nd.replace(/[「」]/g,'')||b.name),el('small','',L('해금 조건')));it.append(ic2,tx,st);it.onclick=()=>techGift(b,D);gl.append(it)}
-   gs.append(gl);host.append(gs)}
+    const ic2=el('span','tech-gift-box');ic2.append(el('span','','🎁'));const st=el('span','tech-gift-state');st.dataset.id=b.id;
+    const tx=el('span','tech-gift-tx');tx.append(el('b','',nd.replace(/[「」]/g,'')||b.name),el('small','',L('해금 조건')));it.append(ic2,tx,st);it.dataset.id=b.id;it.onclick=e=>{if(e.target.closest('.tech-gift-state')){eaToggle(b.id);return}techGift(b,D)};gl.append(it)}
+   gs.append(gl);host.append(gs);
+   const cnt=el('span','tech-gifts-claimed');h.append(cnt);
+   const paint=()=>{if(!gs.isConnected){document.removeEventListener('ea-claim',paint);return}let k=0;gl.querySelectorAll('.tech-gift-row').forEach(r=>{const on=eaClaimed.has(+r.dataset.id);if(on)k++;r.classList.toggle('claimed',on);const s2=r.querySelector('.tech-gift-state');s2.textContent=L(on?'수령 완료':'미수령');s2.title=L(on?'누르면 받음 취소':'누르면 받음으로 표시')});cnt.textContent=L('수령 '+k+' / '+gifts.length)};
+   document.addEventListener('ea-claim',paint);paint()}
   // 선: 위 줄 칸들 → 가로 막대 → 아래 줄 칸들 (게임 화면처럼 ㄱ자 연결)
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('tech-lines');grid.prepend(svg);
   const draw=()=>{if(!grid.isConnected){removeEventListener('resize',draw);return}const R=grid.getBoundingClientRect();svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);svg.replaceChildren();
