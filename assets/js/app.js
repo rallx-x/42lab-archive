@@ -82,7 +82,7 @@ function routeHash(route){
  if(route.type==='record')return '#record/'+encodeURIComponent(route.id);
  if(route.type==='item')return '#item/'+encodeURIComponent(route.id);
  if(route.type==='dorm')return '#dorm/'+encodeURIComponent(route.id);
- if(route.type==='items')return '#items'+(route.cat?'/'+encodeURIComponent(route.cat):'');
+ if(route.type==='items')return route.cat==='100'?'#dorm':'#items'+(route.cat?'/'+encodeURIComponent(route.cat):'');
  if(route.type==='tips')return '#tips'+(route.cat?'/'+encodeURIComponent(route.cat):'');
  if(route.type==='effects')return '#effects'+(route.cat?'/'+encodeURIComponent(route.cat):'');
  if(route.type==='commander')return '#commander';
@@ -108,6 +108,7 @@ function parseRoute(){
   if(raw==='algorithms'||raw.startsWith('algorithms/'))return {type:'algos',cat:raw.startsWith('algorithms/')?decodeURIComponent(raw.slice(11)):null};
   if(raw.startsWith('record/'))return {type:'record',id:decodeURIComponent(raw.slice(7))};
   if(raw.startsWith('item/'))return {type:'item',id:decodeURIComponent(raw.slice(5))};
+  if(raw==='dorm')return {type:'items',cat:'100'};
   if(raw.startsWith('dorm/'))return {type:'dorm',id:decodeURIComponent(raw.slice(5))};
   if(raw==='items'||raw.startsWith('items/'))return {type:'items',cat:raw.startsWith('items/')?decodeURIComponent(raw.slice(6)):null};
   if(raw==='tips'||raw.startsWith('tips/'))return {type:'tips',cat:raw.startsWith('tips/')?decodeURIComponent(raw.slice(5)):null};
@@ -671,6 +672,7 @@ function sortedNotices(){return (siteInfo?.notices||[]).map((n,i)=>[n,i]).sort((
 function openNotice(n){openInfo({title:n.title,items:[{title:noticeDate(n),lines:n.lines||[]}]});if(n.popup){const box=el('div','popup-links');box.append(...feedbackLinks());$('#infoBody').append(box)}}
 // v0.12.22 팝업 공지 (popup:true): 공지마다 한 번만, 첫 방문 창이 있으면 그 창을 닫은 뒤에
 function maybePopup(){
+ if(!get('welcomed',false))return; // 첫 접속 창이 먼저 (거기서 확인하면 업데이트 공지는 건너뜀)
  const n=(siteInfo?.notices||[]).find(x=>x.popup&&x.id&&!get('popupSeen.'+x.id,false));if(!n)return;
  const show=()=>{if($('#infoDialog').open)return;openNotice(n);$('#infoDialog').addEventListener('close',()=>set('popupSeen.'+n.id,true),{once:true})};
  const w=$('#welcome');if(w&&w.open)w.addEventListener('close',()=>setTimeout(show,250),{once:true});else show();
@@ -873,7 +875,9 @@ function renderArchiveMenu(){
   if(wrData)put();else loadRecords().then(put).catch(()=>{})};
  host.append(foldRow('시계 기록',()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:'0'})},box=>{const recBox=el('div');box.append(recBox);recFill(recBox);box.append(foldRow('로딩 팁',go(()=>showTips()),b2=>{for(const [g,n] of TIP_GROUPS.filter(([g])=>g!=='all'))subLink(b2,n,()=>showTips({cat:g}))},'archive-menu-sub'))},'archive-menu-top'));
  // v1.8.2 자료실 칸마다 ▶ 펼치기 (세부 분류 바로가기). 데이터가 필요한 칸은 펼칠 때 불러옴
- host.append(foldRow('아이템',go(()=>showItems()),box=>{for(const [pg,n] of ITEM_PAGES.filter(([pg])=>pg!==0))subLink(box,n,()=>showItems({cat:String(pg)}))},'archive-menu-top'));
+ host.append(foldRow('아이템',go(()=>showItems()),box=>{for(const [pg,n] of ITEM_PAGES.filter(([pg])=>pg!==0&&pg!==DORM))subLink(box,n,()=>showItems({cat:String(pg)}))},'archive-menu-top'));
+ // v1.9.23 숙소(가구)는 아이템과 따로
+ host.append(foldRow('숙소',go(()=>showItems({cat:String(DORM)})),box=>subLink(box,'테마별 가구',()=>showItems({cat:String(DORM)}))));
  // v1.8.5 큰 분류 「게임」: 육성(인형 · 성령) — 나중에 오아시스 건축 등
  {const sec=el('button','archive-menu-section archive-menu-section-link','게임');sec.type='button';sec.onclick=go(()=>showGame());host.append(sec)}
  host.append(foldRow('육성 · 계산기',go(()=>showGrowth()),box=>{subLink(box,'인형',()=>showGrowth({cat:'doll'}));subLink(box,'성령',()=>showGrowth({cat:'sprite'}));
@@ -1228,12 +1232,10 @@ $('#viewMode').value=viewMode;$('#viewMode').onchange=e=>{viewMode=e.target.valu
 // Site notices (공지·업데이트·제보·저작권·개인정보) come from data/ko/site_info.json.
 function renderFooter(info){
  const f=$('.site-footer');if(!f||!info)return;f.replaceChildren();
- // v0.9.15 맨 아래는 글 두 줄만 (안내 · 저작권 상세는 공지 「42LAB 기록 열람실 안내」). @아이디는 X 링크
+ // v0.9.15 맨 아래는 글 두 줄만 (안내 · 저작권 상세는 공지 「42LAB 기록 열람실 안내」). v1.9.23 X(트위터) 링크는 뺌
  const top=el('div','footer-line');
- (info.footer||[]).forEach(t=>{const p=el('p','');const m=t.match(/@([A-Za-z0-9_]+)/);
-  if(m){p.append(document.createTextNode(t.slice(0,m.index)));const a=el('a','footer-x',m[0]);a.href='https://x.com/'+m[1];a.target='_blank';a.rel='noopener';p.append(a,document.createTextNode(t.slice(m.index+m[0].length)))}else p.textContent=t;
-  top.append(p)});
- const em=siteInfo?.home?.feedback?.email;if(em){const p=el('p','footer-mail');p.append(el('span','','문의'),document.createTextNode(' : '));const a=el('a','footer-x',em);a.href='mailto:'+em;p.append(a);top.append(p)}
+ (info.footer||[]).forEach(t=>{const p=el('p','',t);top.append(p)});
+ // v1.9.23 바닥글 이메일 줄은 뺌 (문의 · 이메일은 왼쪽 아래 벌레 단추 창에)
  f.append(top);
 }
 function openInfo(pg){
@@ -1289,14 +1291,18 @@ function maybeWelcome(){
  // 2) 공지
  const n=sortedNotices()[0];
  if(n){body.append(el('div','setting-label','NOTICE'));const box=el('div','welcome-notice');box.append(el('h3','welcome-notice-title',n.title||''));(n.lines||[]).forEach(t=>box.append(el('p','welcome-line',t)));body.append(box)}
- // 3) 교수 모습 (안 고르면 무작위)
+ // 3) 교수 이름 · 모습 (안 고르면 기본 이름 · 무작위 모습)
  body.append(el('div','setting-label','PROFESSOR'));
+ const nm=el('input','welcome-name');nm.type='text';nm.maxLength=16;nm.placeholder=L('교수');nm.value=get('nickname','')||'';nm.setAttribute('aria-label','교수 이름');body.append(nm);
  const pick=profPick('welcome-prof');
  const sync=()=>pick.querySelectorAll('.prof-card').forEach(b=>{const on=b.dataset.prof===picked;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
  pick.querySelectorAll('.prof-card').forEach(b=>b.onclick=()=>{picked=b.dataset.prof;sync()});sync();
  body.append(pick,el('p','setting-hint','고르지 않으면 무작위로 정해져요. 사용자 창에서 언제든 바꿀 수 있어요.'));
  const ok=el('button','welcome-ok','확인');ok.type='button';
- ok.onclick=()=>{set('profGender',picked||(Math.random()<.5?'f':'m'));set('welcomed',true);renderQuick();dlg.close()};body.append(ok);
+ ok.onclick=()=>{set('profGender',picked||(Math.random()<.5?'f':'m'));{const v=nm.value.trim();if(v)set('nickname',v)}
+  // 첫 접속엔 업데이트 공지(팝업)를 띄우지 않음: 지금 있는 팝업 공지는 본 것으로
+  for(const x of (siteInfo?.notices||[]))if(x.popup&&x.id)set('popupSeen.'+x.id,true);
+  set('welcomed',true);renderQuick();dlg.close()};body.append(ok);
  try{dlg.showModal()}catch(e){}
  dlg.addEventListener('cancel',e=>{e.preventDefault()});
 }
@@ -1571,7 +1577,7 @@ function renderRecords(){
  const tabBtns=[];
  for(const ty of types){
   const n=ty.id===0?all.length:all.filter(r=>r.type===ty.id).length;if(!n)continue;
-  const b=el('button','cat-tab wr-tab');b.type='button';b.setAttribute('role','tab');b.append(el('span','wr-tab-name',ty.name),el('span','wr-tab-n',String(n)));
+  const b=el('button','cat-tab wr-tab');b.type='button';b.setAttribute('role','tab');b.append(el('span','wr-tab-name',ty.name),el('span','wr-tab-n',String(n)));if(ty.id===0)b.dataset.all='1';
   b.onclick=()=>{wrCat=ty.id;set('wrCat',wrCat);history.replaceState(history.state,'',location.pathname+location.search+routeHash({type:'records',cat:wrCat?String(wrCat):null}));sync();draw()};
   tabBtns.push([ty.id,b]);tabs.append(b);
  }
@@ -1731,7 +1737,8 @@ async function showArchive({push=true}={}){
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));
   const n=el('span','arc-n');b.append(tx,n,ic('right','tri'));c.append(b);grid.append(c);return {c,n}};
  const rec=card('WORLD RECORDS','시계 기록','게임 속 세계 기록 · 장문 기록 · 로딩 팁',()=>showRecords({cat:'0'}));
- const itm=card('ITEMS','아이템','창고 · 숙소 가구 · 이벤트 보상',()=>showItems());
+ const itm=card('ITEMS','아이템','창고 · 선물 · 이벤트 보상',()=>showItems());
+ const dorm=card('DORM','숙소','숙소 가구 · 테마 세트',()=>showItems({cat:String(DORM)}));
  const cnt=(o,n)=>{if(tok===routeToken&&n)o.n.textContent=n.toLocaleString(window.UI_LOCALE||'ko-KR')+'개'};
  loadRecords().then(()=>{if(tok!==routeToken)return;cnt(rec,(wrData.records||[]).length);
   const sub=el('div','arc-sub');for(const ty of (wrData.types||[]).filter(x=>x.id)){const k=(wrData.records||[]).filter(r=>r.type===ty.id).length;if(!k)continue;const b=el('button','arc-chip rec',ty.name);b.type='button';b.onclick=()=>showRecords({cat:String(ty.id)});sub.append(b)}
@@ -1739,7 +1746,7 @@ async function showArchive({push=true}={}){
   if(sub.childNodes.length)rec.c.append(sub)}).catch(()=>{});
   const chipRow=(o,list)=>{const sub=el('div','arc-sub');for(const [name,go] of list){const b=el('button','arc-chip',name);b.type='button';b.onclick=go;sub.append(b)}if(sub.childNodes.length)o.c.append(sub)};
  loadItems().then(d=>{if(tok!==routeToken)return;cnt(itm,(d.items||[]).filter(o=>!String(o.grp||'').startsWith('widget:')).length);
-  chipRow(itm,ITEM_PAGES.filter(([pg])=>pg).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
+  chipRow(itm,ITEM_PAGES.filter(([pg])=>pg&&pg!==DORM).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
 }
 // v1.6.6 능력치 아이콘 (게임 attri_*, assets/img/attri)
 const attrIc=name=>{const i=el('span','attr-ic');if(name)i.style.setProperty('--ai','url(/assets/img/attri/'+name+'.webp)');else i.classList.add('none');return i};
@@ -1833,17 +1840,19 @@ function renderEffects(){
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / EFFECTS'),el('h2','','효과 사전'));head.append(t);
  const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','효과 분류');
+ // v1.9.23 두 줄: 1줄 = 전체 · 색(초록 · 빨강 · 주황), 2줄 = 출처(고유 · 필드 · 프로토콜 · 탐색 · 던전 · 워체스)
+ const tabs2=el('div','wr-tabs');tabs2.setAttribute('role','tablist');tabs2.setAttribute('aria-label','효과 출처');const FX_ROW1=new Set(['all','green','red','orange']);
  const btns=[];
  for(const [g,name] of cats){
   const n=g==='all'?all.length:FX_MODES.has(g)?(fxData.modeCounts?.[g]||0):all.filter(x=>(x.cats||[x.cat]).includes(g)).length;if(!n)continue;
   const b=el('button','cat-tab wr-tab'+(FX_MODES.has(g)?' fx-mode-tab':''));b.type='button';b.setAttribute('role','tab');b.append(el('span','',name),el('span','wr-tab-n',String(n)));
   b.onclick=()=>{fxCat=g;set('fxCat',g);history.replaceState(history.state,'',location.pathname+location.search+routeHash({type:'effects',cat:g==='all'?null:g}));sync();draw()};
-  btns.push([g,b]);tabs.append(b)}
+  btns.push([g,b]);(FX_ROW1.has(g)?tabs:tabs2).append(b)}
  const sync=()=>btns.forEach(([g,b])=>{b.classList.toggle('selected',g===fxCat);b.setAttribute('aria-selected',String(g===fxCat))});
  const sw=el('label','doll-ctl doll-search-wrap');sw.append(el('span','doll-ctl-label','기록 찾기'));
  const sbox=el('span','doll-search');const si=el('input');si.type='search';si.placeholder='이름 · 내용 · 인형';si.value=fxQuery;si.setAttribute('aria-label','효과 찾기');si.autocomplete='off';
  si.oninput=()=>{fxQuery=si.value;draw()};sbox.append(el('span','doll-search-prompt','//:_'),si);sw.append(sbox);
- bar.append(tabs,sw);
+ const tabRows=el('div','fx-tab-rows');tabRows.append(tabs);if(tabs2.childElementCount)tabRows.append(tabs2);bar.append(tabRows,sw);
  const legend=el('div','fx-legend');for(const c of [1,2,3]){const s=el('span','fx-leg');s.append(el('span','fx-dot c'+c),document.createTextNode(FX_COLOR[c]));legend.append(s)}
  const note=el('p','load-note','게임 속 스킬 설명에서 효과 이름을 누르면 나오는 설명이에요. 게임 안 색 그대로 나눴고, 「인형 고유 효과」는 인형 스킬 · 무장각인에 나오는 고유명사 효과예요. 고유 효과 · 필드 효과는 색 탭에도 같이 있어요. 「필드 · 발판 효과」에는 전투 맵 발판의 지형 함수도 모았어요.');
  const sideBar=el('div','fn-subs fx-sides');sideBar.hidden=true;
@@ -1872,7 +1881,7 @@ function renderEffects(){
     body.append(w)}
    c.append(top,body);list.append(c)}
   if(rows.length>400)list.append(el('p','load-note','처음 400개만 보여요. 기록 찾기로 좁혀 보세요.'));
-  if(fxFocus!=null){const t=document.getElementById('fx-'+fxFocus);fxFocus=null;if(t){t.classList.add('fx-focus');requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}}
+  if(fxFocus!=null){const t=document.getElementById('fx-'+fxFocus);fxFocus=null;if(t){t.classList.add('fx-focus','open');cmdOpen.add(cmdFocus2);t.querySelector('.cmd-fam-head')?.setAttribute('aria-expanded','true');requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}}
  };
  draw();
 }
@@ -2109,24 +2118,47 @@ async function showProgress(kind,{push=true,cat=null}={}){
  const fmt=n=>n.toLocaleString(window.UI_LOCALE||'ko-KR');
  const chips=r=>{const w=el('span','fy-cost');for(const [i,n] of Object.entries(r||{})){const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',D.items?.[i]?.[0]||i),el('span','item-chip-n','×'+fmt(n)));w.append(c)}return w};
  const taskCard=x=>{const c=el('div','pg-task'+(x.hidden?' hidden-task':''));const top=el('div','pg-task-top');top.append(el('strong','',x.name));if(x.hidden)top.append(el('span','fy-lock','숨은 업적'));c.append(top,el('p','pg-desc',cleanTags(x.desc)),chips(x.reward));return c};
+ // v1.9.23 같은 이름 단계 업적은 하나로 묶고 펼치기 (몇 단계인지 · 보상 합계)
+ const sumR=ts=>{const t={};for(const x of ts)for(const [i,n] of Object.entries(x.reward||{}))t[i]=(t[i]||0)+n;return t};
+ // byReward(이정표): 같은 보상 항목(예: 망명자 소대 점수)끼리 묶음 · 제목 = 그 보상 이름
+ const groupCards=(ts,byReward)=>{const by=new Map();for(const x of ts){const rk=Object.keys(x.reward||{}).sort().join(',');const k=byReward?rk:x.name+'|'+(x.hidden?1:0)+'|'+rk;if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
+  const out=[];for(const g of by.values()){if(g.length===1){out.push(taskCard(g[0]));continue}
+   const c=el('div','pg-task pg-group'+(g[0].hidden?' hidden-task':''));const top=el('button','pg-task-top pg-group-head');top.type='button';top.setAttribute('aria-expanded','false');
+   const mixed=g.some(x=>x.name!==g[0].name);const title=byReward&&mixed?Object.keys(g[0].reward||{}).map(i=>D.items?.[i]?.[0]||i).join(' · '):g[0].name;
+   top.append(el('strong','',title),el('span','pg-steps',g.length+'단계'),el('span','cmd-chev','▾'));if(g[0].hidden)top.append(el('span','fy-lock','숨은 업적'));
+   const sum=el('div','pg-sum');sum.append(el('span','pg-sum-label','보상 합계'),chips(sumR(g)));
+   const rows=el('ol','pg-steps-list');g.forEach((x,i)=>{const li=el('li','pg-step');li.append(el('span','pg-step-n',String(i+1)),el('span','pg-step-desc',(mixed?x.name+' · ':'')+cleanTags(x.desc)),chips(x.reward));rows.append(li)});
+   top.onclick=()=>{const on=!c.classList.contains('open');c.classList.toggle('open',on);top.setAttribute('aria-expanded',String(on))};
+   c.append(top,el('p','pg-desc',mixed?[...new Set(g.map(x=>x.name))].join(' · '):cleanTags(g[0].desc)+' → '+cleanTags(g[g.length-1].desc)),sum,rows);out.push(c)}
+  return out};
  const list=el('div','pg-list');host.append(list);
  if(isAch&&cur==='level'){count.textContent=(D.achLevels||[]).length+'단계';
   const tb=el('table','algo-table fy-table');const hr=el('tr');['업적 레벨','다음 레벨까지 경험치','보상'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
   for(const l of D.achLevels||[]){const tr=el('tr');tr.append(el('td','','Lv.'+l.lv),el('td','',l.exp?fmt(l.exp):'-'));const td=el('td','');td.append(chips(l.reward));tr.append(td);tb.append(tr)}
   const w=el('div','algo-table-wrap');w.append(tb);list.append(w,el('p','load-note','업적을 달성하면 「업적 경험치」를 받아 업적 레벨이 올라가요.'));return}
  if(isAch){const c=(D.achievements||[]).find(x=>String(x.id)===cur);if(!c)return;count.textContent=c.tasks.length+'개';
-  const g=el('div','pg-grid');c.tasks.forEach(x=>g.append(taskCard(x)));list.append(g);return}
+  const g=el('div','pg-grid');g.append(...groupCards(c.tasks));list.append(g);return}
  const m=(D.milestones||[]).find(x=>String(x.id)===cur);if(!m)return;
  count.textContent=m.groups.reduce((a,g)=>a+g.tasks.length,0)+'개';
- // 단계 보상
- const rs=el('section','fy-sec');rs.append(el('h3','',m.name+' · 단계 보상'));const tb=el('table','algo-table fy-table');const hr=el('tr');['단계','필요 점수','보상'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
- for(const r of m.rewards){const tr=el('tr');tr.append(el('td','',String(r.level)),el('td','',fmt(r.score)));const td=el('td','');td.append(chips(r.reward));tr.append(td);tb.append(tr)}
- const w=el('div','algo-table-wrap');w.append(tb);rs.append(w);list.append(rs);
- for(const g of m.groups){if(!g.tasks.length)continue;const sec=el('section','fy-sec');sec.append(el('h3','',(g.name||m.name)+' · '+g.tasks.length));const gg=el('div','pg-grid');g.tasks.forEach(x=>gg.append(taskCard(x)));sec.append(gg);list.append(sec)}
+ // v1.9.23 왼쪽 = 단계 보상(고정, 단계 고르기), 오른쪽 = 할 일 목록(스크롤)
+ list.classList.add('pg-mile');
+ const side=el('aside','pg-mile-side');side.append(el('h3','','단계 보상'));
+ const pick=el('div','pg-mile-pick');const prev=el('button','pg-mile-arrow','‹');prev.type='button';prev.setAttribute('aria-label',L('이전 단계'));
+ const sel=el('select','pg-mile-sel');sel.setAttribute('aria-label',L('단계'));m.rewards.forEach((r,i)=>{const o=el('option','',L('단계')+' '+r.level);o.value=String(i);sel.append(o)});
+ const next=el('button','pg-mile-arrow','›');next.type='button';next.setAttribute('aria-label',L('다음 단계'));pick.append(prev,sel,next);
+ const info=el('div','pg-mile-info');side.append(pick,info);
+ const showLv=i=>{i=Math.max(0,Math.min(m.rewards.length-1,i));sel.value=String(i);const r=m.rewards[i];prev.disabled=i===0;next.disabled=i===m.rewards.length-1;
+  const sc=el('div','pg-mile-score');sc.append(el('span','','필요 점수'),el('strong','',fmt(r.score)));const rw=el('div','pg-mile-rw');rw.append(el('span','pg-sum-label','보상'),chips(r.reward));info.replaceChildren(sc,rw)};
+ sel.onchange=()=>showLv(+sel.value);prev.onclick=()=>showLv(+sel.value-1);next.onclick=()=>showLv(+sel.value+1);showLv(0);
+ const tot=el('div','pg-sum');tot.append(el('span','pg-sum-label','전체 단계 보상 합계'),chips(sumR(m.rewards)));side.append(tot);
+ const main=el('div','pg-mile-main');list.append(side,main);
+ // 같은 보상(예: 망명자 소대 점수)을 주는 할 일은 종류(인형 집결 · 마인드맵 레벨 …)가 달라도 한 카드로
+ const allT=m.groups.flatMap(g=>g.tasks);const sec=el('section','fy-sec');sec.append(el('h3','',L('할 일')+' · '+allT.length));const gg=el('div','pg-grid');gg.append(...groupCards(allT,true));sec.append(gg);main.append(sec)
 }
 // ---------- v1.7.9 지휘 스킬 (data/<언어>/commander.json ← tools/client_extract/commander.py) ----------
 let cmdData=null,cmdLv=get('cmdLv','max'),cmdFocus=null;
 const loadCommander=()=>cmdData?Promise.resolve(cmdData):fetchJSON(dataPath('commander.json')).then(d=>cmdData=d);
+const cmdOpen=new Set();
 async function showCommander({push=true}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='지휘 스킬';
  if(push)saveRoute({type:'commander'});
@@ -2138,16 +2170,22 @@ async function showCommander({push=true}={}){
  host.append(el('p','load-note','교수가 전투 중 쓰는 지휘 스킬이에요. 계열마다 기본 스킬과 변형이 있고, 「성령」 표시는 성령으로 바뀌는 변형이에요.'));
  const bar=el('div','skill-arma-bar');const tabs=el('div','wr-tabs');
  const lvBtns=[['1','Lv.1'],['max','Lv.MAX']].map(([k,n])=>{const b=el('button','cat-tab wr-tab',n);b.type='button';b.onclick=()=>{cmdLv=k;set('cmdLv',k);draw()};tabs.append(b);return [k,b]});
- bar.append(tabs);host.append(bar);
+ const allBtn=el('button','cmd-all','모두 펼치기');allBtn.type='button';
+ allBtn.onclick=()=>{const open=cmdOpen.size<(cmdData.families||[]).length;cmdOpen.clear();if(open)(cmdData.families||[]).forEach(f=>cmdOpen.add(f.key));draw()};
+ bar.append(tabs,allBtn);host.append(bar);
  const list=el('div','cmd-list');host.append(list);
- const draw=()=>{lvBtns.forEach(([k,b])=>b.classList.toggle('selected',k===cmdLv));list.replaceChildren();
+ const draw=()=>{lvBtns.forEach(([k,b])=>b.classList.toggle('selected',k===cmdLv));allBtn.textContent=L(cmdOpen.size>=(cmdData.families||[]).length?'모두 접기':'모두 펼치기');list.replaceChildren();
   for(const f of cmdData.families||[]){
-   const sec=el('section','cmd-fam');sec.dataset.key=f.key;const h=el('div','cmd-fam-head');h.append(itemIcon(f.skills[0].icon,'cmd-ic big'),el('h3','',f.name),el('span','wr-tab-n',String(f.skills.length)));sec.append(h);
+   // v1.9.23 계열 카드 접기/펼치기 (머리 누르면 변형 목록 펼침, 열린 칸은 Lv 바꿔도 유지)
+   const sec=el('section','cmd-fam'+(cmdOpen.has(f.key)?' open':''));sec.dataset.key=f.key;const h=el('button','cmd-fam-head');h.type='button';h.setAttribute('aria-expanded',String(cmdOpen.has(f.key)));
+   h.append(itemIcon(f.skills[0].icon,'cmd-ic big'),el('h3','',f.name),el('span','wr-tab-n',String(f.skills.length)),el('span','cmd-chev','▾'));sec.append(h);
+   const bodyWrap=el('div','cmd-fam-body');sec.append(bodyWrap);
+   h.onclick=()=>{const on=!sec.classList.contains('open');sec.classList.toggle('open',on);h.setAttribute('aria-expanded',String(on));if(on)cmdOpen.add(f.key);else cmdOpen.delete(f.key)};
    for(const sk of f.skills){const row=el('div','cmd-skill'+(sk.fairy?' fairy':''));row.append(itemIcon(sk.icon,'cmd-ic'));
     const body=el('div','cmd-body');const nm=el('div','cmd-name');nm.append(el('strong','',sk.name));if(sk.fairy)nm.append(el('span','cmd-badge','성령'));body.append(nm);
-    const det=el('p','skill-detail');skillText(det,skillDetail(sk,cmdLv==='max'?sk.maxLv:1));body.append(det);row.append(body);sec.append(row)}
+    const det=el('p','skill-detail');skillText(det,skillDetail(sk,cmdLv==='max'?sk.maxLv:1));body.append(det);row.append(body);bodyWrap.append(row)}
    list.append(sec)}
-  if(cmdFocus){const t=list.querySelector('.cmd-fam[data-key="'+CSS.escape(cmdFocus)+'"]');cmdFocus=null;if(t){t.classList.add('fx-focus');requestAnimationFrame(()=>t.scrollIntoView({block:'start'}))}}};
+  if(cmdFocus){const cmdFocus2=cmdFocus;const t=list.querySelector('.cmd-fam[data-key="'+CSS.escape(cmdFocus)+'"]');cmdFocus=null;if(t){t.classList.add('fx-focus');requestAnimationFrame(()=>t.scrollIntoView({block:'start'}))}}};
  draw();
 }
 // ---------- v1.7.8 함수 도감 (data/<언어>/functions.json ← tools/client_extract/functions.py) ----------
@@ -2302,12 +2340,14 @@ function renderItems(){
  const all=every.filter(o=>!String(o.grp||'').startsWith('widget:'));
  if(!ITEM_PAGES.some(([pg])=>pg===itemCat)||(itemCat===DORM&&!furnData))itemCat=0;
  const ref=id=>byId.get(id)||refs[String(id)]||{name:String(id)};
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / ITEMS'),el('h2','','아이템'));head.append(t);
+ const isDorm=itemCat===DORM;$('#crumb').textContent=isDorm?'숙소':'아이템';
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow',isDorm?'DATABASE / DORM':'DATABASE / ITEMS'),el('h2','',isDorm?'숙소':'아이템'));head.append(t);
  const count=el('span','section-sub');head.append(count);host.append(head);
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','아이템 분류');
  const btns=[];
  for(const [pg,name] of ITEM_PAGES){
-  const n=pg===DORM?(furnData?.items||[]).length:pg===0?all.length:all.filter(o=>itemTab(o)===pg).length;if(!n)continue;
+  if(pg===DORM)continue;
+  const n=pg===0?all.length:all.filter(o=>itemTab(o)===pg).length;if(!n)continue;
   const b=el('button','cat-tab wr-tab'+(pg===DORM?' wr-tab-dorm':''));b.type='button';b.setAttribute('role','tab');b.append(el('span','',name),el('span','wr-tab-n',String(n)));
   b.onclick=()=>{itemCat=pg;set('itemCat',pg);history.replaceState(history.state,'',location.pathname+location.search+routeHash({type:'items',cat:pg?String(pg):null}));sync();draw()};
   btns.push([pg,b]);tabs.append(b);
@@ -2316,7 +2356,7 @@ function renderItems(){
  const sw=el('label','doll-ctl doll-search-wrap');sw.append(el('span','doll-ctl-label','기록 찾기'));
  const sbox=el('span','doll-search');const si=el('input');si.type='search';si.placeholder='이름 · 내용';si.value=itemQuery;si.setAttribute('aria-label','아이템 찾기');si.autocomplete='off';
  si.oninput=()=>{itemQuery=si.value;draw()};sbox.append(el('span','doll-search-prompt','//:_'),si);sw.append(sbox);
- bar.append(tabs,sw);const list=el('div','item-list');host.append(bar,list);
+ if(isDorm)bar.classList.add('dorm-bar');else bar.append(tabs);bar.append(sw);const list=el('div','item-list');host.append(bar,list);
  const opened=new Set();
  // 펼치기 단추 (구성품 · 선택 가능 · 폴더 · 이벤트별 설명 공용)
  const toggle=(card,key,label,n,fill,set_=opened)=>{
@@ -2335,7 +2375,7 @@ function renderItems(){
  const boxToggle=(card,o)=>{const cont=o.contents||[],opts=o.options||[];
   if(cont.length)toggle(card,o.id,'구성품',cont.length,p=>chips(p,cont));
   else if(opts.length)toggle(card,o.id,'선택 가능',opts.length,p=>chips(p,opts.map(id=>[id,0])))};
- const shell=(o,ids,cls)=>{const card=el('div','item-card'+(cls?' '+cls:'')+(o.quality?' q'+o.quality:''));card.dataset.ids=ids.join(' ');card.append(linkBtn('#item/'+o.id,o.name));
+ const shell=(o,ids,cls)=>{const card=el('div','item-card'+(cls?' '+cls:'')+(o.quality?' q'+o.quality:''));card.tabIndex=0;card.dataset.ids=ids.join(' ');card.append(linkBtn('#item/'+o.id,o.name));
   const main=el('div','item-main');main.append(itemIcon(o.icon));const body=el('div','item-body');main.append(body);card.append(main);return [card,body]};
  // v1.5.8 카드엔 이름 · 설명만, 나머지는 「자세히」 안에 (카드 크기 맞추기)
  const detail=(card,key,parts)=>{const n=parts.filter(Boolean).length;if(!n)return;toggle(card,'x'+key,'자세히',null,p=>parts.forEach(f=>f&&f(p)))};
@@ -2401,6 +2441,16 @@ function renderItems(){
  };
  sync();draw();focusItemCard();
 }
+// v1.9.23 아이템 · 가구: 목록은 아이콘 칸만, 누르면 창에 그 카드(그림 · 이름 · 설명 · 펼치기)를 띄움
+// 카드를 창으로 옮겼다가 닫으면 제자리로 (단추 · 펼치기 동작 그대로)
+function itemPop(card){
+ if(!card||card.classList.contains('popped'))return;const ph=document.createComment('item');card.replaceWith(ph);card.classList.add('popped');
+ openInfo({title:card.querySelector('.item-name')?.textContent||'',items:[]});const d=$('#infoDialog');d.classList.add('item-pop-dialog');$('#infoBody').append(card);
+ d.addEventListener('close',()=>{d.classList.remove('item-pop-dialog');card.classList.remove('popped');if(ph.isConnected)ph.replaceWith(card);else card.remove()},{once:true})}
+(function itemTiles(){const v=$('#dollView');if(!v)return;
+ v.addEventListener('click',e=>{const c=e.target.closest('.item-card');if(!c||c.classList.contains('popped')||!c.parentElement?.classList.contains('item-list'))return;
+  if(e.target.closest('button:not(.item-tile-open),a,input,select'))return;itemPop(c)});
+ v.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.classList?.contains('item-card')?e.target:null;if(!c||c.classList.contains('popped'))return;e.preventDefault();itemPop(c)})})();
 // 선물 아이템을 좋아하는 · 싫어하는 인형 (items.json gifts.byDoll + doll_index)
 let fanCache=null;
 function giftFans(id){
@@ -2425,11 +2475,11 @@ async function showItem(id,{push=true}={}){
 function focusItemCard(){
  if(focusItem==null)return;const id=focusItem;focusItem=null;
  const cs=document.querySelectorAll('.item-card[data-ids~="'+id+'"]'),c=cs[cs.length-1];if(!c)return;
- c.scrollIntoView({block:'center'});c.classList.add('item-focus');setTimeout(()=>c.classList.remove('item-focus'),2400);
+ c.scrollIntoView({block:'center'});c.classList.add('item-focus');setTimeout(()=>c.classList.remove('item-focus'),2400);if(c.parentElement?.classList.contains('item-list'))setTimeout(()=>itemPop(c),350);
 }
 // 숙소(가구): [종류별 | 테마별]
 function furnCard(o,catName,themeName,inTheme){
- const card=el('div','item-card furn-card'+(o.quality?' q'+o.quality:''));card.dataset.ids=String(o.id);card.append(linkBtn('#item/'+o.id,o.name));
+ const card=el('div','item-card furn-card'+(o.quality?' q'+o.quality:''));card.tabIndex=0;card.dataset.ids=String(o.id);card.append(linkBtn('#item/'+o.id,o.name));
  const main=el('div','item-main');main.append(itemIcon(o.icon));
  const body=el('div','item-body');body.append(el('strong','item-name',o.name));
  const meta=[catName,o.comfort?'쾌적도 +'+o.comfort:'',o.size?o.size[0]+'×'+o.size[1]:''].filter(Boolean);
@@ -3110,7 +3160,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
 
 // v1.9.7 머리줄 가운데 알약 메뉴 (CBCRR 식): 홈 · 스토리 · 인형 · 자료실 · 게임 — 지금 화면 표시 (팬 툴은 나중에)
 (function topNav(){const top=document.querySelector('.top');if(!top)return;
- const GROUP={home:'home',chapter:'story',episode:'story',dorm:'story',dolls:'dolls',doll:'dolls',archive:'archive',records:'archive',record:'archive',tips:'archive',items:'archive',item:'archive',
+ const GROUP={home:'home',chapter:'story',episode:'story',dorm:'archive',dolls:'dolls',doll:'dolls',archive:'archive',records:'archive',record:'archive',tips:'archive',items:'archive',item:'archive',
   game:'game',grow:'game',oasis:'game',algos:'game',functions:'game',effects:'game',commander:'game',achieve:'game',mile:'game',fairy:'game'};
  const nav=el('nav','top-nav');nav.setAttribute('aria-label',L('바로가기'));
  const items=[['home','홈',()=>showHome(null)],['story','스토리',()=>showHome('all')],['dolls','인형 기록',()=>showDolls()],['archive','자료실',()=>showArchive()],['game','게임',()=>showGame()]];
@@ -3125,15 +3175,21 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);addEventListener('resize',()=>{last=null;upd()});document.fonts?.ready?.then(()=>{last=null;upd()});upd()})();
 
 // v1.9.14 바로가기 · 분류 탭도 머리줄 탭처럼: 둥근 막대 + 미끄러지는 알약
-(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch,.dl-seg';const mem=new Map();
+(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch,.dl-seg,.fn-subs';const mem=new Map();
  // 화면을 새로 그려도(탭 줄이 새로 생겨도) 같은 탭 줄이면 예전 칸에서 새 칸으로 미끄러지게: 탭 이름들로 줄을 알아봄
  const keyOf=c=>(c.getAttribute('aria-label')||'')+'|'+[...c.children].filter(x=>x.tagName==='BUTTON').map(x=>x.textContent.trim()).join('|');
- const selOf=c=>[...c.children].find(x=>x.tagName==='BUTTON'&&(x.classList.contains('selected')||x.classList.contains('on')||x.getAttribute('aria-selected')==='true'));
- const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add(c.classList.contains('dl-seg')?'pslide':'pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
+ // v1.9.23 「전체」는 세부 분류와 떼어 따로 (물방울은 세부 칸 안에서만 미끄러짐)
+ const ALLW=[...new Set(['전체','모든 모드','전체 기록',L('전체'),L('모든 모드'),L('전체 기록')])];
+ const isAll=b=>{if(b.dataset.all)return true;const t=(b.firstElementChild&&b.firstElementChild.tagName==='SPAN'?b.firstElementChild.textContent:b.textContent).trim();return ALLW.some(w=>t===w||t.startsWith(w+' '))};
+ const markAll=c=>{const f=[...c.children].find(x=>x.tagName==='BUTTON');for(const x of c.children)if(x!==f&&x.classList.contains('pnav-all'))x.classList.remove('pnav-all');if(f&&!f.classList.contains('pnav-all')&&isAll(f))f.classList.add('pnav-all')};
+ const selOf=c=>[...c.children].find(x=>x.tagName==='BUTTON'&&!x.classList.contains('pnav-all')&&(x.classList.contains('selected')||x.classList.contains('on')||x.getAttribute('aria-selected')==='true'));
+ const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add(c.classList.contains('dl-seg')||c.classList.contains('fn-subs')?'pslide':'pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
   const put=(x,y,w,h)=>{p.style.transform='translate('+x+'px,'+y+'px)';p.style.width=w+'px';p.style.height=h+'px'};
-  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=selOf(c);
+  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);markAll(c);const b=selOf(c);
    if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}
    const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight,k=keyOf(c),old=mem.get(k);mem.set(k,{x,y,w,h});
+   // 좌우로 넘치는 탭 줄(폰 · 아이템 분류 등): 고른 칸이 가운데 오게 굴리기
+   if(c.scrollWidth>c.clientWidth+2){const tx=Math.max(0,x-(c.clientWidth-w)/2);if(Math.abs(c.scrollLeft-tx)>4)c.scrollTo({left:tx,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
    if(last==null){p.style.transition='none';
     if(old&&(old.x!==x||old.y!==y)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){put(old.x,old.y,old.w,old.h);p.style.opacity='1';void p.offsetWidth;p.style.transition='';requestAnimationFrame(()=>put(x,y,w,h))}
     else{put(x,y,w,h);requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}

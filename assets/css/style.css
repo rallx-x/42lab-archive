@@ -2279,3 +2279,84 @@ body.sky03{--bg:#151A2C;--panel:#1E263E;--ink:#FFFFFF;--sub:#B9BAC0;--line:#4D49
 body.sky03 .shell,body.sky03 .reader{color-scheme:dark}
 /* v1.9.22 Golden Hour 살짝 톤업 (사용자 선택) */
 body.sky07{--bg:#F8DA94;--panel:#FCEDCB;--line:#F2C9A0;--bubble:#F9E0B8;--mono:#F6D3AD;--prof-bubble:#F1DCC0;--prof-mono:#EBCDB5}
+/* 첫 접속 창: 교수 이름 */
+.welcome-name{width:100%;height:40px;padding:0 14px;margin:2px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.welcome-name:focus{outline:none;border-color:var(--accent)}
+/* v1.9.23 읽기 모드 예시 (접기/펼치기) */
+.reading-ex{margin-top:8px}
+.reading-ex summary{cursor:pointer;font-size:13px;color:var(--sub);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.reading-ex summary::-webkit-details-marker{display:none}
+.reading-ex summary::before{content:'▸';transition:transform .2s}
+.reading-ex[open] summary::before{transform:rotate(90deg)}
+.reading-ex-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.reading-ex-col>span{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.reading-ex-bubble{background:var(--bubble);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;display:flex;flex-direction:column}
+.reading-ex-bubble p{margin:0}
+.reading-ex-bubble.g1{gap:12px}
+/* v1.9.23 함수 · 효과 칩 줄도 물방울 알약 (여러 줄로 감겨도 칸 따라 미끄러짐) */
+.fn-subs.pslide>.fn-sub{background:transparent;transition:color .2s,border-color .2s}
+.fn-subs.pslide>.fn-sub.on{background:transparent!important}
+.fn-subs.pslide .pnav-pill{border-radius:999px}
+/* v1.9.23 지휘 스킬 계열 카드 접기/펼치기 */
+.cmd-list{align-items:start}
+button.cmd-fam-head{width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cmd-fam-head h3{flex:1;margin:0}
+.cmd-chev{color:var(--sub);transition:transform .2s;font-size:14px}
+.cmd-fam.open .cmd-chev{transform:rotate(180deg)}
+.cmd-fam-body{display:none;margin-top:10px}
+.cmd-fam.open .cmd-fam-body{display:block}
+.cmd-all{margin-left:auto;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--sub);font-size:13px;font-weight:700;cursor:pointer}
+.cmd-all:hover{color:var(--ink)}
+/* v1.9.23 효과 사전 분류 두 줄 */
+.fx-tab-rows{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.fx-tab-rows>.wr-tabs{max-width:100%}
+/* v1.9.23 「전체」 단추를 세부 분류와 떼기: 구분선 + 혼자 빛나는 유리 단추 */
+.pnav>.pnav-all,.pslide>.pnav-all{position:relative;margin-right:13px!important}
+.pnav>.pnav-all::after,.pslide>.pnav-all::after{content:'';position:absolute;right:-8px;top:22%;bottom:22%;width:1px;background:color-mix(in srgb,var(--ink) 22%,transparent);pointer-events:none}
+.pnav>.cat-tab.pnav-all.selected,.pnav>.cat-tab.pnav-all[aria-selected="true"],.pnav>.cat-tab.pnav-all.on{background:linear-gradient(180deg,#ffffff2e,#ffffff14)!important;box-shadow:inset 0 0 0 1px #ffffff30,inset 0 1px 0 #ffffff40,0 4px 14px #0000004d!important;color:#fff!important}
+body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all.selected,body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all[aria-selected="true"],body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all.on{background:linear-gradient(180deg,#ffffffe6,#ffffffb3)!important;box-shadow:inset 0 0 0 1px #ffffffcc,0 1px 2px #0000000f,0 4px 14px #0000001f!important;color:var(--ink)!important}
+.pslide>button.pnav-all.on{background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
+/* v1.9.23 업적 · 이정표: 같은 이름 단계 묶기 + 이정표 두 칸 배치 */
+.pg-grid{align-items:start}
+button.pg-group-head{width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
+.pg-group-head strong{flex:1;min-width:0}
+.pg-steps{font-size:11.5px;font-weight:700;color:var(--accent-text,var(--accent));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pg-group.open .cmd-chev{transform:rotate(180deg)}
+.pg-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.pg-sum-label{font-size:11.5px;color:var(--sub);font-weight:700}
+.pg-steps-list{display:none;list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.pg-group.open .pg-steps-list{display:block}
+.pg-step{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pg-step:last-child{border-bottom:0}
+.pg-step-n{grid-row:span 2;font-weight:800;color:var(--sub);text-align:center}
+.pg-step .fy-cost{grid-column:2}
+.pg-list.pg-mile{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+.pg-mile-side{position:sticky;top:84px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 100px);overflow:auto}
+.pg-mile-side h3{margin:0;font-size:16px}
+.pg-mile-pick{display:flex;gap:6px;align-items:center}
+.pg-mile-sel{flex:1;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;padding:0 10px}
+.pg-mile-arrow{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.pg-mile-arrow:disabled{opacity:.35;cursor:default}
+.pg-mile-score{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub)}
+.pg-mile-score strong{font-size:22px;color:var(--ink)}
+.pg-mile-rw{display:flex;flex-direction:column;gap:6px}
+.pg-mile-main>.fy-sec:first-child{margin-top:0}
+@media (max-width:900px){.pg-list.pg-mile{grid-template-columns:1fr}.pg-mile-side{position:static;max-height:none}}
+/* v1.9.23 가로 넘침은 잘라내되 스크롤 칸을 새로 만들지 않게 (hidden → clip: 고정(sticky) 칸이 다시 붙음) */
+html,body{overflow-x:clip}
+/* v1.9.23 아이템 · 가구: 아이콘 칸 격자 + 누르면 창 */
+#dollView .item-list:not(.dorm-mode){grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important;gap:10px!important;align-items:stretch}
+#dollView .item-list>.item-card{min-height:0;padding:12px 8px 10px;gap:0;cursor:pointer;transition:transform .15s,border-color .15s;align-items:center}
+#dollView .item-list>.item-card:hover,#dollView .item-list>.item-card:focus-visible{transform:translateY(-2px);border-color:var(--accent);outline:none}
+#dollView .item-list>.item-card>.item-link,#dollView .item-list>.item-card>.item-toggle,#dollView .item-list>.item-card>.item-panel,#dollView .item-list>.item-card .item-desc,#dollView .item-list>.item-card .item-src,#dollView .item-list>.item-card .furn-meta,#dollView .item-list>.item-card .item-body>:not(.item-name):not(.item-badge){display:none!important}
+#dollView .item-list>.item-card>.item-main{flex-direction:column;align-items:center;gap:8px;width:100%}
+#dollView .item-list>.item-card .item-body{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0;text-align:center}
+#dollView .item-list>.item-card .item-name{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#dollView .item-list>.item-card .item-badge{font-size:11px}
+.item-pop-dialog{width:min(560px,94vw)}
+.item-pop-dialog #infoBody>.item-card{border:0;padding:4px 0 0;background:transparent;min-height:0}
+.item-pop-dialog #infoBody>.item-card .item-ic{width:84px;height:84px}
+.item-pop-dialog #infoBody>.item-card .item-name{font-size:18px}
+.item-pop-dialog #infoBody>.item-card .item-list{grid-template-columns:1fr!important}
+/* v1.9.23 숙소 페이지: 탭 없이 찾기 칸만 */
+.wr-controls.dorm-bar{justify-content:flex-end}
