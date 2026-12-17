@@ -17,10 +17,14 @@ const dataLang=()=>readyLangs.includes(uiLang())?uiLang():'ko';
 const dataPath=p=>'./data/'+dataLang()+'/'+p;
 document.documentElement.lang=dataLang();
 // v0.9.1 밝기: 시스템(기본) · 라이트 · 딤 · 다크. 시스템이면 기기 설정을 계속 따라간다.
-const BRIGHT=['light','dim','dark','sky10'];const MAIN_THEME='sky10';const THEME_BASE={sky10:'dark'};
+const SKY=[['sky01','Astronomical Dawn','04:30',['0B1026','1B2350','3A3F7A','6E5A93']],['sky02','Blue Hour','05:45',['1E2A5A','3E5A9A','8FA6CF','D7C3D3']],['sky03','First Light','06:30',['4B5E9C','A58CB8','F2A7A0','FFD3A5']],['sky04','Morning Haze','07:30',['8FB8E0','BFD6EC','E8EEF3','F7EFE2']],['sky05','High Noon','10:30',['2D7FD3','5FA4E8','A9CFF3','E9F4FD']],['sky06','Afternoon Gold','14:30',['6FA3D8','B9C9D9','EBD7B1','F6C58A']],['sky07','Golden Hour','17:00',['F2C14E','F29A4A','E8644C','A63D55']],['sky08','Sunset Fire','18:10',['2B1B4A','8A2F5E','E8554A','FFB45E']],['sky09','Dusk Violet','18:40',['141B3D','3D2C6B','8C4F8E','E58A86']],['sky10','Midnight','20:30',['04060F','0A1024','14213F','22355E']]];
+const BRIGHT=['light','dim','dark',...SKY.map(x=>x[0])];const MAIN_THEME='sky10';const THEME_BASE={sky01:'dark',sky02:'dark',sky03:'light',sky04:'light',sky05:'light',sky06:'light',sky07:'light',sky08:'dark',sky09:'dark',sky10:'dark'};
+// 시스템 = 지금 한국 시간(KST)의 하늘
+function skyNow(){const d=new Date(Date.now()+9*3600e3);const m=d.getUTCHours()*60+d.getUTCMinutes();let id='sky10';for(const [k,,t] of SKY){const [h,mm]=t.split(':').map(Number);if(m>=h*60+mm)id=k}return id}
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 function brightnessMode(){const b=get('brightness',null);if(b&&b!=='custom')return b;const t=get('theme',null);return BRIGHT.includes(t)?t:MAIN_THEME}
-const currentTheme=()=>{const m=brightnessMode();return m==='system'?(osDark()?'dark':'light'):THEME_BASE[m]?THEME_BASE[m]+' '+m:m};
+const currentTheme=()=>{let m=brightnessMode();if(m==='system')m=skyNow();return THEME_BASE[m]?THEME_BASE[m]+' '+m:m};
+setInterval(()=>{if(brightnessMode()==='system'&&!document.body.classList.contains(skyNow()))applySettings()},60e3);
 // 글꼴 (2026-10-30, 기록 175): 고딕 · 명조는 화면 언어에 맞는 Noto 글꼴을 구글 폰트에서 불러오고, 기본은 기기에 있는 글꼴
 const FONT_FAMS={sans:{ko:'Noto Sans KR',en:'Noto Sans KR',ja:'Noto Sans JP',tw:'Noto Sans TC',zh:'Noto Sans SC'},serif:{ko:'Noto Serif KR',en:'Noto Serif KR',ja:'Noto Serif JP',tw:'Noto Serif TC',zh:'Noto Serif SC'}};
 const SYS_FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","Yu Gothic","Microsoft JhengHei","Microsoft YaHei",sans-serif';
@@ -29,7 +33,7 @@ function applyFontFamily(){const ch=get('fontFamily','sans');const root=document
  const fam=FONT_FAMS[ch][dataLang()]||FONT_FAMS[ch].ko,id='gf-'+fam.replace(/\s+/g,'-');
  if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+fam.replace(/\s+/g,'+')+':wght@400;700;800&display=swap';document.head.append(l)}
  root.style.setProperty('--font','"'+fam+'",'+(ch==='serif'?'serif':SYS_FONT))}
-const applySettings=()=>{const t=currentTheme();document.body.className=t;document.documentElement.style.setProperty('--fs',get('fontSize',16)+'px');document.documentElement.style.setProperty('--lh',get('lineHeight',160)/100);document.documentElement.style.setProperty('--letter-space',get('letterSpacing',0)+'px');document.documentElement.style.setProperty('--paragraph-gap',get('readingMode','accessible')==='accessible'?'12px':'0px');applyFontFamily();};
+const applySettings=()=>{const t=currentTheme();document.body.className=t;document.documentElement.style.setProperty('--fs',get('fontSize',16)+'px');document.documentElement.style.setProperty('--fsk',String(get('fontSize',16)/16));document.documentElement.style.setProperty('--lh',get('lineHeight',160)/100);document.documentElement.style.setProperty('--letter-space',get('letterSpacing',0)+'px');document.documentElement.style.setProperty('--paragraph-gap',get('readingMode','accessible')==='accessible'?'12px':'0px');applyFontFamily();};
 
 // 네트워크가 잠깐 끊겨도 실패하지 않게 최대 3번 시도 (모바일 "Failed to fetch" 대응)
 async function fetchJSON(path,tries=3){
@@ -159,10 +163,11 @@ function showChapter(id,cat=category,{push=true}={}){
 }
 // v1.7.4 전체 기록 = 메인 · 전속 · 이벤트 · 그 외 탭 화면. 'all' 로 들어오면 마지막에 본 탭(처음엔 메인)
 const storyTabIds=()=>storyCategories.filter(([id])=>id!=='all').map(([id])=>id);
-function showHome(cat=null,{push=true,shelf=null}={}){
+function showHome(cat=null,{push=true,shelf=null,exact=false}={}){
  routeToken++;
- if(cat==='all'){const t=get('storyCat','main');const ids=storyTabIds();cat=ids.includes(t)?t:(ids[0]||'all')}
- selectCategory(cat);if(category&&category!=='all')set('storyCat',category);
+ // 「스토리」로 들어오면 마지막에 보던 분류 (전체 기록 포함), 바로가기에서 「전체 기록」을 누르면 그대로 전체
+ if(cat==='all'&&!exact){const t=get('storyCat','all');const ids=storyTabIds();cat=t==='all'||ids.includes(t)?t:'all'}
+ selectCategory(cat);if(category)set('storyCat',category);
  openFolderId=null;openShelf=shelf||null;
  $('#reader').classList.add('hidden');bgmLeave();
  $('#library').classList.remove('hidden');
@@ -465,18 +470,20 @@ function drawLibrary(){
  const q=$('#search').value.trim().toLowerCase(), host=$('#groups');host.replaceChildren();
  $('#listHead').classList.add('hidden');renderCatTabs();
  document.body.classList.toggle('is-landing',!q&&category==null&&!openFolderId);
+ // 홈에서 찾기: 스토리 화면(그림판 · 스토리 분류)으로 바뀌지 않고 찾기 결과만
+ document.body.classList.toggle('is-search',!!q&&category==null&&!openFolderId);
  if(q){renderSearch(q,host);return}
  if(category==null&&!openFolderId){renderLanding(host);return}
  if(!index){host.append(el('p','loading-note','기록을 불러오는 중…'));return}
  if(!openFolderId){
   const name=(storyCategories.find(([id])=>id===category)||[,'전체 기록'])[1];
-  $('#listTitle').textContent=openShelf?name+' › '+openShelf:'전체 기록';$('#listCount').textContent=displayGroups.filter(g=>categoryMatches(g,category)&&(!openShelf||shelfFor(g)===openShelf)).length+'개 챕터';
+  $('#listTitle').textContent=openShelf?name+' › '+openShelf:name;$('#listCount').textContent=displayGroups.filter(g=>categoryMatches(g,category)&&(!openShelf||shelfFor(g)===openShelf)).length+'개 챕터';
   $('#listHead').classList.remove('hidden');
  }
  const visible=displayGroups.filter(g=>categoryMatches(g,category)).map(g=>({g,episodes:sortedEpisodes(g).filter(e=>!q||[e.title,e.description,e.id,g.title,chapterDisplayTitle(g)].some(v=>(v||'').toLowerCase().includes(q)))})).filter(x=>x.episodes.length);
  if(!visible.length){host.append(error('검색 결과가 없습니다.'));return}
  const selected=visible.find(x=>x.g.id===openFolderId||x.g.key===openFolderId);
- if(!openFolderId&&!openShelf&&category!=='all'){
+ if(false){
   const bar=el('div','doll-controls wr-controls story-tabs');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','스토리 분류');
   for(const [id,name] of storyCategories.filter(([id])=>id!=='all')){
    const n=displayGroups.filter(g=>categoryMatches(g,id)).length;if(!n)continue;
@@ -594,12 +601,13 @@ function chapterDisplayTitle(group){
 }
 
 // v1.5 퀵 바: 홈 · 전체 기록 · 인형 기록 · 자료실 (스토리 분류는 전체 기록 안에서)
-const QUICK=[['home','홈'],['all','전체 기록'],['dolls','인형 기록'],['archive','자료실'],['game','게임']];
+// v1.9.14 위 머리줄에 홈 · 인형 기록 · 자료실 · 게임이 있으니 여기는 스토리 분류만
+const QUICK=[['all','전체 기록'],['main','메인'],['exclusive','전속'],['event','이벤트'],['other','기타']];
 function renderCatTabs(){
  const nav=$('#catTabs');if(!nav)return;
- if(nav.childElementCount!==QUICK.length){nav.replaceChildren();for(const [id,name] of QUICK){const b=el('button','cat-tab'+(id==='home'?' cat-home':''),name);b.type='button';b.dataset.quick=id;
-  b.onclick=()=>{$('#search').value='';if(id==='home')showHome(null);else if(id==='all')showHome('all');else if(id==='dolls')showDolls();else if(id==='game')showGame();else showArchive()};nav.append(b)}}
- const cur=category==null?'home':'all';
+ if(nav.querySelectorAll('.cat-tab').length!==QUICK.length){nav.replaceChildren();for(const [id,name] of QUICK){const b=el('button','cat-tab'+(id==='home'?' cat-home':''),name);b.type='button';b.dataset.quick=id;
+  b.onclick=()=>{$('#search').value='';showHome(id,{exact:true})};nav.append(b)}}
+ const cur=category||'all';
  nav.querySelectorAll('.cat-tab').forEach(b=>{const on=b.dataset.quick===cur;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
 }
 function initIndex(d){index=d;storyCategories=[...(d.categories||[]).map(c=>[c.id,c.name]),['all','전체 기록']];displayGroups=makeDisplayGroups(d.groups||[]);drawLibrary()}
@@ -1427,7 +1435,7 @@ function selectBox(label,opts,val,on){
 const RES_UI='https://42lab-res-ui.pages.dev/res/';
 const npicURL=d=>d?.voiceKey?RES_UI+'character_npic/npic_'+d.voiceKey+'_p3.webp':null;
 const NAME_COLL={ko:'ko',en:'en',ja:'ja',tw:'zh-Hant-TW',zh:'zh-Hans-CN'};
-let dollOrder=get('dollOrder2','stars')==='name'?'name':'stars',dollRev=!!get('dollRev',false);
+let dollOrder=({name:'name',orig:'orig'})[get('dollOrder2','stars')]||'stars',dollRev=!!get('dollRev',false);
 let dollStarSel=new Set(get('dollStars',[])),dollFilt=Object.assign({co:[],role:[],collab:false,fav:false},get('dollFilt',{}));
 const favDolls=new Set(get('favDolls',[]).map(String));
 const isFav=d=>favDolls.has(String(d.heroId));
@@ -1486,12 +1494,14 @@ function renderDollList(){
     set('dollFilt',dollFilt);c.classList.toggle('on');draw()};w.append(c)}r.append(w);return r};
  dollFilt.arma=dollArma==='on';
  const etc=[['collab','콜라보'],['fav','즐겨찾기만']];if(armaData?.heroes)etc.push(['arma','무장각인']);
- const reset=el('button','dl-reset','필터 초기화');reset.type='button';reset.onclick=()=>{dollFilt={co:[],role:[],collab:false,fav:false,arma:false};dollArma='off';set('dollArma','off');set('dollFilt',dollFilt);dollStarSel.clear();set('dollStars',[]);renderDollList()};
+ const reset=el('button','dl-reset','필터 초기화');reset.type='button';reset.onclick=()=>{dollFilt={co:[],role:[],collab:false,fav:false,arma:false};dollArma='off';set('dollArma','off');set('dollFilt',dollFilt);dollStarSel.clear();set('dollStars',[]);
+  // 정렬 · 뒤집기 · 찾기까지 전부 풀고 원래 순서(출시순)로
+  dollOrder='orig';set('dollOrder2','orig');dollRev=false;set('dollRev',false);dollQuery='';renderDollList()};
  panel.append(chipRow('기업',cos.map(x=>[x,x]),'co'),chipRow('직군',roles.map(x=>[x,x]),'role'),chipRow('그 외',etc,'etc'),reset);
  fWrap.append(fBtn,panel);
  const segSort=el('div','dl-seg');const sortBtns={};
  for(const [k,lab] of [['stars','성급'],['name','이름']]){const b=el('button','dl-sortb'+(dollOrder===k?' on':''),lab);b.type='button';b.setAttribute('aria-pressed',String(dollOrder===k));
-  b.onclick=()=>{dollOrder=k;set('dollOrder2',k);for(const x in sortBtns){sortBtns[x].classList.toggle('on',x===k);sortBtns[x].setAttribute('aria-pressed',String(x===k))}draw()};sortBtns[k]=b;segSort.append(b)}
+  b.onclick=()=>{dollOrder=dollOrder===k?'orig':k;set('dollOrder2',dollOrder);for(const x in sortBtns){sortBtns[x].classList.toggle('on',x===dollOrder);sortBtns[x].setAttribute('aria-pressed',String(x===dollOrder))}draw()};sortBtns[k]=b;segSort.append(b)}
  const rev=el('button','dl-rev'+(dollRev?' on':''));rev.type='button';rev.append(ic('sort'));rev.title=L('순서 뒤집기');rev.setAttribute('aria-label',L('순서 뒤집기'));rev.setAttribute('aria-pressed',String(dollRev));
  rev.onclick=()=>{dollRev=!dollRev;set('dollRev',dollRev);rev.classList.toggle('on',dollRev);rev.setAttribute('aria-pressed',String(dollRev));draw()};
  dock.append(sbox,segStars,fWrap,segSort,rev);paintStars();
@@ -1503,7 +1513,7 @@ function renderDollList(){
   const list=all.filter(d=>dollMatches(d,q)&&(!dollStarSel.size||dollStarSel.has(+d.stars))&&(!f.co.length||f.co.includes(d.company))&&(!f.role.length||f.role.includes(d.role))&&(!f.collab||isCollab(d))&&(!f.fav||isFav(d))&&(dollArma!=='on'||hasArma(d)));
   const rel=(a,b)=>(+a.heroId||0)-(+b.heroId||0);
   // 성급: 높은 별 먼저 (같으면 출시순) · 이름: 언어별 가나다/ABC/오십음/병음/획수 · ⇅ 로 뒤집기
-  const cmp=dollOrder==='name'?(a,b)=>coll.compare(a.name,b.name)||rel(a,b):(a,b)=>(b.stars||0)-(a.stars||0)||rel(a,b);
+  const cmp=dollOrder==='name'?(a,b)=>coll.compare(a.name,b.name)||rel(a,b):dollOrder==='orig'?rel:(a,b)=>(b.stars||0)-(a.stars||0)||rel(a,b);
   list.sort(cmp);if(dollRev)list.reverse();
   cnt.textContent=list.length+' / '+all.length;
   const nf=f.co.length+f.role.length+(f.collab?1:0)+(f.fav?1:0)+(dollArma==='on'?1:0);fNum.textContent=nf?String(nf):'';fBtn.classList.toggle('on',!!nf);
@@ -3094,6 +3104,19 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
   if(last!=null&&last!==x){pill.classList.remove('squish');void pill.offsetWidth;pill.classList.add('squish')}last=x;pill.style.transform='translateX('+x+'px)';pill.style.width=w+'px'}
  for(const f of ['pushState','replaceState']){const o=history[f];history[f]=function(){const r=o.apply(this,arguments);setTimeout(upd,0);return r}}
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);addEventListener('resize',()=>{last=null;upd()});document.fonts?.ready?.then(()=>{last=null;upd()});upd()})();
+
+// v1.9.14 바로가기 · 분류 탭도 머리줄 탭처럼: 둥근 막대 + 미끄러지는 알약
+(function pillTabs(){const SEL='.cat-tabs,.wr-tabs';
+ const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add('pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
+  const mv=()=>{if(!p.isConnected)c.prepend(p);const b=c.querySelector('.cat-tab.selected,.cat-tab[aria-selected="true"]');
+   if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}
+   const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight;
+   if(last==null){p.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}
+   else if(last!==x+','+y){p.classList.remove('squish');void p.offsetWidth;p.classList.add('squish')}
+   last=x+','+y;p.style.opacity='1';p.style.transform='translate('+x+'px,'+y+'px)';p.style.width=w+'px';p.style.height=h+'px'};
+  new MutationObserver(mv).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-selected']});
+  if(window.ResizeObserver)new ResizeObserver(()=>{last=null;mv()}).observe(c);mv()};
+ const scan=()=>document.querySelectorAll(SEL).forEach(setup);new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();
 
 // v1.9.7 왼쪽 아래 「버그 · 피드백」 단추 (그림은 사용자가 고른 픽토그램으로 바꿀 자리: assets/icons/bug.svg)
 (function bugBtn(){const a=el('button','bug-btn');a.type='button';a.onclick=openContact;a.title=L('버그 · 피드백');a.setAttribute('aria-label',L('버그 · 피드백'));
