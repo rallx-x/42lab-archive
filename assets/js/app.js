@@ -3134,6 +3134,8 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
   const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=selOf(c);
    if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}
    const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight,k=keyOf(c),old=mem.get(k);mem.set(k,{x,y,w,h});
+   // 좌우로 넘치는 탭 줄(폰 · 아이템 분류 등): 고른 칸이 가운데 오게 굴리기
+   if(c.scrollWidth>c.clientWidth+2){const tx=Math.max(0,x-(c.clientWidth-w)/2);if(Math.abs(c.scrollLeft-tx)>4)c.scrollTo({left:tx,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
    if(last==null){p.style.transition='none';
     if(old&&(old.x!==x||old.y!==y)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){put(old.x,old.y,old.w,old.h);p.style.opacity='1';void p.offsetWidth;p.style.transition='';requestAnimationFrame(()=>put(x,y,w,h))}
     else{put(x,y,w,h);requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}
