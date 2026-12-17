@@ -33,7 +33,11 @@ function applyFontFamily(){const ch=get('fontFamily','sans');const root=document
  const fam=FONT_FAMS[ch][dataLang()]||FONT_FAMS[ch].ko,id='gf-'+fam.replace(/\s+/g,'-');
  if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+fam.replace(/\s+/g,'+')+':wght@400;700;800&display=swap';document.head.append(l)}
  root.style.setProperty('--font','"'+fam+'",'+(ch==='serif'?'serif':SYS_FONT))}
-const applySettings=()=>{const t=currentTheme();{const cl=document.body.classList;cl.remove(...BRIGHT);cl.add(...t.split(' '))}document.documentElement.style.setProperty('--fs',get('fontSize',16)+'px');document.documentElement.style.setProperty('--fsk',String(get('fontSize',16)/16));document.documentElement.style.setProperty('--lh',get('lineHeight',160)/100);document.documentElement.style.setProperty('--letter-space',get('letterSpacing',0)+'px');document.documentElement.style.setProperty('--paragraph-gap',get('readingMode','accessible')==='accessible'?'12px':'0px');applyFontFamily();};
+let themeReady=false,themePending=null;const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const applySettings=()=>{const t=currentTheme();{const cl=document.body.classList;const want=t.split(' ');const same=want.every(c=>cl.contains(c))&&BRIGHT.every(c=>want.includes(c)||!cl.contains(c));
+ const swap=()=>{cl.remove(...BRIGHT);cl.add(...want)};
+ if(same)themePending=null;else if(themePending!==t){if(themeReady&&document.startViewTransition&&!reduceMotion()){themePending=t;document.documentElement.classList.add('theme-vt');const vt=document.startViewTransition(swap);vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});vt.finished.catch(()=>{}).finally(()=>{document.documentElement.classList.remove('theme-vt');if(themePending===t)themePending=null})}else swap()}
+ themeReady=true}document.documentElement.style.setProperty('--fs',get('fontSize',16)+'px');document.documentElement.style.setProperty('--fsk',String(get('fontSize',16)/16));document.documentElement.style.setProperty('--lh',get('lineHeight',160)/100);document.documentElement.style.setProperty('--letter-space',get('letterSpacing',0)+'px');document.documentElement.style.setProperty('--paragraph-gap',get('readingMode','accessible')==='accessible'?'12px':'0px');applyFontFamily();};
 
 // 네트워크가 잠깐 끊겨도 실패하지 않게 최대 3번 시도 (모바일 "Failed to fetch" 대응)
 async function fetchJSON(path,tries=3){
@@ -3130,3 +3134,8 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
   document.body.classList.toggle('page-scrolled',y>8)};addEventListener('scroll',f,{passive:true});addEventListener('hashchange',()=>setTimeout(f,50));setTimeout(f,300)})();
 (function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&h.getBoundingClientRect().bottom<90;document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
 })();
+
+// v1.9.16 화면 전환 부드럽게: 보이는 화면이 바뀌면 살짝 페이드
+(()=>{if(typeof MutationObserver==='undefined')return;const play=n=>{if(!n||matchMedia('(prefers-reduced-motion: reduce)').matches)return;n.classList.remove('view-in');void n.offsetWidth;n.classList.add('view-in')};
+ for(const id of ['library','reader','dollView']){const n=document.getElementById(id);if(!n)continue;let was=n.classList.contains('hidden');new MutationObserver(()=>{const h=n.classList.contains('hidden');if(was&&!h)play(n);was=h}).observe(n,{attributes:true,attributeFilter:['class']});n.addEventListener('animationend',e=>{if(e.target===n)n.classList.remove('view-in')})}
+ let land=document.body.classList.contains('is-landing');new MutationObserver(()=>{const l=document.body.classList.contains('is-landing');if(l!==land){land=l;play(document.getElementById('library'))}}).observe(document.body,{attributes:true,attributeFilter:['class']})})();
