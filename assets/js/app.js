@@ -2563,7 +2563,7 @@ function skillPanel(p){
    const det=el('p','skill-detail');skillText(det,skillDetail(sk,lv));
    panel.append(lvbar,det);
    if(sk.cut){const box=el('div','skill-cut');const v=document.createElement('video');v.src=(window.ULT_BASE||'https://42lab-ult.pages.dev/')+sk.cut+'.webm';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='metadata';v.setAttribute('aria-label','궁극기 영상');
-    const pb=el('button','skill-cut-btn');pb.type='button';const lab=()=>{pb.textContent=v.paused?'▶ 재생':'❚❚ 멈춤'};pb.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause();lab()};v.onplay=v.onpause=lab;lab();
+    const pb=el('button','skill-cut-btn');pb.type='button';const lab=()=>{pb.replaceChildren(ic(v.paused?'play':'pause'),el('span','',v.paused?'재생':'멈춤'))};pb.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause();lab()};v.onplay=v.onpause=lab;lab();
     v.onerror=()=>{if(v.src.endsWith('/'+sk.cut+'.webm'))box.remove()};v.style.cursor='zoom-in';v.title='크게 보기';v.onclick=e=>{e.stopPropagation();ultZoom(v)};box.append(v,pb);panel.append(box);
     // 스킨 전용 궁극기 영상 (게임 파일 이름 = ultskill<id>_<스킨 그림 이름>)
     const vars=ULT_SKIN.filter(x=>x.startsWith(sk.cut+'_')).map(x=>{const sf=x.slice(sk.cut.length+1);const sn=(p.skinList||[]).find(s=>s.img==='lpic_'+sf);return sn?[x,sn.name]:null}).filter(Boolean);
@@ -3066,7 +3066,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const v=document.createElement('video');v.className='hero-video';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.setAttribute('aria-hidden','true');
  const btn=el('button','hero-pv-btn');btn.type='button';const lab=el('span','',L('PV 재생'));btn.append(el('span','hero-pv-ic','▶'),lab);
  hero.prepend(v);hero.append(btn,el('span','hero-pv-credit','PV ⓒSunborn'));
- const setBtn=on=>{btn.firstChild.textContent=on?'❚❚':'▶';lab.textContent=L(on?'PV 멈춤':'PV 재생');hero.classList.toggle('pv-on',on)};
+ const setBtn=on=>{btn.firstChild.replaceWith(ic(on?'pause':'play'));lab.textContent=L(on?'PV 멈춤':'PV 재생');hero.classList.toggle('pv-on',on)};
  const play=()=>{if(!v.src)v.src=SRC;if(v.ended)v.currentTime=0;v.play().then(()=>setBtn(true)).catch(()=>setBtn(false))};
  btn.onclick=()=>{if(v.paused){set('pvPaused',false);play()}else{set('pvPaused',true);v.pause();setBtn(false)}};
  v.addEventListener('ended',()=>setBtn(false));

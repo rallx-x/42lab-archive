@@ -2265,3 +2265,5 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 .ult-zoom-x{position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff40;background:#0008;color:#fff;font-size:18px}
 @keyframes ultIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ult-zoom{animation:none}}
+.skill-cut-btn,.hero-pv-btn{display:inline-flex;align-items:center;gap:6px}
+.skill-cut-btn .ic,.hero-pv-btn .ic{font-size:12px}
