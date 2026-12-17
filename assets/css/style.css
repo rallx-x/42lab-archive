@@ -2258,3 +2258,12 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 .skill-cut-skins{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .skill-cut-skin{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:12px;font-weight:700}
 .skill-cut-skin.on{background:var(--panel);color:var(--ink);border-color:var(--accent)}
+/* 궁극기 영상 크게 보기 */
+.ult-zoom{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgb(0 0 0 / .86);backdrop-filter:blur(6px);animation:ultIn .18s ease-out;cursor:zoom-out}
+.ult-zoom.out{opacity:0;transition:opacity .18s}
+.ult-zoom video{width:min(92vw,calc(88vh * 16 / 9));aspect-ratio:16/9;border-radius:12px;box-shadow:0 10px 40px #000a;cursor:default}
+.ult-zoom-x{position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff40;background:#0008;color:#fff;font-size:18px}
+@keyframes ultIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ult-zoom{animation:none}}
+.skill-cut-btn,.hero-pv-btn{display:inline-flex;align-items:center;gap:6px}
+.skill-cut-btn .ic,.hero-pv-btn .ic{font-size:12px}
