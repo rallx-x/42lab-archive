@@ -33,7 +33,7 @@ function applyFontFamily(){const ch=get('fontFamily','sans');const root=document
  const fam=FONT_FAMS[ch][dataLang()]||FONT_FAMS[ch].ko,id='gf-'+fam.replace(/\s+/g,'-');
  if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+fam.replace(/\s+/g,'+')+':wght@400;700;800&display=swap';document.head.append(l)}
  root.style.setProperty('--font','"'+fam+'",'+(ch==='serif'?'serif':SYS_FONT))}
-const applySettings=()=>{const t=currentTheme();document.body.className=t;document.documentElement.style.setProperty('--fs',get('fontSize',16)+'px');document.documentElement.style.setProperty('--fsk',String(get('fontSize',16)/16));document.documentElement.style.setProperty('--lh',get('lineHeight',160)/100);document.documentElement.style.setProperty('--letter-space',get('letterSpacing',0)+'px');document.documentElement.style.setProperty('--paragraph-gap',get('readingMode','accessible')==='accessible'?'12px':'0px');applyFontFamily();};
+const applySettings=()=>{const t=currentTheme();{const cl=document.body.classList;cl.remove(...BRIGHT);cl.add(...t.split(' '))}document.documentElement.style.setProperty('--fs',get('fontSize',16)+'px');document.documentElement.style.setProperty('--fsk',String(get('fontSize',16)/16));document.documentElement.style.setProperty('--lh',get('lineHeight',160)/100);document.documentElement.style.setProperty('--letter-space',get('letterSpacing',0)+'px');document.documentElement.style.setProperty('--paragraph-gap',get('readingMode','accessible')==='accessible'?'12px':'0px');applyFontFamily();};
 
 // 네트워크가 잠깐 끊겨도 실패하지 않게 최대 3번 시도 (모바일 "Failed to fetch" 대응)
 async function fetchJSON(path,tries=3){
