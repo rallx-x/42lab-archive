@@ -2223,3 +2223,20 @@ body:not(.dark):not(.dim):not(.is-landing) .top-nav-pill::after,body:not(.dark):
 body:not(.dark):not(.dim):not(.is-landing) .top-nav-btn.on,body.is-landing.top-solid:not(.dark):not(.dim) .top-nav-btn.on{color:var(--ink)!important}
 body:not(.dark):not(.dim) .pnav .cat-tab.selected,body:not(.dark):not(.dim) .pnav .cat-tab[aria-selected="true"]{color:var(--ink)!important}
 body:not(.dark):not(.dim) .top-nav,body:not(.dark):not(.dim) .pnav{background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+
+/* v1.9.14 하늘 테마 01~09 (10 미드나이트는 위) */
+body.sky01{--bg:#0B1026;--panel:#1C2135;--ink:#FFFFFF;--sub:#B1B3BA;--line:#2D3462;--bubble:#212748;--mono:#242A4D;--accent:#78629F;--accent-text:#9382B2;--prof-bubble:#2B2B46;--prof-mono:#363353;--logo:#E7E7E9;--hex-sh:rgba(0,0,0,.55)}
+body.sky02{--bg:#1E2A5A;--panel:#2E3966;--ink:#FFFFFF;--sub:#B7BBCA;--line:#5C648E;--bubble:#334375;--mono:#4E5782;--accent:#8FA6CF;--accent-text:#8FA6CF;--prof-bubble:#3D4A76;--prof-mono:#495783;--logo:#E8EAEE;--hex-sh:rgba(0,0,0,.55)}
+body.sky03{--bg:#FFD3A5;--panel:#FFEBD6;--ink:#000000;--sub:#524435;--line:#E5C2C1;--bubble:#FBD7C6;--mono:#EDCFC8;--accent:#4B5E9C;--accent-text:#4B5E9C;--prof-bubble:#E2D5CD;--prof-mono:#CDC4C6;--logo:#191510;--hex-sh:rgba(0,0,0,.18)}
+body.sky04{--bg:#F7EFE2;--panel:#FBF8F2;--ink:#000000;--sub:#4F4C48;--line:#CBD7DF;--bubble:#EDECE7;--mono:#E5E9EA;--accent:#5795D1;--accent-text:#3273B4;--prof-bubble:#E1E8ED;--prof-mono:#CDDCE9;--logo:#191817;--hex-sh:rgba(0,0,0,.18)}
+body.sky05{--bg:#E9F4FD;--panel:#F5FAFE;--ink:#000000;--sub:#4B4E51;--line:#BDDAF6;--bubble:#DEEDFB;--mono:#CEE3F8;--accent:#2D7FD3;--accent-text:#2975C3;--prof-bubble:#D5E6F7;--prof-mono:#BDD8F2;--logo:#171819;--hex-sh:rgba(0,0,0,.18)}
+body.sky06{--bg:#EBD7B1;--panel:#F6EDDC;--ink:#000000;--sub:#4B4539;--line:#C2CFD8;--bubble:#E4E2DB;--mono:#D4DADB;--accent:#C8740F;--accent-text:#9E5C0C;--prof-bubble:#EFDABB;--prof-mono:#E9CBA3;--logo:#171512;--hex-sh:rgba(0,0,0,.18)}
+body.sky07{--bg:#F2C14E;--panel:#F9E3AF;--ink:#000000;--sub:#4D3E19;--line:#F3B17D;--bubble:#F7CD91;--mono:#F5C08C;--accent:#A63D55;--accent-text:#A63D55;--prof-bubble:#ECC9A1;--prof-mono:#E2B596;--logo:#181308;--hex-sh:rgba(0,0,0,.18)}
+body.sky08{--bg:#2B1B4A;--panel:#3A2B57;--ink:#FFFFFF;--sub:#BBB6C5;--line:#793655;--bubble:#522C59;--mono:#663356;--accent:#FFB45E;--accent-text:#FFB45E;--prof-bubble:#594158;--prof-mono:#715159;--logo:#EAE8ED;--hex-sh:rgba(0,0,0,.55)}
+body.sky09{--bg:#141B3D;--panel:#242B4B;--ink:#FFFFFF;--sub:#B4B6C1;--line:#4B396E;--bubble:#2F2F5B;--mono:#3B315C;--accent:#E58A86;--accent-text:#E58A86;--prof-bubble:#433A54;--prof-mono:#5A465B;--logo:#E8E8EC;--hex-sh:rgba(0,0,0,.55)}
+body.sky01 .shell,body.sky01 .reader,body.sky02 .shell,body.sky02 .reader,body.sky08 .shell,body.sky08 .reader,body.sky09 .shell,body.sky09 .reader{color-scheme:dark}
+.sky-options{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.sky-options button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:5px!important;font-size:11px;line-height:1.2;text-align:left}
+.sky-options .sky-sw{height:18px;border-radius:5px;display:flex;overflow:hidden}
+.sky-options .sky-sw i{flex:1}
+.sky-options small{opacity:.65;font-size:10px}
