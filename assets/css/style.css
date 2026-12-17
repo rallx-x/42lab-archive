@@ -2307,3 +2307,6 @@ button.cmd-fam-head{width:100%;margin:0;padding:0;border:0;background:none;color
 .cmd-fam.open .cmd-fam-body{display:block}
 .cmd-all{margin-left:auto;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--sub);font-size:13px;font-weight:700;cursor:pointer}
 .cmd-all:hover{color:var(--ink)}
+/* v1.9.23 효과 사전 분류 두 줄 */
+.fx-tab-rows{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.fx-tab-rows>.wr-tabs{max-width:100%}

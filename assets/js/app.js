@@ -1838,17 +1838,19 @@ function renderEffects(){
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / EFFECTS'),el('h2','','효과 사전'));head.append(t);
  const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','효과 분류');
+ // v1.9.23 두 줄: 1줄 = 전체 · 색(초록 · 빨강 · 주황), 2줄 = 출처(고유 · 필드 · 프로토콜 · 탐색 · 던전 · 워체스)
+ const tabs2=el('div','wr-tabs');tabs2.setAttribute('role','tablist');tabs2.setAttribute('aria-label','효과 출처');const FX_ROW1=new Set(['all','green','red','orange']);
  const btns=[];
  for(const [g,name] of cats){
   const n=g==='all'?all.length:FX_MODES.has(g)?(fxData.modeCounts?.[g]||0):all.filter(x=>(x.cats||[x.cat]).includes(g)).length;if(!n)continue;
   const b=el('button','cat-tab wr-tab'+(FX_MODES.has(g)?' fx-mode-tab':''));b.type='button';b.setAttribute('role','tab');b.append(el('span','',name),el('span','wr-tab-n',String(n)));
   b.onclick=()=>{fxCat=g;set('fxCat',g);history.replaceState(history.state,'',location.pathname+location.search+routeHash({type:'effects',cat:g==='all'?null:g}));sync();draw()};
-  btns.push([g,b]);tabs.append(b)}
+  btns.push([g,b]);(FX_ROW1.has(g)?tabs:tabs2).append(b)}
  const sync=()=>btns.forEach(([g,b])=>{b.classList.toggle('selected',g===fxCat);b.setAttribute('aria-selected',String(g===fxCat))});
  const sw=el('label','doll-ctl doll-search-wrap');sw.append(el('span','doll-ctl-label','기록 찾기'));
  const sbox=el('span','doll-search');const si=el('input');si.type='search';si.placeholder='이름 · 내용 · 인형';si.value=fxQuery;si.setAttribute('aria-label','효과 찾기');si.autocomplete='off';
  si.oninput=()=>{fxQuery=si.value;draw()};sbox.append(el('span','doll-search-prompt','//:_'),si);sw.append(sbox);
- bar.append(tabs,sw);
+ const tabRows=el('div','fx-tab-rows');tabRows.append(tabs);if(tabs2.childElementCount)tabRows.append(tabs2);bar.append(tabRows,sw);
  const legend=el('div','fx-legend');for(const c of [1,2,3]){const s=el('span','fx-leg');s.append(el('span','fx-dot c'+c),document.createTextNode(FX_COLOR[c]));legend.append(s)}
  const note=el('p','load-note','게임 속 스킬 설명에서 효과 이름을 누르면 나오는 설명이에요. 게임 안 색 그대로 나눴고, 「인형 고유 효과」는 인형 스킬 · 무장각인에 나오는 고유명사 효과예요. 고유 효과 · 필드 효과는 색 탭에도 같이 있어요. 「필드 · 발판 효과」에는 전투 맵 발판의 지형 함수도 모았어요.');
  const sideBar=el('div','fn-subs fx-sides');sideBar.hidden=true;
