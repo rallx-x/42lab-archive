@@ -2089,3 +2089,59 @@ a.cl-chip:hover{border-color:var(--accent);color:var(--accent)}
 .dtile.fav .dtile-badge{display:block!important;left:4.98%;top:17.6%;width:15.63%;aspect-ratio:810/629;background:url(../img/dollcard/oath_badge.svg) center/contain no-repeat;filter:drop-shadow(0 0 3px rgba(255,230,170,.85))}
 .dtile.fav .dtile-badge::before{content:"";position:absolute;inset:-55%;border-radius:50%;background:radial-gradient(rgba(20,18,16,.6),rgba(20,18,16,0) 68%);z-index:-1}
 .dtile.fav .dtile-name{background-image:url(../img/dollcard/name_box_fav.svg)}
+/* v1.9.8 손보기 */
+.top .brand{background:transparent!important;border:0;box-shadow:none}
+.bug-btn{left:auto;right:18px;padding:0}
+.bug-btn img{display:block}
+@media(max-width:750px){.bug-btn{left:auto;right:12px}}
+body.is-landing .hero-pv-btn{right:80px;left:auto}
+@media(max-width:750px){body.is-landing .hero-pv-btn{right:62px}}
+/* PC: 머리줄을 화면 끝까지 (로고 왼쪽 끝 · 단추 오른쪽 끝) */
+@media(min-width:1000px){.top{padding:0 32px}.doll-shell{max-width:1760px}}
+/* 위쪽 메뉴: 유리 알약이 지금 칸으로 미끄러짐 */
+.top-nav{position:relative;isolation:isolate}
+.top-nav-btn{position:relative;z-index:1;transition:color .25s}
+.top-nav-btn.on{background:transparent!important}
+.top-nav-pill{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;z-index:0;pointer-events:none;opacity:0;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 92%,#fff 8%),var(--ink));
+ box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #0000002e,0 2px 8px #0000002e;
+ transition:transform .45s cubic-bezier(.34,1.45,.5,1),width .45s cubic-bezier(.34,1.45,.5,1),opacity .2s}
+.top-nav-pill::after{content:'';position:absolute;left:12%;right:12%;top:1px;height:42%;border-radius:999px;background:linear-gradient(#ffffff38,#ffffff00)}
+.top-nav-pill.squish{animation:navSquish .45s ease}
+@keyframes navSquish{0%{scale:1 1}35%{scale:1.12 .86}70%{scale:.97 1.04}100%{scale:1 1}}
+body.is-landing:not(.top-solid) .top-nav-pill{background:linear-gradient(180deg,#ffffffeb,#ffffffc7);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #0000001f,0 4px 14px #0000004d;backdrop-filter:blur(8px) saturate(1.6);-webkit-backdrop-filter:blur(8px) saturate(1.6)}
+@media(prefers-reduced-motion:reduce){.top-nav-pill{transition:none}.top-nav-pill.squish{animation:none}}
+.ic-search{--ic:url(../icons/search.svg)}.ic-sort{--ic:url(../icons/sort.svg)}
+/* v1.9.8 인형 목록: CBCRR 식 머리 + 아래 떠 있는 막대 */
+.dl-head{gap:12px;margin:4px 0 16px}
+.dl-title{font-size:26px}
+.dl-count{font-size:13px;font-weight:800;color:var(--ink);padding:4px 11px;border-radius:999px;background:var(--mono)}
+.dl-head .dl-stars{gap:4px}
+.dl-head .dl-star{height:28px;padding:0 8px;gap:6px;border:0;background:transparent;opacity:.6}
+.dl-head .dl-star b{font-size:13px;color:var(--ink)}
+.dl-head .dl-star.on{opacity:1;box-shadow:none;background:var(--mono)}
+.dl-star-ic{display:inline-flex}.dl-star-ic i{width:13px;height:13px}
+.dl-grid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:22px 18px;padding-bottom:110px}
+.dl-dock{position:sticky;bottom:18px;z-index:25;margin:0 auto;width:max-content;max-width:calc(100vw - 120px);display:flex;align-items:center;gap:8px;padding:7px;border-radius:999px;
+ background:color-mix(in srgb,var(--panel) 72%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 10px 30px #00000038,inset 0 1px 0 #ffffff1f;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+.dl-dsearch{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;background:var(--mono);color:var(--sub);width:230px}
+.dl-dsearch .ic{width:15px;height:15px;flex:none}
+.dl-dsearch input{border:0;background:transparent;outline:none;color:var(--ink);font:inherit;font-size:13px;width:100%;min-width:0}
+.dl-seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--mono)}
+.dl-seg .dl-star,.dl-sortb{height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;opacity:1;color:var(--sub);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:2px;box-shadow:none}
+.dl-seg .dl-star.on,.dl-sortb.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px #0000002a;border:0}
+.dl-seg .dl-star .dl-star-ic i{width:12px;height:12px}
+.dl-dock .dl-filter-btn{height:38px;border-radius:999px;border:0;background:var(--mono)}
+.dl-dock .dl-filter-btn .ic{width:15px;height:15px}
+.dl-dock .dl-panel{top:auto;bottom:calc(100% + 12px);right:auto;left:50%;transform:translateX(-50%)}
+.dl-rev{width:38px;height:38px;border-radius:50%;border:0;background:var(--mono);display:grid;place-items:center;color:var(--sub);padding:0}
+.dl-rev .ic{width:17px;height:17px}
+.dl-rev.on{color:var(--accent)}
+@media(max-width:750px){.dl-dock{max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:center;border-radius:20px;bottom:10px}.dl-dsearch{width:100%}.dl-dock .dl-panel{position:fixed;left:10px;right:10px;width:auto;transform:none;bottom:150px}}
+/* 서약 마크: 흐리지 않게 (그림으로, 얇은 그림자만) */
+.dtile.fav .dtile-badge{filter:none;width:17.5%;left:4.2%;top:17%}
+.dtile-badge img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 .6px #3a2e1a) drop-shadow(0 0 2.5px rgba(255,226,160,.75))}
+.dtile.fav .dtile-badge::before{inset:-45%;background:radial-gradient(rgba(18,16,14,.55),rgba(18,16,14,0) 70%)}
+.dl-dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);margin:0}
+@media(max-width:750px){.dl-dock{bottom:10px;width:calc(100vw - 20px)}.dl-dock .dl-panel{position:absolute;left:0;right:0;bottom:calc(100% + 10px)}}
+body.is-landing:not(.top-solid) .brand-logo{background:#e9ecf0}
