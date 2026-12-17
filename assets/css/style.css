@@ -2270,3 +2270,7 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 /* v1.9.21 묶음 메뉴 안 탭(시계 기록 · 로딩 팁 / 기믹 / 육성 / 업적)도 유리 알약 */
 .grp-switch.pnav{margin:-6px 0 14px}
 .grp-switch.pnav .grp-tab.on{cursor:default}
+/* v1.9.22 인형 목록 성급 · 정렬 단추도 미끄러지는 알약 */
+.pslide{position:relative;isolation:isolate}
+.pslide>button{position:relative;z-index:1}
+.pslide>button.on{background:transparent!important;box-shadow:none!important}

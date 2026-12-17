@@ -3125,16 +3125,24 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);addEventListener('resize',()=>{last=null;upd()});document.fonts?.ready?.then(()=>{last=null;upd()});upd()})();
 
 // v1.9.14 바로가기 · 분류 탭도 머리줄 탭처럼: 둥근 막대 + 미끄러지는 알약
-(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch';
- const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add('pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
-  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=c.querySelector('.cat-tab.selected,.cat-tab[aria-selected="true"]');
+(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch,.dl-seg';const mem=new Map();
+ // 화면을 새로 그려도(탭 줄이 새로 생겨도) 같은 탭 줄이면 예전 칸에서 새 칸으로 미끄러지게: 탭 이름들로 줄을 알아봄
+ const keyOf=c=>(c.getAttribute('aria-label')||'')+'|'+[...c.children].filter(x=>x.tagName==='BUTTON').map(x=>x.textContent.trim()).join('|');
+ const selOf=c=>[...c.children].find(x=>x.tagName==='BUTTON'&&(x.classList.contains('selected')||x.classList.contains('on')||x.getAttribute('aria-selected')==='true'));
+ const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add(c.classList.contains('dl-seg')?'pslide':'pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
+  const put=(x,y,w,h)=>{p.style.transform='translate('+x+'px,'+y+'px)';p.style.width=w+'px';p.style.height=h+'px'};
+  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=selOf(c);
    if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}
-   const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight;
-   if(last==null){p.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}
-   else if(last!==x+','+y){p.classList.remove('squish');void p.offsetWidth;p.classList.add('squish')}
-   last=x+','+y;p.style.opacity='1';p.style.transform='translate('+x+'px,'+y+'px)';p.style.width=w+'px';p.style.height=h+'px'};
+   const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight,k=keyOf(c),old=mem.get(k);mem.set(k,{x,y,w,h});
+   if(last==null){p.style.transition='none';
+    if(old&&(old.x!==x||old.y!==y)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){put(old.x,old.y,old.w,old.h);p.style.opacity='1';void p.offsetWidth;p.style.transition='';requestAnimationFrame(()=>put(x,y,w,h))}
+    else{put(x,y,w,h);requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}
+    last=x+','+y;p.style.opacity='1';return}
+   if(last!==x+','+y){p.classList.remove('squish');void p.offsetWidth;p.classList.add('squish')}
+   last=x+','+y;p.style.opacity='1';put(x,y,w,h)};
   new MutationObserver(mv).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-selected']});
-  if(window.ResizeObserver)new ResizeObserver(()=>{last=null;mv()}).observe(c);mv()};
+  // 크기가 바뀔 때만 제자리 맞춤 (처음 한 번 오는 알림은 건너뜀: 미끄러지는 중에 끊지 않게)
+  let ro0=true;if(window.ResizeObserver)new ResizeObserver(()=>{if(ro0){ro0=false;return}const b=selOf(c);if(!b||!c.isConnected)return;p.style.transition='none';put(b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight);last=b.offsetLeft+','+b.offsetTop;mem.set(keyOf(c),{x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight});requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}).observe(c);mv()};
  const scan=()=>document.querySelectorAll(SEL).forEach(setup);new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();
 
 // v1.9.7 왼쪽 아래 「버그 · 피드백」 단추 (그림은 사용자가 고른 픽토그램으로 바꿀 자리: assets/icons/bug.svg)
