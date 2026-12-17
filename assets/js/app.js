@@ -639,7 +639,7 @@ function renderLanding(host){
  if(!notices.length)list.append(el('p','bm-empty',siteInfo?'등록된 공지가 없습니다.':'공지를 불러오는 중…'));
  for(const n of notices){const b=el('button','notice-row'+(n.pinned?' pinned':''));b.type='button';b.append((()=>{const s=el('span','notice-pin');if(n.pinned)s.append(ic('pin'));return s})(),el('span','notice-date',noticeDate(n)),el('span','notice-title',n.title||''));b.onclick=()=>openNotice(n);list.append(b)}
  const fbA=el('a','home-link primary notice-feedback');fbA.href=feedbackURL()||fb.form||'#';fbA.target='_blank';fbA.rel='noopener';fbA.append(el('strong','','피드백 폼'),el('small','','오류 · 오탈자 · 기능 제안은 폼으로 먼저 보내 주세요.'));
- notice.append(fbA,list);
+ notice.append(list);/* 피드백 폼은 왼쪽 아래 버그 단추로 옮김 */
  // 생일 달력 (PC만)
  const cal=landingCard('home-birthday','생일');renderBirthday(cal);
  // v1.9.7 픽업 일정은 따로 한 칸 (홈 아래: 픽업 일정 | 생일 → 공지)
@@ -2942,9 +2942,9 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);upd()})();
 
 // v1.9.7 왼쪽 아래 「버그 · 피드백」 단추 (그림은 사용자가 고른 픽토그램으로 바꿀 자리: assets/icons/bug.svg)
-(function bugBtn(){const a=el('a','bug-btn');a.target='_blank';a.rel='noopener';a.title=L('버그 · 피드백');a.setAttribute('aria-label',L('버그 · 피드백'));
+(function bugBtn(){const a=el('button','bug-btn');a.type='button';a.onclick=openContact;a.title=L('버그 · 피드백');a.setAttribute('aria-label',L('버그 · 피드백'));
  const im=el('img');im.src='./assets/icons/bug.svg';im.alt='';a.append(im);
- const upd=()=>{a.href=feedbackURL()||siteInfo?.home?.feedback?.form||'#'};upd();(window.siteReady||Promise.resolve()).then(upd);document.body.append(a)})();
+ document.body.append(a)})();
 
 // 홈에서 첫 칸을 지나 내려가면 머리줄을 다시 불투명하게
 (function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&h.getBoundingClientRect().bottom<90;document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
