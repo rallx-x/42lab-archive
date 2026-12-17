@@ -2587,3 +2587,71 @@ html.theme-xfade body{transition:--bg 4s ease-in-out,--panel 4s ease-in-out,--in
 /* v1.9.26 홈 검색 칸: 사파리에서 오른쪽으로 삐져나오던 것 (너비 100% + 안쪽 여백 → 테두리 상자 기준으로) */
 .home-hero-search,.home-hero-chips{box-sizing:border-box;max-width:100%}
 body.is-landing .home-hero-search{max-width:min(720px,100%)}
+/* v1.9.27 홈 검색 칸 (사파리 · 웹킷): 입력칸의 기본 최소 너비 때문에 가운데 칸 전체가 화면보다 넓어지던 것
+   → 격자 열을 minmax(0,1fr)로, 가운데 칸 · 입력칸 최소 너비 0 */
+body.is-landing #library .hero{grid-template-columns:minmax(0,1fr)!important}
+body.is-landing .home-hero{min-width:0;max-width:100%;box-sizing:border-box}
+.home-hero-search input{width:0;min-width:0;flex:1 1 0%}
+/* v1.9.27 픽업 일정 창: 폰에서 좌우로 밀리던 것 (최소 너비 86vw > 창 안쪽 너비) */
+@media(max-width:750px){
+ .gacha-pop{min-width:0!important;width:100%}
+ .gacha-slot-body{grid-template-columns:minmax(0,1fr)!important}
+ .gacha-slot,.gacha-pick{min-width:0}
+ #infoBody{overflow-x:hidden}
+}
+.gacha-slot-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:750px){.bday-pop{min-width:0!important;width:100%}}
+/* v1.9.27 가공소 라인 머리: 건물 그림 | 이름 · (자세히 보기) / 설명(생산품 수 · 개방 조건) — PC · 모바일 같은 배치 */
+.fy-line-head{display:grid!important;grid-template-columns:auto minmax(0,1fr);flex-wrap:nowrap!important;align-items:center}
+.fy-line-title{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fy-line-top{display:flex;align-items:center;gap:10px}
+.fy-line-top strong{font-size:17px;min-width:0}
+.fy-line-more{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.fy-line-head:hover .fy-line-more{color:var(--ink)}
+.fy-line-need{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;margin:0!important;width:auto!important;justify-content:flex-start!important;order:0!important}
+.fy-line-need .fy-line-n{font-size:12px;color:var(--sub);margin-right:2px}
+.fy-chev{margin-left:0!important}
+.fy-prod-time{white-space:nowrap;flex-wrap:nowrap}@media(max-width:750px){.fy-prod-time{font-size:11px;gap:3px}.fy-prod-num{font-size:11.5px!important}}
+/* v1.9.27 창 안 스크롤이 끝에 닿아도 뒤 페이지로 넘어가지 않게 */
+dialog,#infoBody,.settings-dialog,.info-dialog{overscroll-behavior:contain}
+html.dlg-lock{overflow:hidden}
+/* v1.9.27 전자대항 보상 상자: 나무 밖 따로 목록 (미개방 → 수령함) */
+.tech-gifts{max-width:940px;margin:28px auto 0;border-top:1px solid var(--line);padding-top:18px}
+.tech-gifts-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.tech-gifts-head h3{margin:0;font-size:17px}
+.tech-gifts-n{font-size:12px;color:var(--sub)}
+.tech-gift-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.tech-gift-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer}
+.tech-gift-row:hover{border-color:var(--accent)}
+.tech-gift-box{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,#d9a441 18%,var(--panel));border:1px solid color-mix(in srgb,#d9a441 45%,var(--line))}
+.tech-gift-box.big{width:64px;height:64px;font-size:30px;border-radius:14px}
+.tech-gift-tx{display:flex;flex-direction:column;min-width:0}
+.tech-gift-tx b{font-size:13px;line-height:1.35}
+.tech-gift-tx small{font-size:11px;color:var(--sub)}
+.tech-gift-state{font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+@media(max-width:750px){.tech-gift-list{grid-template-columns:minmax(0,1fr)}}
+/* v1.9.27 테크 트리 재료 합계 */
+.tech-total{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tech-total-label{font-size:12.5px;font-weight:800;margin-right:4px}
+.tech-total .fy-cost{display:flex;flex-wrap:wrap;gap:6px}
+.tech-total-note{flex-basis:100%;font-size:11.5px;color:var(--sub)}
+.tech-row-name{display:flex;flex-direction:column;gap:2px}
+.tech-row-sum{font-size:11px;font-weight:600;color:var(--sub);letter-spacing:0}
+.tech-cls-sum{display:block;font-size:10.5px;font-weight:600;color:var(--sub)}
+.tech-ea-cls{flex-wrap:wrap}
+.tech-pop-total{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin:4px 0 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.tech-pop-total b{font-size:12.5px}
+.tech-pop-total .fy-cost{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:750px){.tech-row-name{flex-direction:row;align-items:baseline;gap:8px}}
+/* v1.9.27 보상 상자 받음 표시 */
+.tech-gifts-claimed{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-text,var(--accent))}
+.tech-gift-state{cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.tech-gift-state:hover{border-color:var(--accent);color:var(--ink)}
+.tech-gift-row.claimed{opacity:.72}
+.tech-gift-row.claimed .tech-gift-state{background:var(--accent);border-color:var(--accent);color:#fff}
+.tech-gift-row.claimed .tech-gift-box{filter:grayscale(.6)}
+.tech-claim-btn{width:100%;margin-top:12px;height:42px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--ink);font-weight:800;cursor:pointer}
+.tech-claim-btn.on{background:var(--accent);color:#fff}
+.tech-claim-note{margin:6px 0 0;font-size:11.5px;color:var(--sub);text-align:center}
+/* v1.9.27 메뉴 맨 아래 「공지」 */
+.archive-menu-notice{margin-top:14px;padding-top:14px!important;border-top:1px solid var(--line)}
