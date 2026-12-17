@@ -241,10 +241,6 @@
   - components/kbd · tooltip — 「/」 검색 단축키 안내
 - 안 쓸 것: 에이전트 · AI 관련(tool-call-card, thinking-loader, decision-inbox 등), 결제 · 로그인 류
 
-## 연출 도구 후보 (2026-12-17, 사용자가 본 「AI agent 에 쓸 14개 저장소」 글)
-- 원래 목록: flohoeller/affectui · motiondivision/motion · juliangarnier/anime · remotion-dev/remotion · airbnb/lottie-web · ManimCommunity/manim · motion-canvas/motion-canvas · konvajs/konva · jonobr1/two.js · mattdesl/gifenc · jeremyckahn/shifty · lume/lume · CreateJS/TweenJS · franciscop/ola (모두 github.com/…)
-- 라이선스: remotion 만 자체 라이선스(회사 규모에 따라 유료), 나머지는 MIT 같은 자유 라이선스
-- **쓸 것: motion (motiondivision/motion)** — 스크롤 · 전환 · 등장 연출 하나로. 그냥 JS 판 있음 → 첫 화면 넘김 · 인형 카드 등장부터
-- 가볍게 대신 쓸 수 있는 것: anime.js (로고 · 숫자 · 업적 연출), lottie-web (움직이는 아이콘 · 로딩)
-- AVG 때 검토: konva (캔버스에 스탠딩 + 표정 + 배경 겹치기), TweenJS 는 겹쳐서 하나만
-- 안 씀: remotion · manim · motion-canvas (영상 뽑는 도구), two.js · lume · shifty · ola (겹치거나 작음), gifenc 는 나중에 「장면 GIF 저장」 팬 툴이면
+## 연출 도구 (2026-12-17)
+- **motion** (github.com/motiondivision/motion, MIT) — 스크롤 · 전환 · 등장 연출. 첫 화면 넘김 · 인형 카드 등장부터
+- **konva** (github.com/konvajs/konva, MIT) — AVG 때: 스탠딩 + 표정 + 배경 겹치기
