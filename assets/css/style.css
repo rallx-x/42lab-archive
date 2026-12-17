@@ -2421,3 +2421,5 @@ html,body{overflow-x:clip}
 .sky-options button{min-width:0;overflow:hidden}
 .sky-options button{overflow-wrap:anywhere}
 @media(max-width:750px){.sky-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* v1.9.25 모바일 친밀도: 「좋아함 / 싫어함 / 관계」 이름을 한 줄 위에, 칩은 그 아래 줄에 */
+@media(max-width:750px){.doll-aff .doll-chips-label{flex-basis:100%;width:100%;min-width:0;margin:0 0 2px}}
