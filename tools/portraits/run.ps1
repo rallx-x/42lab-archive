@@ -18,6 +18,7 @@ $map = "$Work\image_map.json"
 Invoke-WebRequest "https://raw.githubusercontent.com/rallx-x/42lab-archive/main/data/image_map.json" -OutFile $map
 $ep = @(); if ($Repo -and (Test-Path "$Repo\data\ko\episodes")) { $ep = @("--episodes", "$Repo\data\ko\episodes") }
 python "$Kit\make_targets.py" --image-map $map --src "$Work\char" --out "$Work\targets.json" --usage "$Work\review\usage.json" @ep
+python "$Kit\prune_fix.py" --fix "$Work\review\face_fix.json" --faces "$Work\review\faces.json" --targets "$Work\targets.json"
 Write-Host "3) 얼굴로 자르기"
 $fix = @(); if (Test-Path "$Work\review\face_fix.json") { $fix = @("--fix", "$Work\review\face_fix.json") }
 python "$Kit\faces.py" --src "$Work\char" --out "$Work\portraits" --targets "$Work\targets.json" --log "$Work\review\faces.json" @fix

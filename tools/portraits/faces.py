@@ -45,7 +45,7 @@ if det.empty():
 os.makedirs(a.out, exist_ok=True)
 
 def load_json(p, default):
-    return json.load(open(p, encoding='utf-8')) if p and os.path.exists(p) else default
+    return json.loads(open(p, encoding='utf-8-sig').read().strip() or 'null') or default if p and os.path.exists(p) else default
 
 srcs = {os.path.splitext(f)[0]: os.path.join(a.src, f) for f in os.listdir(a.src) if f.lower().endswith(('.png', '.webp'))}
 targets = load_json(a.targets, None) or {n: n for n in srcs}
