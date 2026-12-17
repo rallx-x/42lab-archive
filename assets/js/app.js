@@ -3053,7 +3053,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  // v2.0 첫 화면 = 화면 한 장. 아래로 스크롤하면 픽업 · 생일 쪽으로 한 번에 넘어가고 PV 멈춤, 올리면 다시 첫 화면 + 재생
  const se=()=>document.scrollingElement||document.documentElement;
  const landing=()=>document.body.classList.contains('is-landing');
- const fit=()=>{if(!landing())return;hero.style.minHeight='';const top=hero.getBoundingClientRect().top+se().scrollTop;hero.style.minHeight=Math.ceil(innerHeight-top)+'px'};
+ const fit=()=>{hero.style.minHeight='';if(!landing())return;const top=hero.getBoundingClientRect().top+se().scrollTop;hero.style.minHeight=Math.ceil(innerHeight-top)+'px'};
  addEventListener('resize',fit);new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});requestAnimationFrame(fit);
  const lowTop=()=>{const r=hero.getBoundingClientRect();return Math.min(Math.round(r.bottom+se().scrollTop),se().scrollHeight-innerHeight)};
  let busy=0;const go=y=>{busy=Date.now();se().scrollTo({top:y,behavior:'smooth'})};
