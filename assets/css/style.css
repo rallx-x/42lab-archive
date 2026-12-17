@@ -2158,3 +2158,8 @@ body.sky10 .home-hero-logo strong{text-shadow:0 0 24px rgb(94 127 197 / .55)}
 /* 버그 단추와 겹치지 않게: 맨 위로 단추는 버그 단추 위 */
 .to-top{right:18px!important;bottom:76px!important}
 @media(max-width:750px){.to-top{right:12px!important;bottom:60px!important}}
+/* v2.0 첫 화면 한 장 넘김: 넘어간 뒤 픽업 · 생일이 머리줄 아래에서 시작 */
+body.is-landing #library .hero{margin-bottom:0}
+body.is-landing #library .hero + *,body.is-landing .home-grid{scroll-margin-top:0}
+body.is-landing .home-grid{padding-top:86px}
+@media(max-width:600px){body.is-landing .home-grid{padding-top:70px}}
