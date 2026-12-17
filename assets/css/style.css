@@ -2360,3 +2360,57 @@ html,body{overflow-x:clip}
 .item-pop-dialog #infoBody>.item-card .item-list{grid-template-columns:1fr!important}
 /* v1.9.23 숙소 페이지: 탭 없이 찾기 칸만 */
 .wr-controls.dorm-bar{justify-content:flex-end}
+/* v1.9.24 모바일 (PC 화면은 그대로) */
+@media(max-width:750px){
+ /* 홈 첫 화면: PV 단추는 왼쪽 아래로 (가운데 「픽업 일정 · 생일 ▼」와 안 겹치게), 검색 글자 조금 작게 */
+ body.is-landing .hero-pv-btn{left:12px!important;right:auto!important;bottom:14px!important}
+ .home-hero-search input{font-size:13.5px}
+ .home-hero-search kbd{display:none}
+ /* 인형 목록: 한 줄 3명 */
+ .dl-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 8px!important;padding:4px 0 190px!important}
+ .dtile-name span{font-size:13px!important}
+ /* 메뉴(☰)가 열리면 아래 검색 · 성급 · 정렬 막대 숨기기 */
+ body:has(#archiveMenu.open) .dl-dock{display:none}
+}
+@media(max-width:750px){
+ /* 인형 목록 아래 막대: 더 얇게 (칸 높이 · 여백 줄이기) */
+ .dl-dock{padding:8px!important;gap:6px!important;bottom:8px!important;width:calc(100vw - 16px)!important}
+ .dl-dock input,.dl-dock .dl-search,.dl-dock [type=search]{height:36px!important;font-size:14px!important}
+ .dl-dock .dl-seg,.dl-dock .dl-stars{height:auto!important}
+ .dl-dock .dl-seg>button,.dl-dock .dl-stars>button,.dl-dock .dl-filter-btn,.dl-dock .dl-seg+button{height:32px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}
+ /* 벌레 단추는 막대 위로 */
+ body:has(.dl-dock) .bug-btn{bottom:var(--dock-h,150px)!important}
+}
+@media(max-width:750px){
+ /* 막대 두 줄: 1줄 검색, 2줄 성급 · 필터 · 정렬 · 뒤집기 (칸 좁게, 필터는 그림만) */
+ .dl-dock>.dl-dsearch{flex:1 1 100%}
+ .dl-dock>.dl-seg>button{padding-left:9px!important;padding-right:9px!important}
+ .dl-dock .dl-filter-btn>span{display:none}
+ .dl-dock .dl-filter-btn{padding:0 10px!important;gap:4px}
+}
+@media(max-width:750px){
+ .dl-dock{gap:5px!important}
+ .dl-dock>.dl-seg>button{padding-left:7px!important;padding-right:7px!important}
+ .dl-dock>.dl-seg>.pnav-all{margin-right:9px!important}
+ .dl-dock>.dl-seg>.pnav-all::after{right:-6px}
+ .dl-dock .dl-rev{width:34px!important}
+}
+@media(max-width:750px){
+ .dl-dock{padding:7px 6px!important;gap:4px!important}
+ .dl-dock>.dl-seg{padding:3px!important}
+ .dl-dock>.dl-seg>button{padding-left:6px!important;padding-right:6px!important;font-size:12.5px!important}
+ .dl-dock .dl-rev{width:32px!important;padding:0!important}
+}
+@media(max-width:750px){
+ body:has(.dl-dock) .bug-btn{bottom:116px!important}
+ .dl-grid{padding-bottom:130px!important}
+}
+@media(max-width:750px){
+ /* 폰 홈: 내려가면 머리줄 뒤를 흐리게 (검색창 · 글자가 머리줄과 겹쳐 보이지 않게) */
+ body.is-landing.top-solid .top{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;backdrop-filter:blur(14px) saturate(1.3)!important;-webkit-backdrop-filter:blur(14px) saturate(1.3)!important}
+}
+@media(max-width:750px){
+ #dollView .item-list:not(.dorm-mode){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ #dollView .item-list>.item-card{padding:10px 4px 8px}
+ #dollView .item-list>.item-card .item-name{font-size:12px}
+}

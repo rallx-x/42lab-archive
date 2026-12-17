@@ -3136,7 +3136,9 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  addEventListener('resize',fit);new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});requestAnimationFrame(fit);
  const lowTop=()=>{const r=hero.getBoundingClientRect();return Math.min(Math.round(r.bottom+se().scrollTop),se().scrollHeight-innerHeight)};
  let busy=0;const go=y=>{busy=Date.now();se().scrollTo({top:y,behavior:'smooth'})};
- const page=dir=>{if(!landing())return false;const y=se().scrollTop,low=lowTop();
+ // v1.9.24 폰(좁은 화면)은 한 장 넘기기 끄고 보통 스크롤 (PV 멈춤 · 재생은 그대로)
+ const narrow=()=>matchMedia('(max-width:750px)').matches;
+ const page=dir=>{if(!landing()||narrow())return false;const y=se().scrollTop,low=lowTop();
   if(Date.now()-busy<750)return y<low+4;              // 넘어가는 중엔 스크롤 먹기
   if(dir>0&&y<low-4){go(low);return true}
   if(dir<0&&y>0&&y<=low+4){go(0);return true}
@@ -3211,7 +3213,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
   // 홈 아래쪽: 픽업 · 생일 칸이 머리줄 밑으로 들어갈 때부터
   if(document.body.classList.contains('is-landing')){const g=document.querySelector('.home-grid');y=g?h-(g.getBoundingClientRect().top+parseFloat(getComputedStyle(g).paddingTop)):0}
   document.body.classList.toggle('page-scrolled',y>8)};addEventListener('scroll',f,{passive:true});addEventListener('hashchange',()=>setTimeout(f,50));setTimeout(f,300)})();
-(function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&h.getBoundingClientRect().bottom<90;document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
+(function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&(h.getBoundingClientRect().bottom<90||(matchMedia('(max-width:750px)').matches&&scrollY>8));/* v1.9.24 폰: 조금만 내려도 머리줄 불투명 */document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
 })();
 
 // v1.9.16 화면 전환 부드럽게: 보이는 화면이 바뀌면 살짝 페이드
