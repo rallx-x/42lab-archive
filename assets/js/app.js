@@ -2082,8 +2082,8 @@ async function showOasis({push=true,cat=null}={}){
     const nd=el('div','fy-line-need');for(const x of f.need)nd.append(el('span','oa-need',x));sm.append(nd,ic('right','fy-chev'));sec.append(sm);
     const g=el('div','fy-prod-grid');
     for(const o of os){const c=el('details','fy-prod');recs.push(c);
-     const top=el('summary','fy-prod-top');const art=el('span','fy-prod-art');art.append(itemIcon(D.items?.[o.out]?.[1]||'','fy-prod-ic'));art.append(el('b','fy-prod-num','×'+fmt(o.num)));
-     const meta=el('span','fy-prod-meta');meta.append(el('strong','fy-prod-name',iname(o.out)));const tm=el('span','fy-prod-time');tm.append(ic('hourglass'),el('span','',hm(o.time)));meta.append(tm);
+     const top=el('summary','fy-prod-top');const art=el('span','fy-prod-art');art.append(itemIcon(D.items?.[o.out]?.[1]||'','fy-prod-ic'));
+     const meta=el('span','fy-prod-meta');meta.append(el('strong','fy-prod-name',iname(o.out)));const tm=el('span','fy-prod-time');tm.append(el('b','fy-prod-num','×'+fmt(o.num)),el('i','fy-dot','•'),ic('hourglass'),el('span','',hm(o.time)));meta.append(tm);
      const bar=el('span','fy-prod-bar');bar.append(el('i',''));
      top.append(art,meta,bar);c.append(top);
      const rc=el('div','fy-recipe');
