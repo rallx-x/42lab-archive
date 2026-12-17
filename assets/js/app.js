@@ -1423,39 +1423,85 @@ function selectBox(label,opts,val,on){
  const box=el('span','doll-select');const s=el('select');for(const [v,n] of opts){const o=el('option','',n);o.value=v;s.append(o)}s.value=val;s.onchange=()=>on(s.value);
  box.append(s,ic('right','sel-ic'));w.append(box);return w;
 }
+// v1.9.7 인형 목록 개편: 인게임 카드(최종 투영 npic) · 성급 단추 · 정렬(출시순 기본) · 필터(기업 · 직군 · 콜라보 · 무장각인) · 즐겨찾기(서약 테두리, 브라우저 저장)
+const RES_UI='https://42lab-res-ui.pages.dev/res/';
+const npicURL=d=>d?.voiceKey?RES_UI+'character_npic/npic_'+d.voiceKey+'_p3.webp':null;
+const NAME_COLL={ko:'ko',en:'en',ja:'ja',tw:'zh-Hant-TW',zh:'zh-Hans-CN'};
+let dollOrder=['release','name','stars','birthday'].includes(get('dollOrder','release'))?get('dollOrder','release'):'release';
+let dollStarSel=new Set(get('dollStars',[])),dollFilt=Object.assign({co:[],role:[],collab:false,fav:false},get('dollFilt',{}));
+let dollFavFirst=get('dollFavFirst',false);
+const favDolls=new Set(get('favDolls',[]).map(String));
+const isFav=d=>favDolls.has(String(d.heroId));
+function toggleFav(d){const k=String(d.heroId);favDolls.has(k)?favDolls.delete(k):favDolls.add(k);set('favDolls',[...favDolls])}
+const isCollab=d=>CO_ORDER.some(l=>l.indexOf(d.company)===5);
+function dollTile(d){
+ const fav=isFav(d);
+ const b=el('div','dtile'+(fav?' fav':''));b.dataset.key=d.voiceKey;b.tabIndex=0;b.setAttribute('role','link');b.setAttribute('aria-label',d.name);
+ const art=el('div','dtile-art');const u=npicURL(d);
+ if(u){const im=el('img');im.src=u;im.alt='';im.loading='lazy';im.decoding='async';im.onerror=()=>{const f=dollFace(d);if(f&&im.src!==f){im.src=f;art.classList.add('face')}else im.remove()};art.append(im)}
+ const cls=el('span','dtile-cls');if(d.career){cls.style.setProperty('--ci','url(/assets/img/class/career_'+d.career+'.png)');cls.title=dollIndex?.careers?.[d.career]||''}
+ const stars=el('span','dtile-stars');stars.setAttribute('aria-label','★'.repeat(d.stars||0));for(let i=0;i<(d.stars||0);i++)stars.append(el('i',''));
+ const name=el('span','dtile-name');name.append(el('span','',d.name));
+ const fb=el('button','dtile-fav');fb.type='button';fb.setAttribute('aria-pressed',String(fav));fb.setAttribute('aria-label',fav?'즐겨찾기 해제':'즐겨찾기');fb.title=fb.getAttribute('aria-label');fb.append(ic('star'));
+ fb.onclick=e=>{e.stopPropagation();toggleFav(d);const on=isFav(d);b.classList.toggle('fav',on);fb.setAttribute('aria-pressed',String(on));fb.setAttribute('aria-label',on?'즐겨찾기 해제':'즐겨찾기');fb.title=fb.getAttribute('aria-label');if(dollFavFirst||dollFilt.fav)renderDollList.redraw?.()};
+ b.append(el('span','dtile-plate'),art,el('span','dtile-bar'),cls,el('span','dtile-badge'),stars,name,el('span','dtile-frame'),fb);
+ b.onclick=()=>showDoll(d.voiceKey);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDoll(d.voiceKey)}};
+ return b;
+}
+let dlPanelClose=null;document.addEventListener('click',e=>dlPanelClose?.(e));document.addEventListener('keydown',e=>{if(e.key==='Escape')dlPanelClose?.({target:document.body})});
 function renderDollList(){
  const host=$('#dollView');host.replaceChildren();
  const all=dollIndex.dolls||[];
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / DOLLS'),el('h2','','인형 기록'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
- const bar=el('div','doll-controls');const left=el('div','doll-ctl-group');
  const orderOf=(lists,x)=>{for(const l of lists){const i=l.indexOf(x);if(i>=0)return i}return 99};
- const cos=[...new Set(all.map(d=>d.company).filter(Boolean))].sort((a,b)=>orderOf(CO_ORDER,a)-orderOf(CO_ORDER,b)||a.localeCompare(b,'ko'));
- const roles=[...new Set(all.map(d=>d.role).filter(Boolean))].sort((a,b)=>orderOf(ROLE_ORDER,a)-orderOf(ROLE_ORDER,b)||a.localeCompare(b,'ko'));
- const grid=el('div','doll-list-body');
- const drawGrid=()=>{
-  const q=dnorm(dollQuery);
-  const hasArma=d=>!!armaData?.heroes?.[String(d.heroId)];
-  const list=sortDolls(all.filter(d=>dollMatches(d,q)&&(dollArma!=='on'||hasArma(d))));
-  count.textContent=list.length+'명';grid.replaceChildren();
-  if(!list.length){grid.append(el('p','loading-note',q?'「'+dollQuery.trim()+'」에 맞는 인형이 없어요.':'인형이 없어요.'));return}
-  const field=dollSort==='role'?'role':'company';
-  for(const name of field==='company'?cos:roles){
-   const part=list.filter(d=>d[field]===name);if(!part.length)continue;
-   const gh=el('div','doll-group-head');gh.append(el('h3','',name),el('span','doll-group-count',part.length+'명'));
-   const g=el('div','doll-grid');part.forEach(d=>g.append(dollCard(d)));grid.append(gh,g);
-  }
- };
- left.append(selectBox('정렬',[['company','기업별'],['role','직군별']],dollSort,v=>{dollSort=v;set('dollSort',v);drawGrid()}));
- // v1.7.1 필터: 무장각인이 있는 인형만
- if(armaData?.heroes){const fw=el('div','doll-ctl');fw.append(el('span','doll-ctl-label','필터'));
-  const tg=el('button','skill-arma-toggle doll-arma-filter');tg.type='button';
-  const paint=()=>{const on=dollArma==='on';tg.classList.toggle('on',on);tg.setAttribute('aria-pressed',String(on));tg.replaceChildren(el('span','skill-arma-dot'),el('span','','무장각인'),el('span','skill-arma-state',on?'ON':'OFF'))};
-  tg.onclick=()=>{dollArma=dollArma==='on'?'off':'on';set('dollArma',dollArma);paint();drawGrid()};paint();fw.append(tg);left.append(fw)}
- const sw=el('label','doll-ctl doll-search-wrap');sw.append(el('span','doll-ctl-label','인형 찾기'));
- const sbox=el('span','doll-search');const si=el('input');si.type='search';si.placeholder='이름 · 별명';si.value=dollQuery;si.setAttribute('aria-label','인형 이름으로 찾기');si.autocomplete='off';
- si.oninput=()=>{dollQuery=si.value;drawGrid()};sbox.append(el('span','doll-search-prompt','//:_'),si);sw.append(sbox);
- bar.append(left,sw);host.append(bar,grid);drawGrid();
+ const cos=[...new Set(all.map(d=>d.company).filter(Boolean))].sort((a,b)=>orderOf(CO_ORDER,a)-orderOf(CO_ORDER,b)||a.localeCompare(b));
+ const roles=[...new Set(all.map(d=>d.role).filter(Boolean))].sort((a,b)=>orderOf(ROLE_ORDER,a)-orderOf(ROLE_ORDER,b)||a.localeCompare(b));
+ dollFilt.co=dollFilt.co.filter(x=>cos.includes(x));dollFilt.role=dollFilt.role.filter(x=>roles.includes(x));
+ const coll=new Intl.Collator(NAME_COLL[uiLang()]||'ko');
+ // 머리: 인형 (n/전체) · 성급 단추 · 정렬 · 필터 · 찾기
+ const head=el('div','dl-head');const h2=el('h2','dl-title');const cnt=el('span','dl-count');h2.append(el('span','','인형'),cnt);
+ const starBox=el('div','dl-stars');starBox.setAttribute('role','group');starBox.setAttribute('aria-label','성급');
+ for(const n of [3,2,1]){const sb=el('button','dl-star'+(dollStarSel.has(n)?' on':''));sb.type='button';sb.setAttribute('aria-pressed',String(dollStarSel.has(n)));sb.setAttribute('aria-label',n+'성');sb.title=n+'성';for(let i=0;i<n;i++)sb.append(el('i',''));
+  sb.onclick=()=>{dollStarSel.has(n)?dollStarSel.delete(n):dollStarSel.add(n);set('dollStars',[...dollStarSel]);sb.classList.toggle('on',dollStarSel.has(n));sb.setAttribute('aria-pressed',String(dollStarSel.has(n)));draw()};starBox.append(sb)}
+ const tools=el('div','dl-tools');
+ const sortSel=selectBox('정렬',[['release','출시순'],['name','이름순'],['stars','성급순'],['birthday','생일순']],dollOrder,v=>{dollOrder=v;set('dollOrder',v);draw()});
+ const favFirst=el('button','dl-chip'+(dollFavFirst?' on':''));favFirst.type='button';favFirst.append(ic('star'),el('span','','즐겨찾기 먼저'));favFirst.setAttribute('aria-pressed',String(dollFavFirst));
+ favFirst.onclick=()=>{dollFavFirst=!dollFavFirst;set('dollFavFirst',dollFavFirst);favFirst.classList.toggle('on',dollFavFirst);favFirst.setAttribute('aria-pressed',String(dollFavFirst));draw()};
+ // 필터 (펼침 칸)
+ const fWrap=el('div','dl-filter');const fBtn=el('button','dl-filter-btn');fBtn.type='button';fBtn.setAttribute('aria-expanded','false');const fLab=el('span','','필터');const fNum=el('b','dl-filter-num');fBtn.append(fLab,fNum,ic('right','sel-ic'));
+ const panel=el('div','dl-panel');panel.hidden=true;
+ fBtn.onclick=e=>{e.stopPropagation();panel.hidden=!panel.hidden;fBtn.setAttribute('aria-expanded',String(!panel.hidden))};
+ dlPanelClose=e=>{if(!panel.hidden&&!fWrap.contains(e.target)){panel.hidden=true;fBtn.setAttribute('aria-expanded','false')}};
+ const chipRow=(title,items,key)=>{const r=el('div','dl-prow');r.append(el('strong','',title));const w=el('div','dl-pchips');
+  for(const [v,lab] of items){const c=el('button','dl-chip'+((key==='co'||key==='role')?(dollFilt[key].includes(v)?' on':''):(dollFilt[v]?' on':'')));c.type='button';c.textContent=lab;
+   c.onclick=()=>{if(key==='co'||key==='role'){const a=dollFilt[key];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else dollFilt[v]=!dollFilt[v];
+    if(v==='arma'){dollArma=dollFilt.arma?'on':'off';set('dollArma',dollArma)}
+    set('dollFilt',dollFilt);c.classList.toggle('on');draw()};w.append(c)}r.append(w);return r};
+ dollFilt.arma=dollArma==='on';
+ const etc=[['collab','콜라보'],['fav','즐겨찾기만']];if(armaData?.heroes)etc.push(['arma','무장각인']);
+ const reset=el('button','dl-reset','필터 초기화');reset.type='button';reset.onclick=()=>{dollFilt={co:[],role:[],collab:false,fav:false,arma:false};dollArma='off';set('dollArma','off');set('dollFilt',dollFilt);dollStarSel.clear();set('dollStars',[]);renderDollList()};
+ panel.append(chipRow('기업',cos.map(x=>[x,x]),'co'),chipRow('직군',roles.map(x=>[x,x]),'role'),chipRow('그 외',etc,'etc'),reset);
+ fWrap.append(fBtn,panel);
+ const sbox=el('span','doll-search dl-search');const si=el('input');si.type='search';si.placeholder='이름 · 별명';si.value=dollQuery;si.setAttribute('aria-label','인형 이름으로 찾기');si.autocomplete='off';
+ si.oninput=()=>{dollQuery=si.value;draw()};sbox.append(el('span','doll-search-prompt','//:_'),si);
+ tools.append(sortSel,favFirst,fWrap,sbox);
+ head.append(h2,starBox,tools);
+ const grid=el('div','dl-grid');
+ host.append(head,grid);
+ function draw(){
+  const q=dnorm(dollQuery);const hasArma=d=>!!armaData?.heroes?.[String(d.heroId)];
+  const f=dollFilt;
+  const list=all.filter(d=>dollMatches(d,q)&&(!dollStarSel.size||dollStarSel.has(+d.stars))&&(!f.co.length||f.co.includes(d.company))&&(!f.role.length||f.role.includes(d.role))&&(!f.collab||isCollab(d))&&(!f.fav||isFav(d))&&(dollArma!=='on'||hasArma(d)));
+  const rel=(a,b)=>(+a.heroId||0)-(+b.heroId||0);
+  const cmp={release:rel,name:(a,b)=>coll.compare(a.name,b.name)||rel(a,b),stars:(a,b)=>(b.stars||0)-(a.stars||0)||rel(a,b),
+   birthday:(a,b)=>(a.birthday?+a.birthday:9999)-(b.birthday?+b.birthday:9999)||rel(a,b)}[dollOrder];
+  list.sort((a,b)=>(dollFavFirst?(isFav(b)-isFav(a)):0)||cmp(a,b));
+  cnt.textContent=' ('+list.length+'/'+all.length+')';
+  const nf=f.co.length+f.role.length+(f.collab?1:0)+(f.fav?1:0)+(dollArma==='on'?1:0);fNum.textContent=nf?String(nf):'';fBtn.classList.toggle('on',!!nf);
+  grid.replaceChildren();
+  if(!list.length){grid.append(el('p','loading-note',q?'「'+dollQuery.trim()+'」에 맞는 인형이 없어요.':'조건에 맞는 인형이 없어요.'));return}
+  const frag=document.createDocumentFragment();list.forEach(d=>frag.append(dollTile(d)));grid.append(frag);
+ }
+ renderDollList.redraw=draw;draw();
 }
 // v1.5.10 직군(career 1 수위 · 2 사수 · 3 전사 · 4 해결사 · 5 치료사) · 분류(tag) 아이콘 — 게임 그림 assets/img/class
 const TAG_NAME={1:'공격',2:'암살',3:'치료',4:'제어',5:'방어',6:'보조'};
