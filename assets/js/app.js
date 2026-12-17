@@ -17,10 +17,10 @@ const dataLang=()=>readyLangs.includes(uiLang())?uiLang():'ko';
 const dataPath=p=>'./data/'+dataLang()+'/'+p;
 document.documentElement.lang=dataLang();
 // v0.9.1 밝기: 시스템(기본) · 라이트 · 딤 · 다크. 시스템이면 기기 설정을 계속 따라간다.
-const BRIGHT=['light','dim','dark'];
+const BRIGHT=['light','dim','dark','sky10'];const MAIN_THEME='sky10';const THEME_BASE={sky10:'dark'};
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
-function brightnessMode(){const b=get('brightness',null);if(b&&b!=='custom')return b;const t=get('theme',null);return BRIGHT.includes(t)?t:'system'}
-const currentTheme=()=>{const m=brightnessMode();return m==='system'?(osDark()?'dark':'light'):m};
+function brightnessMode(){const b=get('brightness',null);if(b&&b!=='custom')return b;const t=get('theme',null);return BRIGHT.includes(t)?t:MAIN_THEME}
+const currentTheme=()=>{const m=brightnessMode();return m==='system'?(osDark()?'dark':'light'):THEME_BASE[m]?THEME_BASE[m]+' '+m:m};
 // 글꼴 (2026-10-30, 기록 175): 고딕 · 명조는 화면 언어에 맞는 Noto 글꼴을 구글 폰트에서 불러오고, 기본은 기기에 있는 글꼴
 const FONT_FAMS={sans:{ko:'Noto Sans KR',en:'Noto Sans KR',ja:'Noto Sans JP',tw:'Noto Sans TC',zh:'Noto Sans SC'},serif:{ko:'Noto Serif KR',en:'Noto Serif KR',ja:'Noto Serif JP',tw:'Noto Serif TC',zh:'Noto Serif SC'}};
 const SYS_FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","Yu Gothic","Microsoft JhengHei","Microsoft YaHei",sans-serif';
