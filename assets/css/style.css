@@ -2316,3 +2316,31 @@ button.cmd-fam-head{width:100%;margin:0;padding:0;border:0;background:none;color
 .pnav>.cat-tab.pnav-all.selected,.pnav>.cat-tab.pnav-all[aria-selected="true"],.pnav>.cat-tab.pnav-all.on{background:linear-gradient(180deg,#ffffff2e,#ffffff14)!important;box-shadow:inset 0 0 0 1px #ffffff30,inset 0 1px 0 #ffffff40,0 4px 14px #0000004d!important;color:#fff!important}
 body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all.selected,body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all[aria-selected="true"],body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all.on{background:linear-gradient(180deg,#ffffffe6,#ffffffb3)!important;box-shadow:inset 0 0 0 1px #ffffffcc,0 1px 2px #0000000f,0 4px 14px #0000001f!important;color:var(--ink)!important}
 .pslide>button.pnav-all.on{background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
+/* v1.9.23 업적 · 이정표: 같은 이름 단계 묶기 + 이정표 두 칸 배치 */
+.pg-grid{align-items:start}
+button.pg-group-head{width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
+.pg-group-head strong{flex:1;min-width:0}
+.pg-steps{font-size:11.5px;font-weight:700;color:var(--accent-text,var(--accent));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pg-group.open .cmd-chev{transform:rotate(180deg)}
+.pg-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.pg-sum-label{font-size:11.5px;color:var(--sub);font-weight:700}
+.pg-steps-list{display:none;list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.pg-group.open .pg-steps-list{display:block}
+.pg-step{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pg-step:last-child{border-bottom:0}
+.pg-step-n{grid-row:span 2;font-weight:800;color:var(--sub);text-align:center}
+.pg-step .fy-cost{grid-column:2}
+.pg-list.pg-mile{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+.pg-mile-side{position:sticky;top:84px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 100px);overflow:auto}
+.pg-mile-side h3{margin:0;font-size:16px}
+.pg-mile-pick{display:flex;gap:6px;align-items:center}
+.pg-mile-sel{flex:1;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;padding:0 10px}
+.pg-mile-arrow{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.pg-mile-arrow:disabled{opacity:.35;cursor:default}
+.pg-mile-score{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub)}
+.pg-mile-score strong{font-size:22px;color:var(--ink)}
+.pg-mile-rw{display:flex;flex-direction:column;gap:6px}
+.pg-mile-main>.fy-sec:first-child{margin-top:0}
+@media (max-width:900px){.pg-list.pg-mile{grid-template-columns:1fr}.pg-mile-side{position:static;max-height:none}}
+/* v1.9.23 가로 넘침은 잘라내되 스크롤 칸을 새로 만들지 않게 (hidden → clip: 고정(sticky) 칸이 다시 붙음) */
+html,body{overflow-x:clip}

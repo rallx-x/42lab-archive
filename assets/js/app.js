@@ -2116,20 +2116,42 @@ async function showProgress(kind,{push=true,cat=null}={}){
  const fmt=n=>n.toLocaleString(window.UI_LOCALE||'ko-KR');
  const chips=r=>{const w=el('span','fy-cost');for(const [i,n] of Object.entries(r||{})){const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',D.items?.[i]?.[0]||i),el('span','item-chip-n','×'+fmt(n)));w.append(c)}return w};
  const taskCard=x=>{const c=el('div','pg-task'+(x.hidden?' hidden-task':''));const top=el('div','pg-task-top');top.append(el('strong','',x.name));if(x.hidden)top.append(el('span','fy-lock','숨은 업적'));c.append(top,el('p','pg-desc',cleanTags(x.desc)),chips(x.reward));return c};
+ // v1.9.23 같은 이름 단계 업적은 하나로 묶고 펼치기 (몇 단계인지 · 보상 합계)
+ const sumR=ts=>{const t={};for(const x of ts)for(const [i,n] of Object.entries(x.reward||{}))t[i]=(t[i]||0)+n;return t};
+ // byReward(이정표): 같은 보상 항목(예: 망명자 소대 점수)끼리 묶음 · 제목 = 그 보상 이름
+ const groupCards=(ts,byReward)=>{const by=new Map();for(const x of ts){const rk=Object.keys(x.reward||{}).sort().join(',');const k=byReward?rk:x.name+'|'+(x.hidden?1:0)+'|'+rk;if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
+  const out=[];for(const g of by.values()){if(g.length===1){out.push(taskCard(g[0]));continue}
+   const c=el('div','pg-task pg-group'+(g[0].hidden?' hidden-task':''));const top=el('button','pg-task-top pg-group-head');top.type='button';top.setAttribute('aria-expanded','false');
+   const mixed=g.some(x=>x.name!==g[0].name);const title=byReward&&mixed?Object.keys(g[0].reward||{}).map(i=>D.items?.[i]?.[0]||i).join(' · '):g[0].name;
+   top.append(el('strong','',title),el('span','pg-steps',g.length+'단계'),el('span','cmd-chev','▾'));if(g[0].hidden)top.append(el('span','fy-lock','숨은 업적'));
+   const sum=el('div','pg-sum');sum.append(el('span','pg-sum-label','보상 합계'),chips(sumR(g)));
+   const rows=el('ol','pg-steps-list');g.forEach((x,i)=>{const li=el('li','pg-step');li.append(el('span','pg-step-n',String(i+1)),el('span','pg-step-desc',(mixed?x.name+' · ':'')+cleanTags(x.desc)),chips(x.reward));rows.append(li)});
+   top.onclick=()=>{const on=!c.classList.contains('open');c.classList.toggle('open',on);top.setAttribute('aria-expanded',String(on))};
+   c.append(top,el('p','pg-desc',mixed?[...new Set(g.map(x=>x.name))].join(' · '):cleanTags(g[0].desc)+' → '+cleanTags(g[g.length-1].desc)),sum,rows);out.push(c)}
+  return out};
  const list=el('div','pg-list');host.append(list);
  if(isAch&&cur==='level'){count.textContent=(D.achLevels||[]).length+'단계';
   const tb=el('table','algo-table fy-table');const hr=el('tr');['업적 레벨','다음 레벨까지 경험치','보상'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
   for(const l of D.achLevels||[]){const tr=el('tr');tr.append(el('td','','Lv.'+l.lv),el('td','',l.exp?fmt(l.exp):'-'));const td=el('td','');td.append(chips(l.reward));tr.append(td);tb.append(tr)}
   const w=el('div','algo-table-wrap');w.append(tb);list.append(w,el('p','load-note','업적을 달성하면 「업적 경험치」를 받아 업적 레벨이 올라가요.'));return}
  if(isAch){const c=(D.achievements||[]).find(x=>String(x.id)===cur);if(!c)return;count.textContent=c.tasks.length+'개';
-  const g=el('div','pg-grid');c.tasks.forEach(x=>g.append(taskCard(x)));list.append(g);return}
+  const g=el('div','pg-grid');g.append(...groupCards(c.tasks));list.append(g);return}
  const m=(D.milestones||[]).find(x=>String(x.id)===cur);if(!m)return;
  count.textContent=m.groups.reduce((a,g)=>a+g.tasks.length,0)+'개';
- // 단계 보상
- const rs=el('section','fy-sec');rs.append(el('h3','',m.name+' · 단계 보상'));const tb=el('table','algo-table fy-table');const hr=el('tr');['단계','필요 점수','보상'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
- for(const r of m.rewards){const tr=el('tr');tr.append(el('td','',String(r.level)),el('td','',fmt(r.score)));const td=el('td','');td.append(chips(r.reward));tr.append(td);tb.append(tr)}
- const w=el('div','algo-table-wrap');w.append(tb);rs.append(w);list.append(rs);
- for(const g of m.groups){if(!g.tasks.length)continue;const sec=el('section','fy-sec');sec.append(el('h3','',(g.name||m.name)+' · '+g.tasks.length));const gg=el('div','pg-grid');g.tasks.forEach(x=>gg.append(taskCard(x)));sec.append(gg);list.append(sec)}
+ // v1.9.23 왼쪽 = 단계 보상(고정, 단계 고르기), 오른쪽 = 할 일 목록(스크롤)
+ list.classList.add('pg-mile');
+ const side=el('aside','pg-mile-side');side.append(el('h3','','단계 보상'));
+ const pick=el('div','pg-mile-pick');const prev=el('button','pg-mile-arrow','‹');prev.type='button';prev.setAttribute('aria-label',L('이전 단계'));
+ const sel=el('select','pg-mile-sel');sel.setAttribute('aria-label',L('단계'));m.rewards.forEach((r,i)=>{const o=el('option','',L('단계')+' '+r.level);o.value=String(i);sel.append(o)});
+ const next=el('button','pg-mile-arrow','›');next.type='button';next.setAttribute('aria-label',L('다음 단계'));pick.append(prev,sel,next);
+ const info=el('div','pg-mile-info');side.append(pick,info);
+ const showLv=i=>{i=Math.max(0,Math.min(m.rewards.length-1,i));sel.value=String(i);const r=m.rewards[i];prev.disabled=i===0;next.disabled=i===m.rewards.length-1;
+  const sc=el('div','pg-mile-score');sc.append(el('span','','필요 점수'),el('strong','',fmt(r.score)));const rw=el('div','pg-mile-rw');rw.append(el('span','pg-sum-label','보상'),chips(r.reward));info.replaceChildren(sc,rw)};
+ sel.onchange=()=>showLv(+sel.value);prev.onclick=()=>showLv(+sel.value-1);next.onclick=()=>showLv(+sel.value+1);showLv(0);
+ const tot=el('div','pg-sum');tot.append(el('span','pg-sum-label','전체 단계 보상 합계'),chips(sumR(m.rewards)));side.append(tot);
+ const main=el('div','pg-mile-main');list.append(side,main);
+ // 같은 보상(예: 망명자 소대 점수)을 주는 할 일은 종류(인형 집결 · 마인드맵 레벨 …)가 달라도 한 카드로
+ const allT=m.groups.flatMap(g=>g.tasks);const sec=el('section','fy-sec');sec.append(el('h3','',L('할 일')+' · '+allT.length));const gg=el('div','pg-grid');gg.append(...groupCards(allT,true));sec.append(gg);main.append(sec)
 }
 // ---------- v1.7.9 지휘 스킬 (data/<언어>/commander.json ← tools/client_extract/commander.py) ----------
 let cmdData=null,cmdLv=get('cmdLv','max'),cmdFocus=null;
