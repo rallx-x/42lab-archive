@@ -3033,7 +3033,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  down.onclick=()=>{const g=document.querySelector('.home-grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})};hero.append(down);
  // 배경 PV
  const small=matchMedia('(max-width:750px)').matches;
- const SRC='./assets/video/'+(small?'intro_480.mp4':'intro_720.mp4'),POSTER='./assets/video/intro_poster.jpg';
+ const SRC='./assets/video/'+(small?'intro_480.mp4':(screen.width*(devicePixelRatio||1)>1600?'intro_1080.mp4':'intro_720.mp4')),POSTER='./assets/video/intro_poster.jpg';
  const v=document.createElement('video');v.className='hero-video';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.setAttribute('aria-hidden','true');
  const btn=el('button','hero-pv-btn');btn.type='button';const lab=el('span','',L('PV 재생'));btn.append(el('span','hero-pv-ic','▶'),lab);
  hero.prepend(v);hero.append(btn,el('span','hero-pv-credit','PV ⓒSunborn'));
@@ -3042,13 +3042,36 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  btn.onclick=()=>{if(v.paused){set('pvPaused',false);play()}else{set('pvPaused',true);v.pause();setBtn(false)}};
  v.addEventListener('ended',()=>setBtn(false));
  // 홈을 떠나면 잠시 멈춤, 돌아오면 (멈춤을 누르지 않았으면) 다시
- new MutationObserver(()=>{const on=document.body.classList.contains('is-landing');if(!on&&!v.paused){v.pause();hero.classList.remove('pv-on')}else if(on&&v.src&&v.paused&&!get('pvPaused',false)&&autoOK)play()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{const on=document.body.classList.contains('is-landing');if(!on&&!v.paused){v.pause();hero.classList.remove('pv-on')}else if(on&&v.src&&v.paused&&!get('pvPaused',false)&&autoOK&&hero.dataset.auto!=='1'&&hero.getBoundingClientRect().bottom>innerHeight*.3)play()}).observe(document.body,{attributes:true,attributeFilter:['class']});
  window.introDone=Promise.resolve();
  const c=navigator.connection||{};const touch=matchMedia('(pointer:coarse)').matches;
  const dataOK=!c.saveData&&c.type!=='cellular'&&!/(^|-)2g|3g/.test(c.effectiveType||'')&&(!touch||(c.type&&c.type!=='cellular'));
  const home=!location.hash||location.hash==='#'||location.hash==='#home';
  var autoOK=dataOK&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(autoOK&&home&&!get('pvPaused',false)){set('introSeen',true);play()}
+
+ // v2.0 첫 화면 = 화면 한 장. 아래로 스크롤하면 픽업 · 생일 쪽으로 한 번에 넘어가고 PV 멈춤, 올리면 다시 첫 화면 + 재생
+ const se=()=>document.scrollingElement||document.documentElement;
+ const landing=()=>document.body.classList.contains('is-landing');
+ const fit=()=>{if(!landing())return;hero.style.minHeight='';const top=hero.getBoundingClientRect().top+se().scrollTop;hero.style.minHeight=Math.ceil(innerHeight-top)+'px'};
+ addEventListener('resize',fit);new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});requestAnimationFrame(fit);
+ const lowTop=()=>{const r=hero.getBoundingClientRect();return Math.min(Math.round(r.bottom+se().scrollTop),se().scrollHeight-innerHeight)};
+ let busy=0;const go=y=>{busy=Date.now();se().scrollTo({top:y,behavior:'smooth'})};
+ const page=dir=>{if(!landing())return false;const y=se().scrollTop,low=lowTop();
+  if(Date.now()-busy<750)return y<low+4;              // 넘어가는 중엔 스크롤 먹기
+  if(dir>0&&y<low-4){go(low);return true}
+  if(dir<0&&y>0&&y<=low+4){go(0);return true}
+  return false};
+ const inPop=e=>e.target?.closest?.('dialog,[role=dialog],.modal,.overlay,[aria-modal]')||document.querySelector('dialog[open]');
+ addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaY)<4||inPop(e))return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
+ addEventListener('keydown',e=>{if(/input|textarea|select/i.test(document.activeElement?.tagName||''))return;const d={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(d&&page(e.key===' '&&e.shiftKey?-1:d))e.preventDefault()});
+ let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+ addEventListener('touchmove',e=>{if(ty==null||!landing()||inPop(e))return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)<24)return;if(page(Math.sign(dy))){e.preventDefault();ty=null}},{passive:false});
+ down.onclick=()=>go(lowTop());
+ // 첫 화면이 안 보이면 PV 멈춤 (멈춤 버튼 기억은 그대로), 다시 보이면 재생
+ new IntersectionObserver(es=>{for(const x of es){if(!landing())return;
+  if(x.intersectionRatio<0.3){if(!v.paused){v.pause();setBtn(false);hero.dataset.auto='1'}}
+  else if(v.paused&&!get('pvPaused',false)&&(hero.dataset.auto==='1'||autoOK)){hero.dataset.auto='';play()}}},{threshold:[0,0.3]}).observe(hero);
 })();
 // v1.9.6 탭 제목: 홈 = 「42LAB DB」, 그 밖 = 「42LAB DB: 화면 이름」 (머리줄 #crumb 를 따라감)
 (function titleSync(){const cr=$('#crumb');if(!cr)return;

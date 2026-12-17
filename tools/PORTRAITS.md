@@ -30,3 +30,7 @@
 5. 확인 · 고치기 페이지 (16LAB `review/faces.html` 복사, 전신 그림 주소 · speakers.json · faces.json 경로만 바꿈) → `tools/face_fix.json`
 6. `image_map.json` 다시 만들기 (화자 이름 대체 포함) · 표정별 프사는 `<이름>#<faceId>` 키로 추가 검토
 7. 프사 모양: 지금 CSS 그대로(테두리 · 배경만 투명/흰색 정하기)
+
+## 2026-12-17: portrait-kit 로 전부 다시 (사용자 결정 — 손으로 자른 것은 버림)
+- `tools/portraits/` (16LAB kit + `prep_avg.py` + `run.ps1`). 원본 = `D:\pnc-ref\05_images\res\character\*\lpic_*_avg` (265개 프사 전부 짝 있음, 목록으로 확인)
+- 결과 `D:\pnc-ref\portrait\portraits\*.webp` (128px, 투명) → `assets/portraits/` 덮어쓰기, image_map.json 그대로
