@@ -2279,3 +2279,6 @@ body.sky03{--bg:#151A2C;--panel:#1E263E;--ink:#FFFFFF;--sub:#B9BAC0;--line:#4D49
 body.sky03 .shell,body.sky03 .reader{color-scheme:dark}
 /* v1.9.22 Golden Hour 살짝 톤업 (사용자 선택) */
 body.sky07{--bg:#F8DA94;--panel:#FCEDCB;--line:#F2C9A0;--bubble:#F9E0B8;--mono:#F6D3AD;--prof-bubble:#F1DCC0;--prof-mono:#EBCDB5}
+/* 첫 접속 창: 교수 이름 */
+.welcome-name{width:100%;height:40px;padding:0 14px;margin:2px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.welcome-name:focus{outline:none;border-color:var(--accent)}

@@ -671,6 +671,7 @@ function sortedNotices(){return (siteInfo?.notices||[]).map((n,i)=>[n,i]).sort((
 function openNotice(n){openInfo({title:n.title,items:[{title:noticeDate(n),lines:n.lines||[]}]});if(n.popup){const box=el('div','popup-links');box.append(...feedbackLinks());$('#infoBody').append(box)}}
 // v0.12.22 팝업 공지 (popup:true): 공지마다 한 번만, 첫 방문 창이 있으면 그 창을 닫은 뒤에
 function maybePopup(){
+ if(!get('welcomed',false))return; // 첫 접속 창이 먼저 (거기서 확인하면 업데이트 공지는 건너뜀)
  const n=(siteInfo?.notices||[]).find(x=>x.popup&&x.id&&!get('popupSeen.'+x.id,false));if(!n)return;
  const show=()=>{if($('#infoDialog').open)return;openNotice(n);$('#infoDialog').addEventListener('close',()=>set('popupSeen.'+n.id,true),{once:true})};
  const w=$('#welcome');if(w&&w.open)w.addEventListener('close',()=>setTimeout(show,250),{once:true});else show();
@@ -1289,14 +1290,18 @@ function maybeWelcome(){
  // 2) 공지
  const n=sortedNotices()[0];
  if(n){body.append(el('div','setting-label','NOTICE'));const box=el('div','welcome-notice');box.append(el('h3','welcome-notice-title',n.title||''));(n.lines||[]).forEach(t=>box.append(el('p','welcome-line',t)));body.append(box)}
- // 3) 교수 모습 (안 고르면 무작위)
+ // 3) 교수 이름 · 모습 (안 고르면 기본 이름 · 무작위 모습)
  body.append(el('div','setting-label','PROFESSOR'));
+ const nm=el('input','welcome-name');nm.type='text';nm.maxLength=16;nm.placeholder=L('교수');nm.value=get('nickname','')||'';nm.setAttribute('aria-label','교수 이름');body.append(nm);
  const pick=profPick('welcome-prof');
  const sync=()=>pick.querySelectorAll('.prof-card').forEach(b=>{const on=b.dataset.prof===picked;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
  pick.querySelectorAll('.prof-card').forEach(b=>b.onclick=()=>{picked=b.dataset.prof;sync()});sync();
  body.append(pick,el('p','setting-hint','고르지 않으면 무작위로 정해져요. 사용자 창에서 언제든 바꿀 수 있어요.'));
  const ok=el('button','welcome-ok','확인');ok.type='button';
- ok.onclick=()=>{set('profGender',picked||(Math.random()<.5?'f':'m'));set('welcomed',true);renderQuick();dlg.close()};body.append(ok);
+ ok.onclick=()=>{set('profGender',picked||(Math.random()<.5?'f':'m'));{const v=nm.value.trim();if(v)set('nickname',v)}
+  // 첫 접속엔 업데이트 공지(팝업)를 띄우지 않음: 지금 있는 팝업 공지는 본 것으로
+  for(const x of (siteInfo?.notices||[]))if(x.popup&&x.id)set('popupSeen.'+x.id,true);
+  set('welcomed',true);renderQuick();dlg.close()};body.append(ok);
  try{dlg.showModal()}catch(e){}
  dlg.addEventListener('cancel',e=>{e.preventDefault()});
 }
