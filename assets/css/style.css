@@ -2200,3 +2200,15 @@ body.page-scrolled:not(.is-landing) .top,body.is-landing.top-solid.page-scrolled
 /* v1.9.14 홈에서 찾기 = 찾기 결과 화면 (스토리 그림판 · 분류 탭 숨김) */
 body.is-search #library .hero,body.is-search .tb-story{display:none!important}
 body.is-search #library .toolbar{margin-top:8px}
+/* v1.9.14 글씨 크기 설정을 대화창 전체에 (이름 · 프사 · 장면 줄 · BGM · 선택지) + 인형 카드 이름 */
+#reader .name{font-size:calc(var(--fs) * .85);margin-bottom:7px}
+#reader .avatar,#reader .avatar-spacer{width:calc(var(--fs) * 3.5);height:calc(var(--fs) * 3.5)}
+#reader .avatar-spacer{height:0}
+#reader .chapter-line{font-size:calc(var(--fs) * .9)}
+#reader .chapter-line.is-end{font-size:calc(var(--fs) * .8)}
+#reader .bgm-label{font-size:calc(var(--fs) * .8)}
+#reader .bgm-mark,#reader .choice-view-all,#reader .choice-note{font-size:calc(var(--fs) * .75)}
+#reader .option{font-size:calc(var(--fs) * .875)}
+@media(max-width:600px){#reader .avatar,#reader .avatar-spacer{width:calc(var(--fs) * 3);height:calc(var(--fs) * 3)}#reader .avatar-spacer{height:0}}
+.dtile-name span{font-size:clamp(10px,calc(8.4cqw * var(--fsk,1)),22px)}
+#reader .scene{font-size:calc(var(--fs) * .85)}
