@@ -172,4 +172,4 @@
 ## 순서 (2026-12-17, 사용자)
 1. 그림 전부 다시 뽑기 → Cloudflare 다시 올리기 (pnc-item · 42lab-illust, 보이스 · BGM 은 그대로)
 2. 프사: 16LAB 처럼 사이트 안에서 그림 불러와 머리 맞춰 자르고 다시 적용 (문의: tools/16LAB_REQUEST.md)
-3. 이름 바꾸기 「42LAB Archive」 → **「42LAB DB」** (데이터베이스) + 전체 UI 업데이트
+3. 이름: 사이트 **「42LAB DB」**(탭 제목 홈 = 42LAB DB · 그 밖 = 42LAB DB: 화면 이름, 머리줄 42LAB DB · MAGRASEA / DATABASE · BETA) — 저장소 이름 · 주소(42lab-archive)는 그대로 ✔(브랜치) / 전체 UI 업데이트는 그 뒤

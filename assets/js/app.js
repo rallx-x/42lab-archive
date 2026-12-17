@@ -335,10 +335,10 @@ const LANG_PATH={ko:'',ja:'ja/',en:'en/',tw:'tw/',zh:'zh/'};
 const SHARE_Q='?v=1';
 function shareURL(){const base=location.origin+location.pathname.replace(/(?:ja|en|tw|zh)\/$/,'').replace(/index\.html$/,'');return base+(LANG_PATH[uiLang()]||'')+SHARE_Q+location.hash}
 function toast(t){let e=$('#shareToast');if(!e){e=el('div','share-toast');e.id='shareToast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
-async function shareNow(title){const url=shareURL();const t=[title,'//:_42LAB-Archive'].filter(Boolean).join(' · ');
+async function shareNow(title){const url=shareURL();const t=[title,'42LAB DB'].filter(Boolean).join(' · ');
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast(L('링크를 복사했어요.'))}catch{prompt(L('이 링크를 복사하세요.'),url)}}
-function shareHash(hash,title){const base=location.origin+location.pathname.replace(/(?:ja|en|tw|zh)\/$/,'').replace(/index\.html$/,'');const url=base+(LANG_PATH[uiLang()]||'')+SHARE_Q+hash;const t=[title,'//:_42LAB-Archive'].filter(Boolean).join(' · ');
+function shareHash(hash,title){const base=location.origin+location.pathname.replace(/(?:ja|en|tw|zh)\/$/,'').replace(/index\.html$/,'');const url=base+(LANG_PATH[uiLang()]||'')+SHARE_Q+hash;const t=[title,'42LAB DB'].filter(Boolean).join(' · ');
  (async()=>{if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast(L('링크를 복사했어요.'))}catch{prompt(L('이 링크를 복사하세요.'),url)}})()}
 function linkBtn(hash,title){const b=el('button','item-link');b.type='button';b.title='링크 복사';b.setAttribute('aria-label','링크 복사');b.append(ic('share'));b.onclick=e=>{e.stopPropagation();shareHash(hash,title)};return b}
@@ -2920,4 +2920,10 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  ['wheel','touchmove','keydown'].forEach(e=>addEventListener(e,close,{passive:true}));
  setTimeout(close,16500); // 혹시 영상이 안 끝나도
 })();
+
+// v1.9.6 탭 제목: 홈 = 「42LAB DB」, 그 밖 = 「42LAB DB: 화면 이름」 (머리줄 #crumb 를 따라감)
+(function titleSync(){const cr=$('#crumb');if(!cr)return;
+ const upd=()=>{let r={};try{r=parseRoute()}catch(e){}const home=(!r.type||r.type==='home')&&!r.category;const t=(cr.textContent||'').trim();
+  document.title=home||!t||/ARCHIVE$/.test(t)?'42LAB DB':'42LAB DB: '+t};
+ new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);upd()})();
 })();

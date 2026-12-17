@@ -1,4 +1,4 @@
-# 42LAB Archive · 42LAB 기록 열람실
+# 42LAB DB (저장소: 42LAB Archive) · 42LAB 기록 열람실
 
 **https://42lab-archive.pages.dev/**
 
