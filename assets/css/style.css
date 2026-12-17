@@ -2653,3 +2653,5 @@ html.dlg-lock{overflow:hidden}
 .tech-claim-btn{width:100%;margin-top:12px;height:42px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--ink);font-weight:800;cursor:pointer}
 .tech-claim-btn.on{background:var(--accent);color:#fff}
 .tech-claim-note{margin:6px 0 0;font-size:11.5px;color:var(--sub);text-align:center}
+/* v1.9.27 메뉴 맨 아래 「공지」 */
+.archive-menu-notice{margin-top:14px;padding-top:14px!important;border-top:1px solid var(--line)}
