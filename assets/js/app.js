@@ -2078,8 +2078,10 @@ async function showOasis({push=true,cat=null}={}){
    const lineIcon=el('img','fy-line-img');lineIcon.alt='';lineIcon.src='./assets/img/oasis/OasisBuliding_104.webp';
    for(const f of D.factories){const os=D.orders.filter(o=>o.type===f.id&&(!fyStage||keyOf(o)<=fyStage)&&(!q||dnorm(o.name).includes(q)||dnorm(iname(o.out)).includes(q)||Object.keys(o.mats).some(i=>dnorm(iname(i)).includes(q))));if(!os.length)continue;n+=os.length;
     const sec=el('details','fy-line');sec.open=!fyClosed.has(f.id);sec.ontoggle=()=>{sec.open?fyClosed.delete(f.id):fyClosed.add(f.id);set('fyClosed',[...fyClosed])};
-    const sm=el('summary','fy-line-head');const im=lineIcon.cloneNode();sm.append(im);const tt=el('div','fy-line-title');tt.append(el('strong','',f.name),el('span','fy-line-n',L('생산품 '+os.length+'개')));sm.append(tt);
-    const nd=el('div','fy-line-need');for(const x of f.need)nd.append(el('span','oa-need',x));sm.append(nd,ic('right','fy-chev'));sec.append(sm);
+    const sm=el('summary','fy-line-head');const im=lineIcon.cloneNode();sm.append(im);
+    const tt=el('div','fy-line-title');const top=el('div','fy-line-top');const more=el('span','fy-line-more');more.append(el('span','fy-more-t',''),ic('right','fy-chev'));top.append(el('strong','',f.name),more);
+    const nd=el('div','fy-line-need');nd.append(el('span','fy-line-n',L('생산품 '+os.length+'개')));for(const x of f.need)nd.append(el('span','oa-need',x));tt.append(top,nd);sm.append(tt);sec.append(sm);
+    const lab=()=>{more.firstChild.textContent=L(sec.open?'접기':'자세히 보기')};sec.addEventListener('toggle',lab);lab();
     const g=el('div','fy-prod-grid');
     for(const o of os){const c=el('details','fy-prod');recs.push(c);
      const top=el('summary','fy-prod-top');const art=el('span','fy-prod-art');art.append(itemIcon(D.items?.[o.out]?.[1]||'','fy-prod-ic'));
