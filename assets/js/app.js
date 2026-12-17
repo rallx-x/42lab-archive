@@ -1877,7 +1877,7 @@ function renderEffects(){
     body.append(w)}
    c.append(top,body);list.append(c)}
   if(rows.length>400)list.append(el('p','load-note','처음 400개만 보여요. 기록 찾기로 좁혀 보세요.'));
-  if(fxFocus!=null){const t=document.getElementById('fx-'+fxFocus);fxFocus=null;if(t){t.classList.add('fx-focus');requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}}
+  if(fxFocus!=null){const t=document.getElementById('fx-'+fxFocus);fxFocus=null;if(t){t.classList.add('fx-focus','open');cmdOpen.add(cmdFocus2);t.querySelector('.cmd-fam-head')?.setAttribute('aria-expanded','true');requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}}
  };
  draw();
 }
@@ -2132,6 +2132,7 @@ async function showProgress(kind,{push=true,cat=null}={}){
 // ---------- v1.7.9 지휘 스킬 (data/<언어>/commander.json ← tools/client_extract/commander.py) ----------
 let cmdData=null,cmdLv=get('cmdLv','max'),cmdFocus=null;
 const loadCommander=()=>cmdData?Promise.resolve(cmdData):fetchJSON(dataPath('commander.json')).then(d=>cmdData=d);
+const cmdOpen=new Set();
 async function showCommander({push=true}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='지휘 스킬';
  if(push)saveRoute({type:'commander'});
@@ -2143,16 +2144,22 @@ async function showCommander({push=true}={}){
  host.append(el('p','load-note','교수가 전투 중 쓰는 지휘 스킬이에요. 계열마다 기본 스킬과 변형이 있고, 「성령」 표시는 성령으로 바뀌는 변형이에요.'));
  const bar=el('div','skill-arma-bar');const tabs=el('div','wr-tabs');
  const lvBtns=[['1','Lv.1'],['max','Lv.MAX']].map(([k,n])=>{const b=el('button','cat-tab wr-tab',n);b.type='button';b.onclick=()=>{cmdLv=k;set('cmdLv',k);draw()};tabs.append(b);return [k,b]});
- bar.append(tabs);host.append(bar);
+ const allBtn=el('button','cmd-all','모두 펼치기');allBtn.type='button';
+ allBtn.onclick=()=>{const open=cmdOpen.size<(cmdData.families||[]).length;cmdOpen.clear();if(open)(cmdData.families||[]).forEach(f=>cmdOpen.add(f.key));draw()};
+ bar.append(tabs,allBtn);host.append(bar);
  const list=el('div','cmd-list');host.append(list);
- const draw=()=>{lvBtns.forEach(([k,b])=>b.classList.toggle('selected',k===cmdLv));list.replaceChildren();
+ const draw=()=>{lvBtns.forEach(([k,b])=>b.classList.toggle('selected',k===cmdLv));allBtn.textContent=L(cmdOpen.size>=(cmdData.families||[]).length?'모두 접기':'모두 펼치기');list.replaceChildren();
   for(const f of cmdData.families||[]){
-   const sec=el('section','cmd-fam');sec.dataset.key=f.key;const h=el('div','cmd-fam-head');h.append(itemIcon(f.skills[0].icon,'cmd-ic big'),el('h3','',f.name),el('span','wr-tab-n',String(f.skills.length)));sec.append(h);
+   // v1.9.23 계열 카드 접기/펼치기 (머리 누르면 변형 목록 펼침, 열린 칸은 Lv 바꿔도 유지)
+   const sec=el('section','cmd-fam'+(cmdOpen.has(f.key)?' open':''));sec.dataset.key=f.key;const h=el('button','cmd-fam-head');h.type='button';h.setAttribute('aria-expanded',String(cmdOpen.has(f.key)));
+   h.append(itemIcon(f.skills[0].icon,'cmd-ic big'),el('h3','',f.name),el('span','wr-tab-n',String(f.skills.length)),el('span','cmd-chev','▾'));sec.append(h);
+   const bodyWrap=el('div','cmd-fam-body');sec.append(bodyWrap);
+   h.onclick=()=>{const on=!sec.classList.contains('open');sec.classList.toggle('open',on);h.setAttribute('aria-expanded',String(on));if(on)cmdOpen.add(f.key);else cmdOpen.delete(f.key)};
    for(const sk of f.skills){const row=el('div','cmd-skill'+(sk.fairy?' fairy':''));row.append(itemIcon(sk.icon,'cmd-ic'));
     const body=el('div','cmd-body');const nm=el('div','cmd-name');nm.append(el('strong','',sk.name));if(sk.fairy)nm.append(el('span','cmd-badge','성령'));body.append(nm);
-    const det=el('p','skill-detail');skillText(det,skillDetail(sk,cmdLv==='max'?sk.maxLv:1));body.append(det);row.append(body);sec.append(row)}
+    const det=el('p','skill-detail');skillText(det,skillDetail(sk,cmdLv==='max'?sk.maxLv:1));body.append(det);row.append(body);bodyWrap.append(row)}
    list.append(sec)}
-  if(cmdFocus){const t=list.querySelector('.cmd-fam[data-key="'+CSS.escape(cmdFocus)+'"]');cmdFocus=null;if(t){t.classList.add('fx-focus');requestAnimationFrame(()=>t.scrollIntoView({block:'start'}))}}};
+  if(cmdFocus){const cmdFocus2=cmdFocus;const t=list.querySelector('.cmd-fam[data-key="'+CSS.escape(cmdFocus)+'"]');cmdFocus=null;if(t){t.classList.add('fx-focus');requestAnimationFrame(()=>t.scrollIntoView({block:'start'}))}}};
  draw();
 }
 // ---------- v1.7.8 함수 도감 (data/<언어>/functions.json ← tools/client_extract/functions.py) ----------

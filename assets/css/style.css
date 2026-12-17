@@ -2297,3 +2297,13 @@ body.sky07{--bg:#F8DA94;--panel:#FCEDCB;--line:#F2C9A0;--bubble:#F9E0B8;--mono:#
 .fn-subs.pslide>.fn-sub{background:transparent;transition:color .2s,border-color .2s}
 .fn-subs.pslide>.fn-sub.on{background:transparent!important}
 .fn-subs.pslide .pnav-pill{border-radius:999px}
+/* v1.9.23 지휘 스킬 계열 카드 접기/펼치기 */
+.cmd-list{align-items:start}
+button.cmd-fam-head{width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cmd-fam-head h3{flex:1;margin:0}
+.cmd-chev{color:var(--sub);transition:transform .2s;font-size:14px}
+.cmd-fam.open .cmd-chev{transform:rotate(180deg)}
+.cmd-fam-body{display:none;margin-top:10px}
+.cmd-fam.open .cmd-fam-body{display:block}
+.cmd-all{margin-left:auto;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--sub);font-size:13px;font-weight:700;cursor:pointer}
+.cmd-all:hover{color:var(--ink)}
