@@ -2492,6 +2492,13 @@ function giftIcons(w){if(!itemIconBase())return;loadItems().then(d=>{const m=new
 // ----- v1.4 인형 스킬 (data/<언어>/skills.json) -----
 let skillData=null;
 const loadSkills=()=>skillData?Promise.resolve(skillData):fetchJSON(dataPath('skills.json')).then(d=>skillData=d);
+// 궁극기 영상 크게 보기: 어두운 막 위에 화면 가득, 누르거나 Esc 로 닫기
+function ultZoom(src){const ov=el('div','ult-zoom');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','궁극기 영상 크게 보기');
+ const v=document.createElement('video');v.src=src.currentSrc||src.src;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;try{v.currentTime=src.currentTime}catch(e){}
+ const x=el('button','ult-zoom-x');x.type='button';x.setAttribute('aria-label','닫기');x.textContent='✕';
+ const close=()=>{ov.classList.add('out');document.removeEventListener('keydown',key);setTimeout(()=>ov.remove(),180)};const key=e=>{if(e.key==='Escape')close()};
+ ov.onclick=close;x.onclick=e=>{e.stopPropagation();close()};v.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause()};
+ document.addEventListener('keydown',key);ov.append(v,x);document.body.append(ov);v.play().catch(()=>{})}
 const ULT_SKIN=['ultskill1001_persicaria_anniversary','ultskill1001_persicaria_christmas','ultskill1018_florence_christmas','ultskill1037_hubble_dress','ultskill1071_persicaria_species_newyear'];
 const SKILL_TYPE={1:'자동',2:'패시브',3:'궁극기'},SKILL_ORDER={2:0,1:1,3:2};
 const TERM_TONE={1:'green',2:'red',3:'orange'};
@@ -2557,7 +2564,7 @@ function skillPanel(p){
    panel.append(lvbar,det);
    if(sk.cut){const box=el('div','skill-cut');const v=document.createElement('video');v.src=(window.ULT_BASE||'https://42lab-ult.pages.dev/')+sk.cut+'.webm';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='metadata';v.setAttribute('aria-label','궁극기 영상');
     const pb=el('button','skill-cut-btn');pb.type='button';const lab=()=>{pb.textContent=v.paused?'▶ 재생':'❚❚ 멈춤'};pb.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause();lab()};v.onplay=v.onpause=lab;lab();
-    v.onerror=()=>{if(v.src.endsWith('/'+sk.cut+'.webm'))box.remove()};box.append(v,pb);panel.append(box);
+    v.onerror=()=>{if(v.src.endsWith('/'+sk.cut+'.webm'))box.remove()};v.style.cursor='zoom-in';v.title='크게 보기';v.onclick=e=>{e.stopPropagation();ultZoom(v)};box.append(v,pb);panel.append(box);
     // 스킨 전용 궁극기 영상 (게임 파일 이름 = ultskill<id>_<스킨 그림 이름>)
     const vars=ULT_SKIN.filter(x=>x.startsWith(sk.cut+'_')).map(x=>{const sf=x.slice(sk.cut.length+1);const sn=(p.skinList||[]).find(s=>s.img==='lpic_'+sf);return sn?[x,sn.name]:null}).filter(Boolean);
     if(vars.length){const bar=el('div','skill-cut-skins');const opts=[[sk.cut,'기본'],...vars];const bs=[];
