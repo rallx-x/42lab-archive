@@ -1652,7 +1652,7 @@ const GROUP_ITEMS={records:[['rec','시계 기록',()=>showRecords({cat:'0'})],[
  progress:[['ach','업적',()=>showProgress('achieve')],['mile','클라우드 이정표',()=>showProgress('mile')]]};
 const GROUP_NAME={growth:'육성 · 계산기',records:'시계 기록',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
 function groupSwitch(cur){const g=GROUP_SWITCH[cur];const nav=el('nav','grp-switch');nav.setAttribute('aria-label',GROUP_NAME[g]);
- for(const [k,n,go] of GROUP_ITEMS[g]){const b=el('button','grp-tab'+(k===cur?' on':''),n);b.type='button';if(k===cur)b.setAttribute('aria-current','page');else b.onclick=go;nav.append(b)}return nav}
+ for(const [k,n,go] of GROUP_ITEMS[g]){const b=el('button','grp-tab cat-tab'+(k===cur?' on selected':''),n);b.type='button';if(k===cur)b.setAttribute('aria-current','page');else b.onclick=go;nav.append(b)}return nav}
 // ---------- v1.9.7 변경 내역 (data/<언어>/changelog/<날짜>.json ← tools/changelog.py): 날짜별 · 분류 탭 · 항목 묶음 · 변경 전 / 후 ----------
 let clIndex=null;const clCache={};
 const loadClIndex=()=>clIndex?Promise.resolve(clIndex):fetchJSON(dataPath('changelog/index.json')).then(d=>clIndex=d);
@@ -3125,9 +3125,9 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);addEventListener('resize',()=>{last=null;upd()});document.fonts?.ready?.then(()=>{last=null;upd()});upd()})();
 
 // v1.9.14 바로가기 · 분류 탭도 머리줄 탭처럼: 둥근 막대 + 미끄러지는 알약
-(function pillTabs(){const SEL='.cat-tabs,.wr-tabs';
+(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch';
  const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add('pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
-  const mv=()=>{if(!p.isConnected)c.prepend(p);const b=c.querySelector('.cat-tab.selected,.cat-tab[aria-selected="true"]');
+  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=c.querySelector('.cat-tab.selected,.cat-tab[aria-selected="true"]');
    if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}
    const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight;
    if(last==null){p.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''))}
