@@ -16,9 +16,12 @@ ok=bad=0
 for usm in sorted(glob.glob(os.path.join(a.src,'*.usm'))):
     name=os.path.splitext(os.path.basename(usm))[0];dst=os.path.join(a.out,name+'.webm')
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run([sys.executable,'-m','wannacri','extractusm',usm,'-o',tmp,'--key',KEY],capture_output=True)
-        ivf=glob.glob(os.path.join(tmp,'**','*.ivf'),recursive=True)
-        if not ivf:print('실패(풀기)',name);bad+=1;continue
+        w=subprocess.run([sys.executable,'-m','wannacri','extractusm',usm,'-o',tmp,'--key',KEY],capture_output=True,text=True,encoding='utf-8',errors='replace')
+        files=[f for f in glob.glob(os.path.join(tmp,'**','*'),recursive=True) if os.path.isfile(f)]
+        ivf=[f for f in files if f.lower().endswith(('.ivf','.264','.h264','.m2v','.vp9'))] or [f for f in files if '\\videos\\' in f or '/videos/' in f]
+        if not ivf:
+            err=(w.stderr or w.stdout or '').strip().splitlines()
+            print('실패(풀기)',name,'| 나온 파일:',[os.path.basename(f) for f in files],'|',(err[-1] if err else '')[:200]);bad+=1;continue
         r=subprocess.run([FF,'-v','error','-y','-i',ivf[0],'-c','copy',dst],capture_output=True,text=True)
         chk=subprocess.run([FF,'-v','error','-i',dst,'-f','null','-'],capture_output=True,text=True)
         if r.returncode or chk.stderr.strip():print('실패(영상)',name,(r.stderr or chk.stderr)[:120]);bad+=1
