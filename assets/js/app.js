@@ -2492,6 +2492,7 @@ function giftIcons(w){if(!itemIconBase())return;loadItems().then(d=>{const m=new
 // ----- v1.4 인형 스킬 (data/<언어>/skills.json) -----
 let skillData=null;
 const loadSkills=()=>skillData?Promise.resolve(skillData):fetchJSON(dataPath('skills.json')).then(d=>skillData=d);
+const ULT_SKIN=['ultskill1001_persicaria_anniversary','ultskill1001_persicaria_christmas','ultskill1018_florence_christmas','ultskill1037_hubble_dress','ultskill1071_persicaria_species_newyear'];
 const SKILL_TYPE={1:'자동',2:'패시브',3:'궁극기'},SKILL_ORDER={2:0,1:1,3:2};
 const TERM_TONE={1:'green',2:'red',3:'orange'};
 let skillLv=get('skillLv','max');
@@ -2556,7 +2557,12 @@ function skillPanel(p){
    panel.append(lvbar,det);
    if(sk.cut){const box=el('div','skill-cut');const v=document.createElement('video');v.src=(window.ULT_BASE||'https://42lab-ult.pages.dev/')+sk.cut+'.webm';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='metadata';v.setAttribute('aria-label','궁극기 영상');
     const pb=el('button','skill-cut-btn');pb.type='button';const lab=()=>{pb.textContent=v.paused?'▶ 재생':'❚❚ 멈춤'};pb.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause();lab()};v.onplay=v.onpause=lab;lab();
-    v.onerror=()=>box.remove();box.append(v,pb);panel.append(box)}
+    v.onerror=()=>{if(v.src.endsWith('/'+sk.cut+'.webm'))box.remove()};box.append(v,pb);panel.append(box);
+    // 스킨 전용 궁극기 영상 (게임 파일 이름 = ultskill<id>_<스킨 그림 이름>)
+    const vars=ULT_SKIN.filter(x=>x.startsWith(sk.cut+'_')).map(x=>{const sf=x.slice(sk.cut.length+1);const sn=(p.skinList||[]).find(s=>s.img==='lpic_'+sf);return sn?[x,sn.name]:null}).filter(Boolean);
+    if(vars.length){const bar=el('div','skill-cut-skins');const opts=[[sk.cut,'기본'],...vars];const bs=[];
+     for(const [f,lb] of opts){const b=el('button','skill-cut-skin'+(f===sk.cut?' on':''),lb);b.type='button';b.onclick=e=>{e.stopPropagation();v.src=(window.ULT_BASE||'https://42lab-ult.pages.dev/')+f+'.webm';v.play().catch(()=>{});bs.forEach(x=>x.classList.toggle('on',x===b))};bs.push(b);bar.append(b)}
+     panel.insertBefore(bar,box)}}
   };
   head.onclick=()=>{const on=!row.classList.contains('open');row.classList.toggle('open',on);head.setAttribute('aria-expanded',String(on));if(on)fill()};
   row.append(head,panel);box.append(row);

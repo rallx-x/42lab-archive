@@ -2255,3 +2255,6 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 .skill-cut{position:relative;margin-top:10px;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;max-width:640px}
 .skill-cut video{display:block;width:100%;height:100%;object-fit:cover}
 .skill-cut-btn{position:absolute;right:8px;bottom:8px;padding:4px 10px;border-radius:999px;border:1px solid #ffffff40;background:#0008;color:#fff;font-size:12px;backdrop-filter:blur(6px)}
+.skill-cut-skins{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.skill-cut-skin{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:12px;font-weight:700}
+.skill-cut-skin.on{background:var(--panel);color:var(--ink);border-color:var(--accent)}
