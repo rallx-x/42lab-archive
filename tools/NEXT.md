@@ -173,3 +173,13 @@
 1. 그림 전부 다시 뽑기 → Cloudflare 다시 올리기 (pnc-item · 42lab-illust, 보이스 · BGM 은 그대로)
 2. 프사: 16LAB 처럼 사이트 안에서 그림 불러와 머리 맞춰 자르고 다시 적용 (문의: tools/16LAB_REQUEST.md)
 3. 이름: 사이트 **「42LAB DB」**(탭 제목 홈 = 42LAB DB · 그 밖 = 42LAB DB: 화면 이름, 머리줄 42LAB DB · MAGRASEA / DATABASE · BETA) — 저장소 이름 · 주소(42lab-archive)는 그대로 ✔(브랜치) / 전체 UI 업데이트는 그 뒤
+
+## 그림 전부 다시 올리기 (2026-12-17, 사용자 결정: 내려받기 대신 **처음부터 다시 뽑아서 통째로 올림**)
+- 대상: pnc-item · 42lab-illust (보이스 · BGM 은 그대로)
+- 기준 목록(이름 · 폴더 그대로 맞춰야 사이트가 찾음): tools/cdn_manifest.json (pnc-item 2909 · 42lab-illust 1070)
+  · pnc-item 폴더: (맨 위) 아이템 · 가구 · 알고리즘 · 이정표 · 친밀도 / skill/ · arma/ · buff/ · xy/ · grid/ · fx/ · fn/ · commander/ · fairy/ · oasis/
+  · 42lab-illust: full/<이름>.png (원본) · web/<이름>.webp (1600×1600 축소)
+- 그냥 뽑아서는 안 되고 손본 그림들(예전 처리 스크립트는 없어짐 → 다시 맞춰야 함):
+  · skill/ 스킬 아이콘 여백 · 크기 맞춤 / 알고리즘 아이콘 크기 정리 / arma/ 무장각인 판 조각 합치기 / fx · xy 색 · 크기
+  · 42lab-illust web/ = 2048 원본을 1600 으로 줄인 것 (pnc-dps 위치 값이 이 크기 기준)
+- 순서: 뽑기 → 위 목록과 이름 대조(빠진 것 · 남는 것 목록) → 손볼 것 처리 → 올리기 → 42LAB 화면 확인 → 이상하면 Rollback
