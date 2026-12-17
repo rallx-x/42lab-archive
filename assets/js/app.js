@@ -2157,6 +2157,11 @@ function techDetail(b,D){
   if(!m.childElementCount)m.append(el('span','tech-pop-none','-'));
   r.append(m);tb.append(r)}
  body.append(tb)}
+function techGift(b,D){openInfo({title:b.name,items:[]});const body=$('#infoBody');
+ const top=el('div','tech-pop-top');const bx=el('span','tech-gift-box big');bx.append(el('span','','🎁'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv',L('미개방')+' → '+L('수령함')));top.append(bx,tt);body.append(top);
+ if(b.intro)body.append(el('p','tech-pop-desc',cleanTags(b.intro)));
+ const nd=b.levels[0]?.need||[];if(nd.length){const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('해금 조건')));const m=el('div','oa-needs');for(const x of nd)m.append(el('span','oa-need',x));r.append(m);body.append(r)}
+ const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('보상')));r.append(el('span','tech-pop-none',L('보상 목록(석영가루 · 디그코인 등)은 게임 데이터에서 찾는 중이에요.')));body.append(r)}
 async function showTech({push=true,cat=null}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='테크 트리';
  if(cat&&['strat','ea'].includes(cat)){techTab=cat;set('techTab',cat)}
@@ -2191,14 +2196,20 @@ async function showTech({push=true,cat=null}={}){
   const wrap=el('div','tech-ea');const hd=el('div','tech-ea-head');
   for(let c=1;c<=5;c++){const h=el('div','tech-ea-cls');const ci=el('span','dc-ic career');ci.style.setProperty('--ci','url(/assets/img/class/career_'+c+'.png)');h.append(ci,el('span','',L(TECH_CLS[c])));hd.append(h)}
   wrap.append(hd);const grid=el('div','tech-ea-grid');wrap.append(grid);
-  let gr=0;const rowsOf=[];
+  let gr=0;const rowsOf=[];const gifts=[];
   for(let r=1;r<=22;r++){const row=S.filter(b=>Math.floor(b.id/10)===300+r).sort((a,b)=>a.id-b.id);if(!row.length)continue;gr++;const ids=[];
    for(const b of row){let c;const gift=b.levels.length<=1&&/피드백|Feedback|フィードバック|回饋|反馈/i.test(b.name+b.intro)||b.levels.length<=1;
-    if(gift){const nd=(b.levels[0]?.need||[])[0]||'';const m=nd.match(/「(.+?)」/);const src=m&&byName.get(m[1]);c=src?colOf(src):((b.id%10)-4);
-     const n=el('button','tech-gift');n.type='button';n.title=b.name+(nd?' — '+nd:'');n.append(el('span','tech-gift-ic','🎁'),el('span','tech-gift-t',L('수령함')));n.onclick=()=>techDetail(b,D);n.style.gridRow=gr;n.style.gridColumn=Math.min(5,Math.max(1,c));grid.append(n)}
+    if(gift){gifts.push(b);continue}
     else{c=colOf(b)||((b.id%10));const n=node(b);n.style.gridRow=gr;n.style.gridColumn=Math.min(5,Math.max(1,c));grid.append(n);ids.push(b.id)}}
-   rowsOf.push(ids)}
+   if(ids.length)rowsOf.push(ids);else gr--}
   host.append(wrap);
+  // 🎁 방정식 확장 피드백: 나무 칸이 아니라 따로 모아서 (게임: 미해금 → 조건 채우면 수령함)
+  if(gifts.length){const gs=el('section','tech-gifts');const h=el('div','tech-gifts-head');h.append(el('h3','',L('방정식 확장 피드백')),el('span','tech-gifts-n',L('보상 상자 '+gifts.length+'개')));gs.append(h,el('p','tech-lead',L('조건 칸을 정해진 레벨까지 올리면 열려요 (미개방 → 수령함).')));
+   const gl=el('div','tech-gift-list');
+   for(const b of gifts){const nd=(b.levels[0]?.need||[])[0]||'';const it=el('button','tech-gift-row');it.type='button';it.title=b.name;
+    const ic2=el('span','tech-gift-box');ic2.append(el('span','','🎁'));const st=el('span','tech-gift-state',L('미개방'));
+    const tx=el('span','tech-gift-tx');tx.append(el('b','',nd.replace(/[「」]/g,'')||b.name),el('small','',L('해금 조건')));it.append(ic2,tx,st);it.onclick=()=>techGift(b,D);gl.append(it)}
+   gs.append(gl);host.append(gs)}
   // 선: 위 줄 칸들 → 가로 막대 → 아래 줄 칸들 (게임 화면처럼 ㄱ자 연결)
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('tech-lines');grid.prepend(svg);
   const draw=()=>{if(!grid.isConnected){removeEventListener('resize',draw);return}const R=grid.getBoundingClientRect();svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);svg.replaceChildren();

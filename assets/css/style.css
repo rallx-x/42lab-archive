@@ -2615,3 +2615,18 @@ body.is-landing .home-hero{min-width:0;max-width:100%;box-sizing:border-box}
 /* v1.9.27 창 안 스크롤이 끝에 닿아도 뒤 페이지로 넘어가지 않게 */
 dialog,#infoBody,.settings-dialog,.info-dialog{overscroll-behavior:contain}
 html.dlg-lock{overflow:hidden}
+/* v1.9.27 전자대항 보상 상자: 나무 밖 따로 목록 (미개방 → 수령함) */
+.tech-gifts{max-width:940px;margin:28px auto 0;border-top:1px solid var(--line);padding-top:18px}
+.tech-gifts-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.tech-gifts-head h3{margin:0;font-size:17px}
+.tech-gifts-n{font-size:12px;color:var(--sub)}
+.tech-gift-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.tech-gift-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer}
+.tech-gift-row:hover{border-color:var(--accent)}
+.tech-gift-box{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,#d9a441 18%,var(--panel));border:1px solid color-mix(in srgb,#d9a441 45%,var(--line))}
+.tech-gift-box.big{width:64px;height:64px;font-size:30px;border-radius:14px}
+.tech-gift-tx{display:flex;flex-direction:column;min-width:0}
+.tech-gift-tx b{font-size:13px;line-height:1.35}
+.tech-gift-tx small{font-size:11px;color:var(--sub)}
+.tech-gift-state{font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+@media(max-width:750px){.tech-gift-list{grid-template-columns:minmax(0,1fr)}}
