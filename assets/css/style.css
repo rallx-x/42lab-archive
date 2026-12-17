@@ -2163,3 +2163,6 @@ body.is-landing #library .hero{margin-bottom:0}
 body.is-landing #library .hero + *,body.is-landing .home-grid{scroll-margin-top:0}
 body.is-landing .home-grid{padding-top:86px}
 @media(max-width:600px){body.is-landing .home-grid{padding-top:70px}}
+/* v1.9.12 홈 아래쪽 머리줄: 꽉 찬 판 → 첫 화면과 같은 결의 유리 막대 */
+body.is-landing.top-solid .top{background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);box-shadow:0 10px 28px -16px #0008}
+body.is-landing.top-solid .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 55%,transparent),transparent);pointer-events:none}
