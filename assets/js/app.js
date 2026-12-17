@@ -642,13 +642,15 @@ function renderLanding(host){
  notice.append(fbA,list);
  // 생일 달력 (PC만)
  const cal=landingCard('home-birthday','생일');renderBirthday(cal);
+ // v1.9.7 픽업 일정은 따로 한 칸 (홈 아래: 픽업 일정 | 생일 → 공지)
+ const pick=landingCard('home-pickup','픽업 일정');renderGacha(pick);pick.append(el('p','cal-note','매일 오전 5시(KST)에 갱신됩니다.'));
  // 외부 URL · 피드백 · 연락처 (PC만) — 한 칸에서 ‹ › 로 쪽 넘김 (v0.12.21)
  const side=el('div','home-side');
  const sites=el('div','home-page');
  for(const s of home.otherSites||[]){const a=el(s.url?'a':'div','home-link'+(s.url?'':' disabled'));if(s.url){a.href=s.url;a.target='_blank';a.rel='noopener'}a.append(el('strong','',s.name),el('small','',s.url?(s.desc||''):(s.desc?s.desc+' · ':'')+'준비 중'));sites.append(a)}
  if(!(home.otherSites||[]).length)sites.append(el('p','bm-empty','준비 중'));
  const other=landingCard('home-other','외부 URL');other.append(sites);side.append(other);
- if((home.otherSites||[]).length)wrap.append(notice,cal,side);else{wrap.classList.add('no-side');wrap.append(notice,cal)}host.append(wrap);
+ if((home.otherSites||[]).length)wrap.append(notice,cal,side);else{wrap.classList.add('no-side','home-v2');wrap.append(pick,cal,notice)}host.append(wrap);
 }
 function sortedNotices(){return (siteInfo?.notices||[]).map((n,i)=>[n,i]).sort(([a,i],[b,j])=>(b.pinned===true)-(a.pinned===true)||String(b.date||'').localeCompare(String(a.date||''))||i-j).map(([n])=>n)}
 function openNotice(n){openInfo({title:n.title,items:[{title:noticeDate(n),lines:n.lines||[]}]});if(n.popup){const box=el('div','popup-links');box.append(...feedbackLinks());$('#infoBody').append(box)}}
@@ -711,7 +713,7 @@ function renderBirthday(card){
    if(nx){const r=el('div','bday-next');r.append(el('span','bday-next-label','다음 생일'),el('span','bday-next-date',nx.key.slice(0,2)+'.'+nx.key.slice(2)),el('span','bday-next-d','D-'+nx.n));cards.append(r);nx.who.forEach(x=>cards.append(bdayCard(x,false)))}}
  }
  const btn=el('button','bday-open');btn.type='button';btn.append(ic('expand'),el('span','','달력 펼치기'));btn.onclick=openBirthdayCalendar;
- card.append(cards,btn);renderGacha(card);card.append(el('p','cal-note','매일 오전 5시(KST)에 갱신됩니다.'));
+ card.append(cards,btn);
 }
 // v1.7.5 픽업(지정검색) 로테이션 — data/gacha.json (tools/client_extract/gacha.py). 기준일부터 days 일마다 다음 칸, 끝나면 처음으로
 let gachaData=null,gachaLoading=false;
@@ -2903,6 +2905,8 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  chips.append(el('span','home-hero-sep'));
  chip('육성 · 계산기','GROWTH',()=>showGrowth());chip('기믹','GIMMICKS',()=>showAlgos());chip('업적 · 이정표','PROGRESS',()=>showProgress('achieve'));
  box.append(logo,sub,sw,chips);hero.append(box);
+ const down=el('button','home-hero-down');down.type='button';down.setAttribute('aria-label',L('아래로'));down.append(el('span','',L('픽업 일정 · 생일')),el('b','','▼'));
+ down.onclick=()=>{const g=document.querySelector('.home-grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})};hero.append(down);
  // 배경 PV
  const small=matchMedia('(max-width:750px)').matches;
  const SRC='./assets/video/'+(small?'intro_480.mp4':'intro_720.mp4'),POSTER='./assets/video/intro_poster.jpg';
@@ -2936,4 +2940,12 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const upd=()=>{let r={};try{r=parseRoute()}catch(e){}let g=GROUP[r.type]||'home';if(r.type==='home'&&r.category)g='story';
   for(const k in btns){btns[k].classList.toggle('on',k===g);if(k===g)btns[k].setAttribute('aria-current','page');else btns[k].removeAttribute('aria-current')}};
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);upd()})();
+
+// v1.9.7 왼쪽 아래 「버그 · 피드백」 단추 (그림은 사용자가 고른 픽토그램으로 바꿀 자리: assets/icons/bug.svg)
+(function bugBtn(){const a=el('a','bug-btn');a.target='_blank';a.rel='noopener';a.title=L('버그 · 피드백');a.setAttribute('aria-label',L('버그 · 피드백'));
+ const im=el('img');im.src='./assets/icons/bug.svg';im.alt='';a.append(im);
+ const upd=()=>{a.href=feedbackURL()||siteInfo?.home?.feedback?.form||'#'};upd();(window.siteReady||Promise.resolve()).then(upd);document.body.append(a)})();
+
+// 홈에서 첫 칸을 지나 내려가면 머리줄을 다시 불투명하게
+(function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&h.getBoundingClientRect().bottom<90;document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
 })();

@@ -1965,3 +1965,28 @@ body.is-landing .top-nav-btn.on{background:#fff;color:#111}
 body.is-landing #library{padding-top:76px}
 body.is-landing #library .hero{margin-top:-124px;padding-top:110px}
 @media(max-width:600px){body.is-landing #library{padding-top:58px}body.is-landing #library .hero{margin-top:-78px;padding-top:80px}}
+/* v1.9.7 홈: 첫 칸 화면 가득, 아래로 내리면 픽업 일정 · 생일 */
+body.is-landing #library .hero{min-height:100vh;min-height:100svh}
+.home-hero-down{display:none}
+body.is-landing .home-hero-down{display:flex;flex-direction:column;align-items:center;gap:2px;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;border:0;background:none;color:#ffffffcc;font-size:12px;letter-spacing:.08em;animation:introHint 1.6s ease-in-out infinite}
+body.is-landing .hero-pv-btn{left:24px;transform:none;bottom:22px}
+.home-grid.home-v2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.home-grid.home-v2 .home-notice{grid-column:1/-1;min-height:0}
+.home-pickup .gacha-head-title{display:none}
+.home-pickup .gacha-sec{border-top:0;margin-top:0;padding-top:0}
+@media(max-width:750px){.home-grid.home-v2{grid-template-columns:1fr}body.is-landing .hero-pv-btn{left:12px;bottom:14px}body.is-landing .home-hero-down{bottom:14px}}
+/* v1.9.7 버그 · 피드백 단추 (왼쪽 아래) */
+.bug-btn{position:fixed;left:18px;bottom:18px;z-index:40;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#1d232bcc;border:1px solid #ffffff33;box-shadow:0 4px 16px #0005;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:transform .15s,border-color .15s}
+.bug-btn img{width:24px;height:24px}
+.bug-btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+body.is-landing .hero-pv-btn{left:auto;right:24px}
+@media(max-width:750px){.bug-btn{left:12px;bottom:12px;width:40px;height:40px}body.is-landing .hero-pv-btn{right:12px;left:auto}}
+body.is-landing.top-solid .top{background:var(--panel);border-bottom-color:var(--line)}
+body.is-landing.top-solid .top .brand strong{color:var(--ink)}
+body.is-landing.top-solid .top .brand-over{color:var(--sub)}
+body.is-landing.top-solid .top .icon-btn,body.is-landing.top-solid #menuBtn{background:var(--panel);border-color:var(--line);color:var(--ink)}
+body.is-landing.top-solid .top-nav{background:color-mix(in srgb,var(--panel) 70%,transparent);border-color:var(--line)}
+body.is-landing.top-solid .top-nav-btn{color:var(--sub)}
+body.is-landing.top-solid .top-nav-btn.on{background:var(--ink);color:var(--panel)}
+body.is-landing .top{transition:background .25s,border-color .25s}
+.home-grid{scroll-margin-top:96px}
