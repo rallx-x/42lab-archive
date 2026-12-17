@@ -1232,11 +1232,9 @@ $('#viewMode').value=viewMode;$('#viewMode').onchange=e=>{viewMode=e.target.valu
 // Site notices (공지·업데이트·제보·저작권·개인정보) come from data/ko/site_info.json.
 function renderFooter(info){
  const f=$('.site-footer');if(!f||!info)return;f.replaceChildren();
- // v0.9.15 맨 아래는 글 두 줄만 (안내 · 저작권 상세는 공지 「42LAB 기록 열람실 안내」). @아이디는 X 링크
+ // v0.9.15 맨 아래는 글 두 줄만 (안내 · 저작권 상세는 공지 「42LAB 기록 열람실 안내」). v1.9.23 X(트위터) 링크는 뺌
  const top=el('div','footer-line');
- (info.footer||[]).forEach(t=>{const p=el('p','');const m=t.match(/@([A-Za-z0-9_]+)/);
-  if(m){p.append(document.createTextNode(t.slice(0,m.index)));const a=el('a','footer-x',m[0]);a.href='https://x.com/'+m[1];a.target='_blank';a.rel='noopener';p.append(a,document.createTextNode(t.slice(m.index+m[0].length)))}else p.textContent=t;
-  top.append(p)});
+ (info.footer||[]).forEach(t=>{const p=el('p','',t);top.append(p)});
  // v1.9.23 바닥글 이메일 줄은 뺌 (문의 · 이메일은 왼쪽 아래 벌레 단추 창에)
  f.append(top);
 }
