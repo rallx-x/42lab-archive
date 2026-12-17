@@ -3130,11 +3130,11 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);addEventListener('resize',()=>{last=null;upd()});document.fonts?.ready?.then(()=>{last=null;upd()});upd()})();
 
 // v1.9.14 바로가기 · 분류 탭도 머리줄 탭처럼: 둥근 막대 + 미끄러지는 알약
-(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch,.dl-seg';const mem=new Map();
+(function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch,.dl-seg,.fn-subs';const mem=new Map();
  // 화면을 새로 그려도(탭 줄이 새로 생겨도) 같은 탭 줄이면 예전 칸에서 새 칸으로 미끄러지게: 탭 이름들로 줄을 알아봄
  const keyOf=c=>(c.getAttribute('aria-label')||'')+'|'+[...c.children].filter(x=>x.tagName==='BUTTON').map(x=>x.textContent.trim()).join('|');
  const selOf=c=>[...c.children].find(x=>x.tagName==='BUTTON'&&(x.classList.contains('selected')||x.classList.contains('on')||x.getAttribute('aria-selected')==='true'));
- const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add(c.classList.contains('dl-seg')?'pslide':'pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
+ const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add(c.classList.contains('dl-seg')||c.classList.contains('fn-subs')?'pslide':'pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
   const put=(x,y,w,h)=>{p.style.transform='translate('+x+'px,'+y+'px)';p.style.width=w+'px';p.style.height=h+'px'};
   const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=selOf(c);
    if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}

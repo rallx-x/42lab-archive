@@ -2293,3 +2293,7 @@ body.sky07{--bg:#F8DA94;--panel:#FCEDCB;--line:#F2C9A0;--bubble:#F9E0B8;--mono:#
 .reading-ex-bubble{background:var(--bubble);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;display:flex;flex-direction:column}
 .reading-ex-bubble p{margin:0}
 .reading-ex-bubble.g1{gap:12px}
+/* v1.9.23 함수 · 효과 칩 줄도 물방울 알약 (여러 줄로 감겨도 칸 따라 미끄러짐) */
+.fn-subs.pslide>.fn-sub{background:transparent;transition:color .2s,border-color .2s}
+.fn-subs.pslide>.fn-sub.on{background:transparent!important}
+.fn-subs.pslide .pnav-pill{border-radius:999px}
