@@ -3101,5 +3101,9 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  document.body.append(a)})();
 
 // 홈에서 첫 칸을 지나 내려가면 머리줄을 다시 불투명하게
+(function pageScrolled(){const f=()=>{const se=document.scrollingElement||document.documentElement;const t=document.querySelector('.top');const h=t?t.offsetHeight:62;let y=se.scrollTop;
+  // 홈 아래쪽: 픽업 · 생일 칸이 머리줄 밑으로 들어갈 때부터
+  if(document.body.classList.contains('is-landing')){const g=document.querySelector('.home-grid');y=g?h-(g.getBoundingClientRect().top+parseFloat(getComputedStyle(g).paddingTop)):0}
+  document.body.classList.toggle('page-scrolled',y>8)};addEventListener('scroll',f,{passive:true});addEventListener('hashchange',()=>setTimeout(f,50));setTimeout(f,300)})();
 (function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&h.getBoundingClientRect().bottom<90;document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
 })();

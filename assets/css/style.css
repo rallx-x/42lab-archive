@@ -2175,3 +2175,9 @@ body:not(.is-landing) #library .hero .hero-pv-btn,body:not(.is-landing) #library
 body:not(.is-landing) #library .hero .hero-copy>p{display:none}
 body:not(.is-landing) #library .hero .hero-tags{margin-top:10px}
 body.is-landing:not(.top-solid) .top{border-bottom:0}
+/* v1.9.13 머리줄 단차 없애기: 모든 화면에서 선 없이 페이지 배경과 이어지는 유리 막대 */
+.top,body.is-landing.top-solid .top{background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0!important;box-shadow:none!important}
+body.is-landing.top-solid .top::after{display:none}
+body.is-landing:not(.top-solid) .top{background:linear-gradient(180deg,rgb(var(--hero) / 0.80),rgb(var(--hero) / 0.00))!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 내용이 머리줄 밑으로 지나갈 때만 흐림 (맨 위에서는 배경과 그대로 이어짐) */
+body.page-scrolled:not(.is-landing) .top,body.is-landing.top-solid.page-scrolled .top{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
