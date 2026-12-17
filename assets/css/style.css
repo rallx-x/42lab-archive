@@ -2587,3 +2587,8 @@ html.theme-xfade body{transition:--bg 4s ease-in-out,--panel 4s ease-in-out,--in
 /* v1.9.26 홈 검색 칸: 사파리에서 오른쪽으로 삐져나오던 것 (너비 100% + 안쪽 여백 → 테두리 상자 기준으로) */
 .home-hero-search,.home-hero-chips{box-sizing:border-box;max-width:100%}
 body.is-landing .home-hero-search{max-width:min(720px,100%)}
+/* v1.9.27 홈 검색 칸 (사파리 · 웹킷): 입력칸의 기본 최소 너비 때문에 가운데 칸 전체가 화면보다 넓어지던 것
+   → 격자 열을 minmax(0,1fr)로, 가운데 칸 · 입력칸 최소 너비 0 */
+body.is-landing #library .hero{grid-template-columns:minmax(0,1fr)!important}
+body.is-landing .home-hero{min-width:0;max-width:100%;box-sizing:border-box}
+.home-hero-search input{width:0;min-width:0;flex:1 1 0%}

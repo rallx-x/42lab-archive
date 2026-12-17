@@ -3209,7 +3209,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const box=el('div','home-hero');
  const logo=el('div','home-hero-logo');const lg=el('img');lg.src='./assets/img/42lab-logo.webp';lg.alt='';logo.append(lg,el('strong','','42LAB DB'));
  const sub=el('div','home-hero-sub');sub.append(el('span','',L('소녀전선: 뉴럴 클라우드')),el('span','home-hero-beta','BETA'));
- const sw=el('label','home-hero-search');const si=el('input');si.type='search';si.placeholder=L('스토리, 인형, 아이템, 효과 검색');si.setAttribute('aria-label',L('기록 찾기'));si.autocomplete='off';
+ const sw=el('label','home-hero-search');const si=el('input');si.type='search';si.size=1;si.placeholder=L('스토리, 인형, 아이템, 효과 검색');si.setAttribute('aria-label',L('기록 찾기'));si.autocomplete='off';
  sw.append(el('span','home-hero-search-ic','//:_'),si,el('kbd','','/'));
  si.addEventListener('input',()=>{const s=$('#search');s.value=si.value;s.dispatchEvent(new Event('input',{bubbles:true}));if(si.value.trim()){drawLibrary();requestAnimationFrame(()=>{s.focus();s.setSelectionRange(s.value.length,s.value.length)})}});
  addEventListener('keydown',e=>{if(e.key==='/'&&document.body.classList.contains('is-landing')&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();si.focus()}});
