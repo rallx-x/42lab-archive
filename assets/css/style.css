@@ -1909,3 +1909,38 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 @keyframes introHint{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 .intro-ov.closing .intro-skip,.intro-ov.closing .intro-hint{opacity:0}
 @media(max-width:750px){.hero-pv-btn{left:12px;bottom:10px}}
+/* v1.9.7 새 홈 (CBCRR 식) */
+.home-hero{display:none}
+body.is-landing #library .toolbar{display:none}
+body.is-landing #library .hero{display:grid;place-items:center;min-height:min(74vh,720px);margin:-48px calc(50% - 50vw) 36px;border:0;border-radius:0;background-position:50% 50%;padding:40px 20px}
+body.is-landing #library .hero::before{background:radial-gradient(ellipse at 50% 45%,#0d141c99 0%,#0d141cd9 60%,#0d141cf2 100%),linear-gradient(0deg,var(--bg),transparent 18%)}
+body.is-landing #library .hero.pv-on::before{background:radial-gradient(ellipse at 50% 45%,#0d141c66 0%,#0d141cb3 65%,#0d141ce6 100%),linear-gradient(0deg,var(--bg),transparent 18%)}
+body.is-landing #library .hero .hero-copy,body.is-landing #library .hero-art{display:none}
+body.is-landing .home-hero{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(760px,100%);text-align:center;position:relative;z-index:1}
+.home-hero-logo{display:flex;align-items:center;gap:12px;color:#fff}
+.home-hero-logo img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 2px 10px #0008)}
+.home-hero-logo strong{font-size:clamp(34px,5.4vw,52px);font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 18px #000a}
+.home-hero-sub{display:flex;gap:8px;align-items:center;color:#c9d0d8;font-size:13px;margin-top:-6px}
+.home-hero-beta{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 5px}
+.home-hero-search{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:0 14px 0 18px;height:54px;border-radius:999px;background:#0d141ccc;border:1px solid #ffffff2e;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.home-hero-search:focus-within{border-color:var(--accent)}
+.home-hero-search-ic{color:var(--accent);font:700 14px monospace}
+.home-hero-search input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font-size:15px;outline:0;padding:0}
+.home-hero-search input::placeholder{color:#9aa3ad}
+.home-hero-search kbd{font:12px monospace;color:#9aa3ad;border:1px solid #ffffff33;border-radius:6px;padding:1px 7px}
+.home-hero-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.home-hero-chip{display:inline-flex;align-items:baseline;gap:6px;border-radius:999px;padding:8px 15px;background:#0d141cb3;border:1px solid #ffffff2e;color:#fff;font-size:13px;font-weight:700;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.home-hero-chip small{font-size:9px;letter-spacing:.14em;color:#9aa3ad;font-weight:700}
+.home-hero-chip:hover{border-color:var(--accent);color:var(--accent)}
+.home-hero-sep{width:1px;align-self:stretch;background:#ffffff33;margin:4px 6px}
+body.is-landing .hero-pv-btn{left:50%;transform:translateX(-50%);bottom:22px}
+@media(max-width:750px){
+ body.is-landing #library .hero{min-height:min(78vh,640px);margin-top:-20px}
+ .home-hero-logo img{width:44px;height:44px}
+ .home-hero-chips{gap:6px}.home-hero-chip{padding:7px 12px;font-size:12px}.home-hero-chip small{display:none}
+ .home-hero-sep{flex-basis:100%;height:0;width:auto;margin:0;background:none}
+}
+body.is-landing #library .hero{grid-template-columns:1fr;justify-items:center}
+body.is-landing .home-hero{width:min(980px,100%)}
+body.is-landing .home-hero-search{max-width:720px}
+body.is-landing .home-hero{width:min(1100px,100%)}

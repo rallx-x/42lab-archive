@@ -461,6 +461,7 @@ function drawLibrary(){
  showOnly('library');bgmLeave();voiceStop();$('#crumb').textContent='';
  const q=$('#search').value.trim().toLowerCase(), host=$('#groups');host.replaceChildren();
  $('#listHead').classList.add('hidden');renderCatTabs();
+ document.body.classList.toggle('is-landing',!q&&category==null&&!openFolderId);
  if(q){renderSearch(q,host);return}
  if(category==null&&!openFolderId){renderLanding(host);return}
  if(!index){host.append(el('p','loading-note','기록을 불러오는 중…'));return}
@@ -1354,7 +1355,7 @@ const VOICE_GROUPS=[['basic','기본 보이스'],['affinity','친밀도 보이�
 const CO_ORDER=[['42LAB','스바로그 중공업','유니버셜 애니씽 서비스','사이버 미디어','얼티 라이프 홀딩스','특수 슈타인즈게이트','정화자','엔트로피'],['42LAB','スヴァローグ重工','UAS','サイバーメディア','最終生命','特殊 STEINS;GATE','浄化者','エントロピー'],['42LAB','Svarog','UAS','Cyber Media','Ultimate Life','Special · STEINS;GATE','Sanctifier','Entropic'],['42LAB','火神重工','UAS','賽博傳媒','最終生命','特殊 命運石之門','淨化者','熵'],['42LAB','火神重工','UAS','赛博传媒','最终生命','特殊 命运石之门','净化者','熵']];
 const ROLE_ORDER=[['수위','전사','사수','해결사','치료사'],['ガード','ファイター','シューター','ユニーク','メディック'],['Guard','Warrior','Sniper','Specialist','Medic'],['守衛','戰士','射手','特種','醫師'],['守卫','战士','射手','特种','医师']];
 const LOAD_NOTE='처음 열 때는 불러오는 데 몇 초 걸릴 수 있어요.';
-function showOnly(id){for(const x of ['library','reader','dollView'])$('#'+x).classList.toggle('hidden',x!==id)}
+function showOnly(id){if(arguments[0]!=='library')document.body.classList.remove('is-landing');for(const x of ['library','reader','dollView'])$('#'+x).classList.toggle('hidden',x!==id)}
 const loadDollIndex=()=>dollIndex?Promise.resolve(dollIndex):fetchJSON(dataPath('doll_index.json')).then(d=>dollIndex=d);
 const dollFace=d=>imageMap[d.nameKo]||imageMap[d.name]||imageMap[(d.voiceKey||'')+'_avg']||imageMap[d.voiceKey]||null;
 const starText=n=>'★'.repeat(Math.max(0,+n||0));
@@ -2884,43 +2885,40 @@ applySettings();fetchJSON(dataPath('speakers.json')).then(m=>speakerAliases=m.al
 fetchJSON(dataPath('dolls.json')).then(d=>{dolls=d;if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{dolls={dolls:[]}});
 fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRoute()}).catch(e=>$('#groups').append(error('데이터를 불러올 수 없습니다. data/'+dataLang()+'/index.json 위치를 확인하고 로컬 서버 또는 Cloudflare Pages에서 실행해 주세요. ('+e.message+')')));
 
-// v1.9.6 첫 화면 PV (중국 선본 공식 홍보 영상, assets/video): 처음 접속 때만 화면 가득 자동 재생 → 내리거나 누르면 배너 칸으로 줄어들며 끝
-// 그 뒤로는 배너의 ▶ 단추를 눌러야만 재생. 데이터 환경(휴대폰인데 와이파이인지 모를 때 포함) · 움직임 줄이기 · 공유 링크로 들어온 경우엔 자동 재생 안 함
-(function heroPV(){
- const hero=document.querySelector('#library .hero');if(!hero)return;
+// v1.9.7 새 홈 (CBCRR 식): 가운데 「42LAB DB」 · 큰 검색창 · 바로가기 한 줄 (기록 4 | 게임 3), 배경 = 배너 그림 + PV
+// PV: 처음 접속 때만 배경에서 1번 자동 재생 → 끝나면 배너 그림. 그 뒤로는 ▶ 단추로만. 데이터 환경 · 움직임 줄이기 · 공유 링크는 자동 재생 안 함
+(function heroHome(){
+ const hero=document.querySelector('#library .hero');if(!hero){window.introDone=Promise.resolve();return}
+ // 가운데 칸
+ const box=el('div','home-hero');
+ const logo=el('div','home-hero-logo');const lg=el('img');lg.src='./assets/img/42lab-logo.png';lg.alt='';logo.append(lg,el('strong','','42LAB DB'));
+ const sub=el('div','home-hero-sub');sub.append(el('span','',L('소녀전선: 뉴럴 클라우드')),el('span','home-hero-beta','BETA'));
+ const sw=el('label','home-hero-search');const si=el('input');si.type='search';si.placeholder=L('스토리, 인형, 아이템, 효과 검색');si.setAttribute('aria-label',L('기록 찾기'));si.autocomplete='off';
+ sw.append(el('span','home-hero-search-ic','//:_'),si,el('kbd','','/'));
+ si.addEventListener('input',()=>{const s=$('#search');s.value=si.value;s.dispatchEvent(new Event('input',{bubbles:true}));if(si.value.trim()){drawLibrary();requestAnimationFrame(()=>{s.focus();s.setSelectionRange(s.value.length,s.value.length)})}});
+ addEventListener('keydown',e=>{if(e.key==='/'&&document.body.classList.contains('is-landing')&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();si.focus()}});
+ const chips=el('nav','home-hero-chips');chips.setAttribute('aria-label',L('바로가기'));
+ const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name),el('small','',en));c.onclick=()=>{$('#search').value='';go()};chips.append(c)};
+ chip('스토리','STORY',()=>showHome('all'));chip('인형','DOLLS',()=>showDolls());chip('시계 기록','RECORDS',()=>showRecords({cat:'0'}));chip('아이템','ITEMS',()=>showItems());
+ chips.append(el('span','home-hero-sep'));
+ chip('육성 · 계산기','GROWTH',()=>showGrowth());chip('기믹','GIMMICKS',()=>showAlgos());chip('업적 · 이정표','PROGRESS',()=>showProgress('achieve'));
+ box.append(logo,sub,sw,chips);hero.append(box);
+ // 배경 PV
  const small=matchMedia('(max-width:750px)').matches;
  const SRC='./assets/video/'+(small?'intro_480.mp4':'intro_720.mp4'),POSTER='./assets/video/intro_poster.jpg';
- // 배너: 영상 + 재생 단추 + 출처
- const v=document.createElement('video');v.className='hero-video';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.poster=POSTER;v.setAttribute('aria-hidden','true');
+ const v=document.createElement('video');v.className='hero-video';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.setAttribute('aria-hidden','true');
  const btn=el('button','hero-pv-btn');btn.type='button';const lab=el('span','',L('PV 재생'));btn.append(el('span','hero-pv-ic','▶'),lab);
- const credit=el('span','hero-pv-credit','PV ⓒSunborn');
- hero.prepend(v);hero.append(btn,credit);
+ hero.prepend(v);hero.append(btn,el('span','hero-pv-credit','PV ⓒSunborn'));
  const setBtn=on=>{btn.firstChild.textContent=on?'❚❚':'▶';lab.textContent=L(on?'PV 멈춤':'PV 재생');hero.classList.toggle('pv-on',on)};
- btn.onclick=()=>{if(v.paused){if(!v.src)v.src=SRC;v.currentTime=v.ended?0:v.currentTime;v.play().catch(()=>{});setBtn(true)}else{v.pause();setBtn(false)}};
- v.addEventListener('ended',()=>{setBtn(false);hero.classList.remove('pv-on')});
- // 첫 접속 연출
- const seen=get('introSeen',false);const c=navigator.connection||{};
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const touch=matchMedia('(pointer:coarse)').matches;
+ const play=()=>{if(!v.src)v.src=SRC;if(v.ended)v.currentTime=0;v.play().then(()=>setBtn(true)).catch(()=>setBtn(false))};
+ btn.onclick=()=>{if(v.paused)play();else{v.pause();setBtn(false)}};
+ v.addEventListener('ended',()=>setBtn(false));
+ window.introDone=Promise.resolve();
+ const c=navigator.connection||{};const touch=matchMedia('(pointer:coarse)').matches;
  const dataOK=!c.saveData&&c.type!=='cellular'&&!/(^|-)2g|3g/.test(c.effectiveType||'')&&(!touch||(c.type&&c.type!=='cellular'));
  const home=!location.hash||location.hash==='#'||location.hash==='#home';
- if(seen||reduce||!dataOK||!home){window.introDone=Promise.resolve();return}
- set('introSeen',true);
- let done;window.introDone=new Promise(r=>done=r);
- const ov=el('div','intro-ov');const iv=document.createElement('video');iv.className='intro-video';iv.muted=true;iv.playsInline=true;iv.setAttribute('playsinline','');iv.autoplay=true;iv.poster=POSTER;iv.src=SRC;
- const skip=el('button','intro-skip',L('건너뛰기'));skip.type='button';const hint=el('div','intro-hint');hint.append(el('span','',L('아래로')),el('b','','▼'));
- ov.append(iv,skip,hint,el('span','hero-pv-credit','PV ⓒSunborn'));document.body.append(ov);document.documentElement.classList.add('intro-lock');
- iv.play().catch(()=>{});
- let closing=false;
- const close=()=>{if(closing)return;closing=true;['wheel','touchmove','keydown'].forEach(e=>removeEventListener(e,close));
-  window.scrollTo(0,0);const r=hero.getBoundingClientRect();
-  ov.classList.add('closing');Object.assign(ov.style,{top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(hero).borderRadius});
-  setTimeout(()=>{ov.classList.add('gone');document.documentElement.classList.remove('intro-lock');setTimeout(()=>{iv.pause();ov.remove();done()},450)},750)};
- iv.addEventListener('ended',close);skip.onclick=close;ov.addEventListener('click',e=>{if(e.target!==skip)close()});
- ['wheel','touchmove','keydown'].forEach(e=>addEventListener(e,close,{passive:true}));
- setTimeout(close,16500); // 혹시 영상이 안 끝나도
+ if(!get('introSeen',false)&&dataOK&&home&&!matchMedia('(prefers-reduced-motion: reduce)').matches){set('introSeen',true);play()}
 })();
-
 // v1.9.6 탭 제목: 홈 = 「42LAB DB」, 그 밖 = 「42LAB DB: 화면 이름」 (머리줄 #crumb 를 따라감)
 (function titleSync(){const cr=$('#crumb');if(!cr)return;
  const upd=()=>{let r={};try{r=parseRoute()}catch(e){}const home=(!r.type||r.type==='home')&&!r.category;const t=(cr.textContent||'').trim();
