@@ -3333,3 +3333,13 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
 (()=>{if(typeof MutationObserver==='undefined')return;const play=n=>{if(!n||matchMedia('(prefers-reduced-motion: reduce)').matches)return;n.classList.remove('view-in');void n.offsetWidth;n.classList.add('view-in')};
  for(const id of ['library','reader','dollView']){const n=document.getElementById(id);if(!n)continue;let was=n.classList.contains('hidden');new MutationObserver(()=>{const h=n.classList.contains('hidden');if(was&&!h)play(n);was=h}).observe(n,{attributes:true,attributeFilter:['class']});n.addEventListener('animationend',e=>{if(e.target===n)n.classList.remove('view-in')})}
  let land=document.body.classList.contains('is-landing');new MutationObserver(()=>{const l=document.body.classList.contains('is-landing');if(l!==land){land=l;play(document.getElementById('library'))}}).observe(document.body,{attributes:true,attributeFilter:['class']})})();
+// v1.9.27 창(dialog)이 열려 있는 동안 뒤 페이지 스크롤 잠금: 손가락 스크롤이 뒤 화면 먼저 움직이던 것 (특히 아이폰)
+(function dialogScrollLock(){
+ let y=0,locked=false;const b=document.body;
+ const sync=()=>{const open=!!document.querySelector('dialog[open]');
+  if(open&&!locked){locked=true;y=scrollY;b.style.position='fixed';b.style.top=(-y)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';document.documentElement.classList.add('dlg-lock')}
+  else if(!open&&locked){locked=false;b.style.position=b.style.top=b.style.left=b.style.right=b.style.width='';document.documentElement.classList.remove('dlg-lock');const h=document.documentElement,sb=h.style.scrollBehavior;h.style.scrollBehavior='auto';scrollTo(0,y);h.style.scrollBehavior=sb}};
+ const mo=new MutationObserver(sync);document.querySelectorAll('dialog').forEach(d=>mo.observe(d,{attributes:true,attributeFilter:['open']}));
+ new MutationObserver(()=>document.querySelectorAll('dialog:not([data-lk])').forEach(d=>{d.dataset.lk='1';mo.observe(d,{attributes:true,attributeFilter:['open']})})).observe(document.body,{childList:true,subtree:true});
+ document.querySelectorAll('dialog').forEach(d=>d.dataset.lk='1');
+})();

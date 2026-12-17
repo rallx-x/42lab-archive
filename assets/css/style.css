@@ -2612,3 +2612,6 @@ body.is-landing .home-hero{min-width:0;max-width:100%;box-sizing:border-box}
 .fy-line-need .fy-line-n{font-size:12px;color:var(--sub);margin-right:2px}
 .fy-chev{margin-left:0!important}
 .fy-prod-time{white-space:nowrap;flex-wrap:nowrap}@media(max-width:750px){.fy-prod-time{font-size:11px;gap:3px}.fy-prod-num{font-size:11.5px!important}}
+/* v1.9.27 창 안 스크롤이 끝에 닿아도 뒤 페이지로 넘어가지 않게 */
+dialog,#infoBody,.settings-dialog,.info-dialog{overscroll-behavior:contain}
+html.dlg-lock{overflow:hidden}
