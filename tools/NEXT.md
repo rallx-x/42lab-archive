@@ -224,3 +224,19 @@
   - tools/client_extract/convert_all.py → D:\pnc-ref\07_res\<저장소>\res\...webp
 - 사이트가 지금 쓰는 주소는 그대로: pnc-item · 42lab-illust (pick_from_png.py + get_missing.ps1 → 06_site)
 - 숨은 테마(페르시카 · 엔트로피) · 검색 키워드 해금 · 테마 화면 삭제 (v1.9.7), 첫 화면에서 교수 그림 · 화자 목록 · BGM 목록 안 받기
+
+## UI 참고: affectUI (github.com/flohoeller/affectui, MIT, 2026-12-17 사용자가 가져옴)
+- React(.tsx) 부품 모음 — 우리 사이트는 그냥 JS 라서 그대로는 못 씀 → **모양 · 움직임만 옮겨 다시 짬**. 코드를 크게 베끼면 MIT 문구(저작권 표시) 같이 남기기
+- Pro 표시된 것은 저장소에 없음 (무료 75개만)
+- 42LAB 에 쓸 만한 것 (우선순위 순):
+  - motion/text-reveal — 첫 화면 「42LAB DB」 글자가 흐림 → 또렷하게 한 글자씩 (PV 위)
+  - illustrations/cover-flow — 인형 상세의 스킨 넘겨 보기 · 픽업 일정 카드
+  - components/hover-card — 인형 이름 위에 올리면 작은 카드 (스토리 · 검색)
+  - motion/shimmer-loader · components/skeleton — 회차 · 인형 목록 불러올 때 빈 칸 대신
+  - components/notification-stack — 「복사했어요」 같은 알림
+  - components/segmented-control · toggle-group · filter-menu — 인형 목록 아래 막대와 비교해서 다듬기
+  - components/empty-state — 검색 결과 없음 · 즐겨찾기 없음
+  - motion/number-ticker — 업적 · 수집 숫자 · 「n / 93」
+  - components/date-picker — 생일 달력 펼친 화면 참고
+  - components/kbd · tooltip — 「/」 검색 단축키 안내
+- 안 쓸 것: 에이전트 · AI 관련(tool-call-card, thinking-loader, decision-inbox 등), 결제 · 로그인 류
