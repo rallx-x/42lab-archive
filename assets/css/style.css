@@ -2344,3 +2344,19 @@ button.pg-group-head{width:100%;margin:0;padding:0;border:0;background:none;colo
 @media (max-width:900px){.pg-list.pg-mile{grid-template-columns:1fr}.pg-mile-side{position:static;max-height:none}}
 /* v1.9.23 가로 넘침은 잘라내되 스크롤 칸을 새로 만들지 않게 (hidden → clip: 고정(sticky) 칸이 다시 붙음) */
 html,body{overflow-x:clip}
+/* v1.9.23 아이템 · 가구: 아이콘 칸 격자 + 누르면 창 */
+#dollView .item-list:not(.dorm-mode){grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important;gap:10px!important;align-items:stretch}
+#dollView .item-list>.item-card{min-height:0;padding:12px 8px 10px;gap:0;cursor:pointer;transition:transform .15s,border-color .15s;align-items:center}
+#dollView .item-list>.item-card:hover,#dollView .item-list>.item-card:focus-visible{transform:translateY(-2px);border-color:var(--accent);outline:none}
+#dollView .item-list>.item-card>.item-link,#dollView .item-list>.item-card>.item-toggle,#dollView .item-list>.item-card>.item-panel,#dollView .item-list>.item-card .item-desc,#dollView .item-list>.item-card .item-src,#dollView .item-list>.item-card .furn-meta,#dollView .item-list>.item-card .item-body>:not(.item-name):not(.item-badge){display:none!important}
+#dollView .item-list>.item-card>.item-main{flex-direction:column;align-items:center;gap:8px;width:100%}
+#dollView .item-list>.item-card .item-body{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0;text-align:center}
+#dollView .item-list>.item-card .item-name{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#dollView .item-list>.item-card .item-badge{font-size:11px}
+.item-pop-dialog{width:min(560px,94vw)}
+.item-pop-dialog #infoBody>.item-card{border:0;padding:4px 0 0;background:transparent;min-height:0}
+.item-pop-dialog #infoBody>.item-card .item-ic{width:84px;height:84px}
+.item-pop-dialog #infoBody>.item-card .item-name{font-size:18px}
+.item-pop-dialog #infoBody>.item-card .item-list{grid-template-columns:1fr!important}
+/* v1.9.23 숙소 페이지: 탭 없이 찾기 칸만 */
+.wr-controls.dorm-bar{justify-content:flex-end}
