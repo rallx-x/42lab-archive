@@ -1576,7 +1576,7 @@ function renderRecords(){
  const tabBtns=[];
  for(const ty of types){
   const n=ty.id===0?all.length:all.filter(r=>r.type===ty.id).length;if(!n)continue;
-  const b=el('button','cat-tab wr-tab');b.type='button';b.setAttribute('role','tab');b.append(el('span','wr-tab-name',ty.name),el('span','wr-tab-n',String(n)));
+  const b=el('button','cat-tab wr-tab');b.type='button';b.setAttribute('role','tab');b.append(el('span','wr-tab-name',ty.name),el('span','wr-tab-n',String(n)));if(ty.id===0)b.dataset.all='1';
   b.onclick=()=>{wrCat=ty.id;set('wrCat',wrCat);history.replaceState(history.state,'',location.pathname+location.search+routeHash({type:'records',cat:wrCat?String(wrCat):null}));sync();draw()};
   tabBtns.push([ty.id,b]);tabs.append(b);
  }
@@ -3142,10 +3142,14 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
 (function pillTabs(){const SEL='.cat-tabs,.wr-tabs,.grp-switch,.dl-seg,.fn-subs';const mem=new Map();
  // 화면을 새로 그려도(탭 줄이 새로 생겨도) 같은 탭 줄이면 예전 칸에서 새 칸으로 미끄러지게: 탭 이름들로 줄을 알아봄
  const keyOf=c=>(c.getAttribute('aria-label')||'')+'|'+[...c.children].filter(x=>x.tagName==='BUTTON').map(x=>x.textContent.trim()).join('|');
- const selOf=c=>[...c.children].find(x=>x.tagName==='BUTTON'&&(x.classList.contains('selected')||x.classList.contains('on')||x.getAttribute('aria-selected')==='true'));
+ // v1.9.23 「전체」는 세부 분류와 떼어 따로 (물방울은 세부 칸 안에서만 미끄러짐)
+ const ALLW=[...new Set(['전체','모든 모드','전체 기록',L('전체'),L('모든 모드'),L('전체 기록')])];
+ const isAll=b=>{if(b.dataset.all)return true;const t=(b.firstElementChild&&b.firstElementChild.tagName==='SPAN'?b.firstElementChild.textContent:b.textContent).trim();return ALLW.some(w=>t===w||t.startsWith(w+' '))};
+ const markAll=c=>{const f=[...c.children].find(x=>x.tagName==='BUTTON');for(const x of c.children)if(x!==f&&x.classList.contains('pnav-all'))x.classList.remove('pnav-all');if(f&&!f.classList.contains('pnav-all')&&isAll(f))f.classList.add('pnav-all')};
+ const selOf=c=>[...c.children].find(x=>x.tagName==='BUTTON'&&!x.classList.contains('pnav-all')&&(x.classList.contains('selected')||x.classList.contains('on')||x.getAttribute('aria-selected')==='true'));
  const setup=c=>{if(c.__pnav)return;c.__pnav=1;c.classList.add(c.classList.contains('dl-seg')||c.classList.contains('fn-subs')?'pslide':'pnav');const p=el('span','pnav-pill');p.setAttribute('aria-hidden','true');let last=null;
   const put=(x,y,w,h)=>{p.style.transform='translate('+x+'px,'+y+'px)';p.style.width=w+'px';p.style.height=h+'px'};
-  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);const b=selOf(c);
+  const mv=()=>{if(!c.isConnected)return;if(p.parentNode!==c)c.prepend(p);markAll(c);const b=selOf(c);
    if(!b||!b.offsetWidth){p.style.opacity='0';last=null;return}
    const x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight,k=keyOf(c),old=mem.get(k);mem.set(k,{x,y,w,h});
    // 좌우로 넘치는 탭 줄(폰 · 아이템 분류 등): 고른 칸이 가운데 오게 굴리기

@@ -2310,3 +2310,9 @@ button.cmd-fam-head{width:100%;margin:0;padding:0;border:0;background:none;color
 /* v1.9.23 효과 사전 분류 두 줄 */
 .fx-tab-rows{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
 .fx-tab-rows>.wr-tabs{max-width:100%}
+/* v1.9.23 「전체」 단추를 세부 분류와 떼기: 구분선 + 혼자 빛나는 유리 단추 */
+.pnav>.pnav-all,.pslide>.pnav-all{position:relative;margin-right:13px!important}
+.pnav>.pnav-all::after,.pslide>.pnav-all::after{content:'';position:absolute;right:-8px;top:22%;bottom:22%;width:1px;background:color-mix(in srgb,var(--ink) 22%,transparent);pointer-events:none}
+.pnav>.cat-tab.pnav-all.selected,.pnav>.cat-tab.pnav-all[aria-selected="true"],.pnav>.cat-tab.pnav-all.on{background:linear-gradient(180deg,#ffffff2e,#ffffff14)!important;box-shadow:inset 0 0 0 1px #ffffff30,inset 0 1px 0 #ffffff40,0 4px 14px #0000004d!important;color:#fff!important}
+body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all.selected,body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all[aria-selected="true"],body:not(.dark):not(.dim) .pnav>.cat-tab.pnav-all.on{background:linear-gradient(180deg,#ffffffe6,#ffffffb3)!important;box-shadow:inset 0 0 0 1px #ffffffcc,0 1px 2px #0000000f,0 4px 14px #0000001f!important;color:var(--ink)!important}
+.pslide>button.pnav-all.on{background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
