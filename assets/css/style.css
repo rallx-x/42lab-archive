@@ -2630,3 +2630,16 @@ html.dlg-lock{overflow:hidden}
 .tech-gift-tx small{font-size:11px;color:var(--sub)}
 .tech-gift-state{font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
 @media(max-width:750px){.tech-gift-list{grid-template-columns:minmax(0,1fr)}}
+/* v1.9.27 테크 트리 재료 합계 */
+.tech-total{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tech-total-label{font-size:12.5px;font-weight:800;margin-right:4px}
+.tech-total .fy-cost{display:flex;flex-wrap:wrap;gap:6px}
+.tech-total-note{flex-basis:100%;font-size:11.5px;color:var(--sub)}
+.tech-row-name{display:flex;flex-direction:column;gap:2px}
+.tech-row-sum{font-size:11px;font-weight:600;color:var(--sub);letter-spacing:0}
+.tech-cls-sum{display:block;font-size:10.5px;font-weight:600;color:var(--sub)}
+.tech-ea-cls{flex-wrap:wrap}
+.tech-pop-total{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin:4px 0 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.tech-pop-total b{font-size:12.5px}
+.tech-pop-total .fy-cost{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:750px){.tech-row-name{flex-direction:row;align-items:baseline;gap:8px}}

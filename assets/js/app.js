@@ -2145,6 +2145,7 @@ function techDetail(b,D){
  openInfo({title:b.name,items:[]});const body=$('#infoBody');const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');
  const top=el('div','tech-pop-top');top.append(itemIcon('oasis/'+b.icon,'tech-pop-ic'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv','최대 Lv.'+b.levels.length));top.append(tt);body.append(top);
  if(b.long||b.intro)body.append(el('p','tech-pop-desc',cleanTags(b.long||b.intro)));
+ if(b.levels.length>1){const t=techSum([b]);if(Object.keys(t).length){const r=el('div','tech-pop-total');r.append(el('b','',L('전체 강화 비용')+' (Lv.1 → '+b.levels.length+')'),techCostChips(t,D));body.append(r)}}
  const tb=el('div','tech-pop-levels');
  const empty=!(b.ew||[]).length&&b.levels.every(l=>!Object.keys(l.cost||{}).length&&!(l.fx||[]).length&&!(l.effect||[]).length&&!(l.need||[]).length);
  if(empty){body.append(el('p','tech-pop-none','최대 Lv.'+b.levels.length+' · 단계별 재료 · 수치는 아직 게임 데이터에서 찾지 못했어요.'));return}
@@ -2157,6 +2158,9 @@ function techDetail(b,D){
   if(!m.childElementCount)m.append(el('span','tech-pop-none','-'));
   r.append(m);tb.append(r)}
  body.append(tb)}
+// v1.9.27 테크 트리 재료 합계: 칸(Lv.1 → 최대) · 줄(섹터) · 직군 열 · 탭 전체
+const techSum=bs=>{const t={};for(const b of bs)for(const l of b.levels)for(const [k,v] of Object.entries(l.cost||{}))t[k]=(t[k]||0)+v;return t};
+function techCostChips(t,D,cls='fy-cost'){const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');const w=el('div',cls);for(const [i,n] of Object.entries(t)){const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',D.items?.[i]?.[0]||i),el('span','item-chip-n','×'+fmt(n)));w.append(c)}return w}
 function techGift(b,D){openInfo({title:b.name,items:[]});const body=$('#infoBody');
  const top=el('div','tech-pop-top');const bx=el('span','tech-gift-box big');bx.append(el('span','','🎁'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv',L('미개방')+' → '+L('수령함')));top.append(bx,tt);body.append(top);
  if(b.intro)body.append(el('p','tech-pop-desc',cleanTags(b.intro)));
@@ -2175,11 +2179,13 @@ async function showTech({push=true,cat=null}={}){
  const strat=S.filter(b=>b.id<3000),ea=S.filter(b=>b.id>=3000);
  for(const [k,n,c] of [['strat','전략테크',strat.length],['ea','전자대항',ea.filter(b=>b.levels.length>1).length]]){const b=el('button','cat-tab wr-tab'+(k===techTab?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showTech({cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
- host.append(el('p','tech-lead',techTab==='strat'?'섹터마다 한 줄 · 선은 「앞 칸 Lv.1 필요」. 칸을 누르면 단계별 재료 · 효과 · 조건이 나와요.':'직업별 강화 나무 · 샘플 변수로 강화해요. 🎁 는 조건을 채우면 받는 보상 상자(방정식 확장 피드백)예요. 칸을 누르면 자세히 볼 수 있어요.'));
+ host.append(el('p','tech-lead',techTab==='strat'?'섹터마다 한 줄 · 선은 「앞 칸 Lv.1 필요」. 칸을 누르면 단계별 재료 · 효과 · 조건이 나와요.':'직군별 강화 나무 · 샘플 변수로 강화해요. 칸을 누르면 레벨별 효과 · 비용이 나와요. 보상 상자(방정식 확장 피드백)는 맨 아래에 따로 모았어요.'));
+ {const bs=techTab==='strat'?strat:ea.filter(b=>b.levels.length>1);const t=techSum(bs);const box=el('div','tech-total');box.append(el('span','tech-total-label',L(techTab==='strat'?'전략테크 전체 필요 재료':'전자대항 전체 필요 재료')),techCostChips(t,D));
+  if(techTab==='ea'){const miss=bs.filter(b=>b.levels.some(l=>!Object.keys(l.cost||{}).length)).length;if(miss)box.append(el('span','tech-total-note',L('수위 칸 비용은 아직 데이터가 없어요.')))}host.append(box)}
  const node=(b,cls='')=>{const n=el('button','tech-node'+cls);n.type='button';n.title=b.name;n.append(itemIcon('oasis/'+b.icon,'tech-ic'),el('span','tech-name',b.name),el('span','tech-max','Lv.'+b.levels.length));n.dataset.id=b.id;n.onclick=()=>techDetail(b,D);return n};
  if(techTab==='strat'){
   const wrap=el('div','tech-strat');const grid=el('div','tech-grid');wrap.append(grid);
-  for(let r=1;r<=7;r++){grid.append(el('div','tech-row-name',L(TECH_ROWS[r-1]||'')));
+  for(let r=1;r<=7;r++){{const rn=el('div','tech-row-name');rn.append(el('span','',L(TECH_ROWS[r-1]||'')));const rb=strat.filter(b=>Math.floor(b.id/10)===200+r);const bp=techSum(rb)['1500'];if(bp)rn.append(el('small','tech-row-sum',L('청사진')+' '+bp));grid.append(rn)}
    for(let c=1;c<=5;c++){const b=byId.get(2000+r*10+c);const cell=el('div','tech-cell');if(b)cell.append(node(b));grid.append(cell)}}
   host.append(wrap);
   // 선: 「이름」 Lv.N 조건 → 앞 칸에서 이 칸으로
@@ -2194,7 +2200,8 @@ async function showTech({push=true,cat=null}={}){
   // 게임과 같이: 5갈래(수위 · 사수 · 전사 · 해결사 · 치료사) 열, 줄마다 그 직군 열에 칸, 🎁 수령함은 조건 칸의 열에
   const colOf=b=>{const c=b.ew?.[0]?.cls;if(c)return c;const k=Object.entries(TECH_CLS).find(([,n])=>b.name.endsWith('-'+n));return k?+k[0]:0};
   const wrap=el('div','tech-ea');const hd=el('div','tech-ea-head');
-  for(let c=1;c<=5;c++){const h=el('div','tech-ea-cls');const ci=el('span','dc-ic career');ci.style.setProperty('--ci','url(/assets/img/class/career_'+c+'.png)');h.append(ci,el('span','',L(TECH_CLS[c])));hd.append(h)}
+  const eaCol=c=>ea.filter(b=>b.levels.length>1&&(b.ew?.[0]?.cls===c));
+  for(let c=1;c<=5;c++){const h=el('div','tech-ea-cls');const ci=el('span','dc-ic career');ci.style.setProperty('--ci','url(/assets/img/class/career_'+c+'.png)');h.append(ci,el('span','',L(TECH_CLS[c])));{const t=techSum(eaCol(c));const v=Object.values(t).reduce((a,x)=>a+x,0);h.append(el('small','tech-cls-sum',v?v.toLocaleString(window.UI_LOCALE||'ko-KR'):'-'))}hd.append(h)}
   wrap.append(hd);const grid=el('div','tech-ea-grid');wrap.append(grid);
   let gr=0;const rowsOf=[];const gifts=[];
   for(let r=1;r<=22;r++){const row=S.filter(b=>Math.floor(b.id/10)===300+r).sort((a,b)=>a.id-b.id);if(!row.length)continue;gr++;const ids=[];
