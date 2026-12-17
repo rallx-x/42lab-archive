@@ -1944,3 +1944,24 @@ body.is-landing #library .hero{grid-template-columns:1fr;justify-items:center}
 body.is-landing .home-hero{width:min(980px,100%)}
 body.is-landing .home-hero-search{max-width:720px}
 body.is-landing .home-hero{width:min(1100px,100%)}
+/* v1.9.7 머리줄 알약 메뉴 */
+.top-nav{display:none}
+@media(min-width:1000px){
+ .top-nav{display:flex;gap:2px;margin:0 auto;padding:4px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+ .top-nav-btn{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;color:var(--sub)}
+ .top-nav-btn:hover{color:var(--ink)}
+ .top-nav-btn.on{background:var(--ink);color:var(--panel)}
+ .top .tools{margin-left:0}
+ .top #crumb{display:none}
+}
+/* 홈: 머리줄을 배경 위에 투명하게 */
+body.is-landing .top{background:linear-gradient(180deg,#0d141ccc,#0d141c00);border-bottom-color:transparent;box-shadow:none;position:fixed;left:0;right:0}
+body.is-landing .top .brand,body.is-landing .top .brand strong{color:#fff}
+body.is-landing .top .brand-over{color:#c9d0d8}
+body.is-landing .top .icon-btn,body.is-landing #menuBtn{background:#0d141c80;border-color:#ffffff33;color:#fff}
+body.is-landing .top-nav{background:#0d141c80;border-color:#ffffff2e}
+body.is-landing .top-nav-btn{color:#c9d0d8}
+body.is-landing .top-nav-btn.on{background:#fff;color:#111}
+body.is-landing #library{padding-top:76px}
+body.is-landing #library .hero{margin-top:-124px;padding-top:110px}
+@media(max-width:600px){body.is-landing #library{padding-top:58px}body.is-landing #library .hero{margin-top:-78px;padding-top:80px}}

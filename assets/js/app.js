@@ -2924,4 +2924,16 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const upd=()=>{let r={};try{r=parseRoute()}catch(e){}const home=(!r.type||r.type==='home')&&!r.category;const t=(cr.textContent||'').trim();
   document.title=home||!t||/ARCHIVE$/.test(t)?'42LAB DB':'42LAB DB: '+t};
  new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);upd()})();
+
+// v1.9.7 머리줄 가운데 알약 메뉴 (CBCRR 식): 홈 · 스토리 · 인형 · 자료실 · 게임 — 지금 화면 표시 (팬 툴은 나중에)
+(function topNav(){const top=document.querySelector('.top');if(!top)return;
+ const GROUP={home:'home',chapter:'story',episode:'story',dorm:'story',dolls:'dolls',doll:'dolls',archive:'archive',records:'archive',record:'archive',tips:'archive',items:'archive',item:'archive',
+  game:'game',grow:'game',oasis:'game',algos:'game',functions:'game',effects:'game',commander:'game',achieve:'game',mile:'game',fairy:'game'};
+ const nav=el('nav','top-nav');nav.setAttribute('aria-label',L('바로가기'));
+ const items=[['home','홈',()=>showHome(null)],['story','스토리',()=>showHome('all')],['dolls','인형 기록',()=>showDolls()],['archive','자료실',()=>showArchive()],['game','게임',()=>showGame()]];
+ const btns={};for(const [k,n,go] of items){const b=el('button','top-nav-btn',n);b.type='button';b.onclick=()=>{$('#search').value='';go()};btns[k]=b;nav.append(b)}
+ const tools=top.querySelector('.tools');top.insertBefore(nav,tools);
+ const upd=()=>{let r={};try{r=parseRoute()}catch(e){}let g=GROUP[r.type]||'home';if(r.type==='home'&&r.category)g='story';
+  for(const k in btns){btns[k].classList.toggle('on',k===g);if(k===g)btns[k].setAttribute('aria-current','page');else btns[k].removeAttribute('aria-current')}};
+ const cr=$('#crumb');if(cr)new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);addEventListener('popstate',upd);upd()})();
 })();
