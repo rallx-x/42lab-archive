@@ -2277,3 +2277,5 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 /* v1.9.22 First Light: 어두운 바탕(남색) + 밝은 강조(복숭아) — 사용자 요청 */
 body.sky03{--bg:#151A2C;--panel:#1E263E;--ink:#FFFFFF;--sub:#B9BAC0;--line:#4D4969;--bubble:#2E395F;--mono:#403F5D;--accent:#FFD3A5;--accent-text:#FFD3A5;--prof-bubble:#443D50;--prof-mono:#5E4C5C;--logo:#E8E8EA;--hex-sh:rgba(0,0,0,.55)}
 body.sky03 .shell,body.sky03 .reader{color-scheme:dark}
+/* v1.9.22 Golden Hour 살짝 톤업 (사용자 선택) */
+body.sky07{--bg:#F8DA94;--panel:#FCEDCB;--line:#F2C9A0;--bubble:#F9E0B8;--mono:#F6D3AD;--prof-bubble:#F1DCC0;--prof-mono:#EBCDB5}
