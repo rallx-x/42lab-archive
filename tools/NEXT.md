@@ -363,3 +363,9 @@
 - 파일: 42lab-ult.pages.dev 에 같은 이름의 .mp4(H.264, crf 26, faststart, 소리 없음)를 webm 옆에 같이 올려야 함
   - 변환: `ffmpeg -i X.webm -an -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart X.mp4`
   - ultskill1093 은 원래 사이트에 없음 (webm 도 없음)
+
+## ✅ 테크 트리 (2026-12-18, 브랜치 · 배포 전)
+- 기믹 > 「테크 트리」 (#tech/strat · #tech/ea). 오아시스 건축의 「섹터 건물」 탭은 없애고 안내 줄만 (#oasis/sector → 테크 트리)
+- 전략테크: 7줄(섹터) × 5칸, 선 = need 의 「이름」 Lv.N
+- 전자대항: 22줄(3칸 / 2칸 번갈아, 마지막 5칸 전방위 강화) + 🎁 방정식 확장 피드백(조건 = need)
+- 빠진 데이터: 전자대항 단계별 비용 · 수치(대부분 빈칸), 전략테크 fx 수치 일부(vals 의 logic 22 만 있음) → oasis_building / 효과 표에서 더 뽑아야 함 (사용자 configs 필요)
