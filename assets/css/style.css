@@ -2251,3 +2251,7 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 @media (prefers-reduced-motion:reduce){.view-in{animation:none}html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root){animation:none}}
 /* v1.9.17 인형 기록 카드 이름: 20px 고정 (사용자 요청) */
 .dtile-name span{font-size:20px!important}
+/* v1.9.18 궁극기 영상 (스킬 > 궁극기 펼침 칸) */
+.skill-cut{position:relative;margin-top:10px;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;max-width:640px}
+.skill-cut video{display:block;width:100%;height:100%;object-fit:cover}
+.skill-cut-btn{position:absolute;right:8px;bottom:8px;padding:4px 10px;border-radius:999px;border:1px solid #ffffff40;background:#0008;color:#fff;font-size:12px;backdrop-filter:blur(6px)}

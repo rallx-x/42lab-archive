@@ -2554,7 +2554,9 @@ function skillPanel(p){
    for(let i=1;i<=max;i++){const b=el('button','skill-lv-btn'+(i===lv?' on':''),i===max?'MAX':String(i));b.type='button';b.onclick=e=>{e.stopPropagation();lv=i;skillLv=i===max?'max':String(i);set('skillLv',skillLv);drawMeta();fill()};lvbar.append(b)}
    const det=el('p','skill-detail');skillText(det,skillDetail(sk,lv));
    panel.append(lvbar,det);
-   if(sk.cut){/* 궁극기 컷씬: 영상 변환 후 연결 */}
+   if(sk.cut){const box=el('div','skill-cut');const v=document.createElement('video');v.src=(window.ULT_BASE||'https://42lab-ult.pages.dev/')+sk.cut+'.webm';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='metadata';v.setAttribute('aria-label','궁극기 영상');
+    const pb=el('button','skill-cut-btn');pb.type='button';const lab=()=>{pb.textContent=v.paused?'▶ 재생':'❚❚ 멈춤'};pb.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause();lab()};v.onplay=v.onpause=lab;lab();
+    v.onerror=()=>box.remove();box.append(v,pb);panel.append(box)}
   };
   head.onclick=()=>{const on=!row.classList.contains('open');row.classList.toggle('open',on);head.setAttribute('aria-expanded',String(on));if(on)fill()};
   row.append(head,panel);box.append(row);
