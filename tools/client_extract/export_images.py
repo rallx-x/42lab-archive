@@ -4,6 +4,7 @@
 - 번들 앞머리(0 바이트 8개)는 알아서 처리 → 「앞머리 고친 사본」 필요 없음
 - 저장 자리 = 번들 경로 그대로:  <out>\\res\\character\\sueyoi\\lpic_sueyoi\\lpic_sueyoi.png
   (CN 과 KR 은 번들 경로가 같음 → --roots 에서 뒤에 쓴 폴더(KR)가 같은 자리를 덮어씀 = 중국 심의 그림을 KR 로 교체)
+- KR 의 「_ko_kr」 번들(예 lpic_florence_april_ko_kr.ab)은 이름에서 _ko_kr 을 빼고 CN 같은 자리에 덮어씀
 - 그림 종류: Sprite(아틀라스에서 잘린 아이콘) · Texture2D(원본 판)
 - 결과 목록: <out>\\_export_log.csv (번들 · 그림 이름 · 어느 폴더에서 왔는지 · 크기)
 
@@ -15,7 +16,7 @@
   · --include 를 빼면 전부 (fx · 모델 텍스처까지라 아주 큼)
   · 중간에 끊겼으면 같은 명령에 --resume 을 붙이면 이미 뽑은 번들은 건너뜀 (첫 폴더(CN)만)
 """
-import argparse, os, sys, glob, csv
+import argparse, os, sys, glob, csv, re
 import UnityPy
 
 
@@ -50,6 +51,7 @@ def main():
         n = 0
         for i, f in enumerate(sorted(files), 1):
             rel = os.path.relpath(f, root)[:-3]          # 확장자 .ab 뺀 번들 경로
+            rel = re.sub(r'_ko_kr$', '', rel, flags=re.I)   # KR 의 한국판 번들(lpic_x_ko_kr.ab)은 CN 의 같은 번들(lpic_x.ab) 자리로 → 덮어씀
             dest_dir = os.path.join(a.out, rel)
             if a.resume and ri == 0 and os.path.isdir(dest_dir):
                 continue
