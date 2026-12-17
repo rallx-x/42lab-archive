@@ -2212,3 +2212,8 @@ body.is-search #library .toolbar{margin-top:8px}
 @media(max-width:600px){#reader .avatar,#reader .avatar-spacer{width:calc(var(--fs) * 3);height:calc(var(--fs) * 3)}#reader .avatar-spacer{height:0}}
 .dtile-name span{font-size:clamp(10px,calc(8.4cqw * var(--fsk,1)),22px)}
 #reader .scene{font-size:calc(var(--fs) * .85)}
+/* v1.9.14 어두운 테마: 고른 탭 알약을 흰 판 대신 비치는 유리로 (눈부심 · 시선 분산 줄임) */
+body.dark .top-nav-pill,body.dim .top-nav-pill,body.is-landing .top-nav-pill,body.dark .pnav-pill,body.dim .pnav-pill{background:linear-gradient(180deg,#ffffff2e,#ffffff14)!important;box-shadow:inset 0 0 0 1px #ffffff30,inset 0 1px 0 #ffffff40,0 4px 14px #0000004d!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.dark .top-nav-pill::after,body.dim .top-nav-pill::after,body.is-landing .top-nav-pill::after,body.dark .pnav-pill::after,body.dim .pnav-pill::after{background:linear-gradient(#ffffff22,#ffffff00)}
+body.dark .top-nav-btn.on,body.dim .top-nav-btn.on,body.is-landing .top-nav-btn.on{color:#fff!important}
+body.dark .pnav .cat-tab.selected,body.dim .pnav .cat-tab.selected,body.dark .pnav .cat-tab[aria-selected="true"],body.dim .pnav .cat-tab[aria-selected="true"]{color:#fff!important}
