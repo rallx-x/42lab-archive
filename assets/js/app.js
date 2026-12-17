@@ -1847,7 +1847,7 @@ function renderEffects(){
  const all=fxData.effects||[],cats=[['all','전체'],...(fxData.cats||[])];
  if(!cats.some(([k])=>k===fxCat))fxCat='all';
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / EFFECTS'),el('h2','','효과 사전'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));host.append(techLink('섹터 버프(전략테크 · 전자대항)는 테크 트리에서 볼 수 있어요.','strat'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','효과 분류');
  // v1.9.23 두 줄: 1줄 = 전체 · 색(초록 · 빨강 · 주황), 2줄 = 출처(고유 · 필드 · 프로토콜 · 탐색 · 던전 · 워체스)
  const tabs2=el('div','wr-tabs');tabs2.setAttribute('role','tablist');tabs2.setAttribute('aria-label','효과 출처');const FX_ROW1=new Set(['all','green','red','orange']);
@@ -1999,7 +1999,7 @@ async function showGrowth({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await Promise.all([loadGrowth(),loadDollIndex(),loadFairy(),loadEffects().catch(()=>null),loadStats().catch(()=>null),loadArma().catch(()=>null),window.siteReady?.catch(()=>{})])}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));host.append(techLink('직군별 능력치 보너스(전자대항)는 테크 트리에서 볼 수 있어요.','ea'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n] of [['doll','인형'],['sprite','성령']]){const b=el('button','cat-tab wr-tab'+(k===growTab?' selected':''),n);b.type='button';b.onclick=()=>showGrowth({cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
@@ -2133,6 +2133,8 @@ async function showOasis({push=true,cat=null}={}){
  si.oninput=draw;draw();
 }
 
+// v1.9.26 테크 트리 바로 가기 (본 자리는 기믹, 육성 · 효과 사전에서도 이어 줌)
+function techLink(text,cat){const n=el('button','oa-tech-note');n.type='button';n.append(el('span','',L(text)),ic('right'));n.onclick=()=>showTech({cat});return n}
 // ---------- v1.9.25 테크 트리: 섹터 건물의 탐색 버프 (게임 「전략테크」 · 「전자대항」, data/<언어>/oasis.json 의 sector 2xxx · 3xxx) ----------
 let techTab=get('techTab','strat');
 const TECH_CLS={1:'수위',2:'사수',3:'전사',4:'해결사',5:'치료사'};
