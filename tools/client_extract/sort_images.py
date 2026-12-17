@@ -7,9 +7,11 @@
 같은 이름이 여러 번들에 있으면 → 폴더별 번들 경로 규칙(RULES)으로 고르고, 그래도 여럿이면 가장 큰 그림을 쓰고
   collisions.csv 에 후보를 전부 적음 (눈으로 확인할 것). 못 찾은 것은 missing.txt.
 
+번들 폴더 여러 개 (앞쪽 우선): --bundles "KR폴더;CN폴더" → 같은 그림이 둘 다 있으면 KR 것을 씀
+  (중국판은 심의로 바뀐 그림이 있음 · KR 에 없는 그림만 CN 에서)
 사용 (PC, 파이썬 + UnityPy):
   pip install UnityPy pillow
-  python sort_images.py --bundles "D:\\pnc-ref\\00_raw\\cn\\data\\files\\bundles" --manifest cdn_manifest.json --out "D:\\pnc-ref\\04_assets\\cdn_new" --only pnc-item
+  python sort_images.py --bundles "D:\\pnc-ref\\00_raw\\kr\\files\\<번들 폴더>;D:\\pnc-ref\\00_raw\\cn\\data\\files\\bundles" --manifest cdn_manifest.json --out "D:\\pnc-ref\\04_assets\\cdn_new" --only pnc-item
   (처음 한 번 색인을 만들면 index.json 으로 저장 → 다음부터 --index index.json 으로 빨라짐)
 주의: 손봐야 하는 그림(스킬 아이콘 여백 · 알고리즘 아이콘 크기 · 무장각인 판 조각 · 일러스트 1600 축소)은 여기서 하지 않음 → 뽑은 뒤 따로
 """
@@ -40,10 +42,10 @@ def load(path):
     return UnityPy.load(raw)
 
 
-def build_index(root):
+def build_index(roots):
     idx = {}
-    files = glob.glob(os.path.join(root, '**', '*.ab'), recursive=True)
-    for i, f in enumerate(files, 1):
+    files = [(r, ri, f) for ri, r in enumerate(roots) for f in glob.glob(os.path.join(r, '**', '*.ab'), recursive=True)]
+    for i, (root, ri, f) in enumerate(files, 1):
         try:
             env = load(f)
         except Exception:
@@ -61,13 +63,15 @@ def build_index(root):
                     w, h = d.m_Width, d.m_Height
             except Exception:
                 continue
-            idx.setdefault(name, []).append({'bundle': rel, 'type': o.type.name, 'path_id': o.path_id, 'w': w, 'h': h})
+            idx.setdefault(name, []).append({'root': ri, 'bundle': rel, 'type': o.type.name, 'path_id': o.path_id, 'w': w, 'h': h})
         if i % 200 == 0:
             print('색인', i, '/', len(files), file=sys.stderr)
     return idx
 
 
 def pick(cands, folder):
+    top = min(c.get('root', 0) for c in cands)          # 앞쪽 번들 폴더(KR) 우선
+    cands = [c for c in cands if c.get('root', 0) == top]
     if len(cands) == 1:
         return cands[0], False
     words = RULES.get(folder, [])
@@ -90,10 +94,11 @@ def main():
     ap.add_argument('--only', default='')
     ap.add_argument('--index', default='')
     a = ap.parse_args()
+    roots = [r for r in a.bundles.split(';') if r]
     if a.index and os.path.exists(a.index):
         idx = json.load(open(a.index, encoding='utf-8'))
     else:
-        idx = build_index(a.bundles)
+        idx = build_index(roots)
         json.dump(idx, open(a.index or os.path.join(a.out, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     man = json.load(open(a.manifest, encoding='utf-8'))
     cache = {}
@@ -113,11 +118,11 @@ def main():
                 miss.append(p); continue
             c, amb = pick(cands, folder.split('/')[0])
             if amb:
-                coll.append([p, c['bundle']] + [x['bundle'] + ' (%dx%d)' % (x['w'], x['h']) for x in cands])
+                coll.append([p, ['KR', 'CN', '3'][c.get('root', 0)] + ':' + c['bundle']] + [['KR', 'CN', '3'][x.get('root', 0)] + ':' + x['bundle'] + ' (%dx%d)' % (x['w'], x['h']) for x in cands])
             dest = os.path.join(outdir, *p.split('/'))
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             try:
-                env = cache.get(c['bundle']) or load(os.path.join(a.bundles, c['bundle']))
+                env = cache.get(c['bundle']) or load(os.path.join(roots[c.get('root', 0)], c['bundle']))
                 cache = {c['bundle']: env}
                 obj = next(o for o in env.objects if o.path_id == c['path_id'])
                 im = obj.read().image
