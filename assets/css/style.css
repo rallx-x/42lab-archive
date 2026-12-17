@@ -2240,3 +2240,7 @@ body.sky01 .shell,body.sky01 .reader,body.sky02 .shell,body.sky02 .reader,body.s
 .sky-options .sky-sw{height:18px;border-radius:5px;display:flex;overflow:hidden}
 .sky-options .sky-sw i{flex:1}
 .sky-options small{opacity:.65;font-size:10px}
+/* v1.9.16 성급별 옆 띠 색 (게임: 1성 하늘 · 2성 보라 · 3성 주황) */
+.dtile.r1 .dtile-bar{background:#4fb6ea}
+.dtile.r2 .dtile-bar{background:#a46ee6}
+.dtile.r3 .dtile-bar{background:#f7931e}

@@ -1443,7 +1443,7 @@ function toggleFav(d){const k=String(d.heroId);favDolls.has(k)?favDolls.delete(k
 const isCollab=d=>CO_ORDER.some(l=>l.indexOf(d.company)===5);
 function dollTile(d){
  const fav=isFav(d);
- const b=el('div','dtile'+(fav?' fav':''));b.dataset.key=d.voiceKey;b.tabIndex=0;b.setAttribute('role','link');b.setAttribute('aria-label',d.name);
+ const b=el('div','dtile r'+(d.stars||0)+(fav?' fav':''));b.dataset.key=d.voiceKey;b.tabIndex=0;b.setAttribute('role','link');b.setAttribute('aria-label',d.name);
  const art=el('div','dtile-art');const u=npicURL(d);
  if(u){const im=el('img');im.src=u;im.alt='';im.loading='lazy';im.decoding='async';im.onerror=()=>{const f=dollFace(d);if(f&&im.src!==f){im.src=f;art.classList.add('face')}else im.remove()};art.append(im)}
  const cls=el('span','dtile-cls');if(d.career){cls.style.setProperty('--ci','url(/assets/img/class/career_'+d.career+'.png)');cls.title=dollIndex?.careers?.[d.career]||''}
