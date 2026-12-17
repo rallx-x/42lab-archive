@@ -2414,3 +2414,10 @@ html,body{overflow-x:clip}
  #dollView .item-list>.item-card{padding:10px 4px 8px}
  #dollView .item-list>.item-card .item-name{font-size:12px}
 }
+/* v1.9.25 테마 창: 맨 위 「시스템」 큰 단추 + 12칸(라이트 · 다크 · 하늘 10) — PC 4칸 · 폰 3칸 */
+.theme-system{display:block}
+.theme-system>button{width:100%}
+.sky-options{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+.sky-options button{min-width:0;overflow:hidden}
+.sky-options button{overflow-wrap:anywhere}
+@media(max-width:750px){.sky-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}}

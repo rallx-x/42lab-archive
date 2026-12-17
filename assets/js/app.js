@@ -22,7 +22,7 @@ const BRIGHT=['light','dim','dark',...SKY.map(x=>x[0])];const MAIN_THEME='sky10'
 // 시스템 = 지금 한국 시간(KST)의 하늘
 function skyNow(){const d=new Date(Date.now()+9*3600e3);const m=d.getUTCHours()*60+d.getUTCMinutes();let id='sky10';for(const [k,,t] of SKY){const [h,mm]=t.split(':').map(Number);if(m>=h*60+mm)id=k}return id}
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
-function brightnessMode(){const b=get('brightness',null);if(b&&b!=='custom')return b;const t=get('theme',null);return BRIGHT.includes(t)?t:MAIN_THEME}
+function brightnessMode(){const b=get('brightness',null);if(b==='dim')return 'dark';/* v1.9.25 딤은 뺌 → 다크로 */if(b&&b!=='custom')return b;const t=get('theme',null);return t==='dim'?'dark':BRIGHT.includes(t)?t:MAIN_THEME}
 const currentTheme=()=>{let m=brightnessMode();if(m==='system')m=skyNow();return THEME_BASE[m]?THEME_BASE[m]+' '+m:m};
 setInterval(()=>{if(brightnessMode()==='system'&&!document.body.classList.contains(skyNow()))applySettings()},60e3);
 // 글꼴 (2026-10-30, 기록 175): 고딕 · 명조는 화면 언어에 맞는 Noto 글꼴을 구글 폰트에서 불러오고, 기본은 기기에 있는 글꼴
