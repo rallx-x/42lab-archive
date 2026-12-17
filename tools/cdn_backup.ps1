@@ -1,4 +1,4 @@
-<#
+﻿<#
 Cloudflare 그림 · 소리 저장소 통째로 내려받기 (2026-12-12)
 42LAB 이 쓰는 저장소(pnc-item · 42lab-illust · 42lab-voice · 42lab-bgm)를 tools/cdn_manifest.json 목록대로 받아
   <Out>\<저장소 이름>\…  에 같은 구조로 저장. 이미 있는 파일은 건너뜀 (중간에 끊겨도 다시 돌리면 이어서 받음).
