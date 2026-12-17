@@ -61,7 +61,14 @@ for stem, keys in sorted(by_portrait.items()):
     if not cands:
         lost.append((stem, keys[:4]))
         continue
-    best = max(cands, key=lambda k: lines.get(k, 0))
+    # 42LAB: 기본 모습 우선 — <프사>_avg > <프사>(기본 스킨 그림) > 나머지 중 대사 많은 것
+    #        (예: sol_avg 가 없으면 다른 스킨 sol_b2_avg 대신 기본 그림 sol)
+    if stem + '_avg' in have:
+        best = stem + '_avg'
+    elif stem in have:
+        best = stem
+    else:
+        best = max(cands, key=lambda k: lines.get(k, 0))
     targets[stem] = best
     total = sum(lines.get(k, 0) for k in keys)
     nm = names[best].most_common(1)[0][0] if names[best] else next((k for k in keys if not k.endswith('_avg')), stem)

@@ -6,7 +6,7 @@ const CFG = {
   USAGE: './usage.json',          // make_targets.py 의 usage.json [{pic, src, name, units}]
   FACES: './faces.json',          // faces.py 의 기록 {프사: [x, y, 한 변, 방식, 스탠딩]}  ('card' 방식이면 카드 표시)
   FIX: './face_fix.json',         // 이미 고친 값 (있으면 불러옴)
-  KEY: 'portraitKit.faceFix',     // 브라우저 저장 이름 (사이트마다 다르게)
+  KEY: 'portraitKit.faceFix.v2',  // v2: 기본 모습으로 원본을 바꾼 뒤 (예전 값은 face_fix.json 에서 불러옴)     // 브라우저 저장 이름 (사이트마다 다르게)
 };
 // ─────────────────────────────────────────────────────────
 (() => {
