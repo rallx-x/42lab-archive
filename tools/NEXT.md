@@ -183,3 +183,9 @@
   · skill/ 스킬 아이콘 여백 · 크기 맞춤 / 알고리즘 아이콘 크기 정리 / arma/ 무장각인 판 조각 합치기 / fx · xy 색 · 크기
   · 42lab-illust web/ = 2048 원본을 1600 으로 줄인 것 (pnc-dps 위치 값이 이 크기 기준)
 - 순서: 뽑기 → 위 목록과 이름 대조(빠진 것 · 남는 것 목록) → 손볼 것 처리 → 올리기 → 42LAB 화면 확인 → 이상하면 Rollback
+
+## 나중에: 3D 모델 · Live2D 보기 (2026-12-17, 사용자 「잘 알아보고」)
+- 먼저 알아볼 것: 선본(MICA) 팬 창작 가이드라인 · Live2D Cubism SDK for Web 라이선스(Cubism Core 는 Live2D사 소유, 소규모 · 비영리 조건 확인) · 원본 파일 내려받기는 막기 · 비영리 유지
+- L2D: 클라이언트 l2d 번들(예 res/character/<스킨>/l2d/<이름>.ab) → 모델 · 텍스처 · 모션 → 웹 뷰어(Cubism Web SDK 또는 pixi-live2d-display)
+- 3D: model_* · dmodel_* 번들 → glTF(.glb)로 변환 · 크기 줄이기 → three.js 뷰어 (빌드 없이 붙일 수 있는지)
+- 휴대폰 성능 · 데이터: 누를 때만 불러오기 (PV 처럼)
