@@ -18,7 +18,7 @@ const dataPath=p=>'./data/'+dataLang()+'/'+p;
 document.documentElement.lang=dataLang();
 // v0.9.1 밝기: 시스템(기본) · 라이트 · 딤 · 다크. 시스템이면 기기 설정을 계속 따라간다.
 const SKY=[['sky01','Astronomical Dawn','04:30',['0B1026','1B2350','3A3F7A','6E5A93']],['sky02','Blue Hour','05:45',['1E2A5A','3E5A9A','8FA6CF','D7C3D3']],['sky03','First Light','06:30',['4B5E9C','A58CB8','F2A7A0','FFD3A5']],['sky04','Morning Haze','07:30',['8FB8E0','BFD6EC','E8EEF3','F7EFE2']],['sky05','High Noon','10:30',['2D7FD3','5FA4E8','A9CFF3','E9F4FD']],['sky06','Afternoon Gold','14:30',['6FA3D8','B9C9D9','EBD7B1','F6C58A']],['sky07','Golden Hour','17:00',['F2C14E','F29A4A','E8644C','A63D55']],['sky08','Sunset Fire','18:10',['2B1B4A','8A2F5E','E8554A','FFB45E']],['sky09','Dusk Violet','18:40',['141B3D','3D2C6B','8C4F8E','E58A86']],['sky10','Midnight','20:30',['04060F','0A1024','14213F','22355E']]];
-const BRIGHT=['light','dim','dark',...SKY.map(x=>x[0])];const MAIN_THEME='sky10';const THEME_BASE={sky01:'dark',sky02:'dark',sky03:'light',sky04:'light',sky05:'light',sky06:'light',sky07:'light',sky08:'dark',sky09:'dark',sky10:'dark'};
+const BRIGHT=['light','dim','dark',...SKY.map(x=>x[0])];const MAIN_THEME='sky10';const THEME_BASE={sky01:'dark',sky02:'dark',sky03:'dark',sky04:'light',sky05:'light',sky06:'light',sky07:'light',sky08:'dark',sky09:'dark',sky10:'dark'};
 // 시스템 = 지금 한국 시간(KST)의 하늘
 function skyNow(){const d=new Date(Date.now()+9*3600e3);const m=d.getUTCHours()*60+d.getUTCMinutes();let id='sky10';for(const [k,,t] of SKY){const [h,mm]=t.split(':').map(Number);if(m>=h*60+mm)id=k}return id}
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
