@@ -17,7 +17,7 @@ const dataLang=()=>readyLangs.includes(uiLang())?uiLang():'ko';
 const dataPath=p=>'./data/'+dataLang()+'/'+p;
 document.documentElement.lang=dataLang();
 // v0.9.1 밝기: 시스템(기본) · 라이트 · 딤 · 다크. 시스템이면 기기 설정을 계속 따라간다.
-const BRIGHT=['light','dim','dark','sky02'];const MAIN_THEME='sky02';const THEME_BASE={sky02:'dark'};
+const BRIGHT=['light','dim','dark','sky10'];const MAIN_THEME='sky10';const THEME_BASE={sky10:'dark'};
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 function brightnessMode(){const b=get('brightness',null);if(b&&b!=='custom')return b;const t=get('theme',null);return BRIGHT.includes(t)?t:MAIN_THEME}
 const currentTheme=()=>{const m=brightnessMode();return m==='system'?(osDark()?'dark':'light'):THEME_BASE[m]?THEME_BASE[m]+' '+m:m};

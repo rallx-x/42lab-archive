@@ -2145,12 +2145,16 @@ body.is-landing:not(.top-solid) .top-nav-pill{background:linear-gradient(180deg,
 .dl-dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);margin:0}
 @media(max-width:750px){.dl-dock{bottom:10px;width:calc(100vw - 20px)}.dl-dock .dl-panel{position:absolute;left:0;right:0;bottom:calc(100% + 10px)}}
 body.is-landing:not(.top-solid) .brand-logo{background:#e9ecf0}
-/* v1.9.9 메인 테마 = 02 Blue Hour (하늘 팔레트 #1E2A5A · #3E5A9A · #8FA6CF · #D7C3D3). 홈 첫 화면 덮개 색도 이 하늘로 */
+/* v1.9.9 메인 테마 = 10 Midnight (하늘 팔레트 #04060F · #0A1024 · #14213F · #22355E): 어두운 방에서 기록을 찾는데 모니터만 푸르게 빛나는 느낌 */
 :root{--hero:13 20 28}
-body.sky02{--bg:#1E2A5A;--panel:#2E3966;--ink:#FFFFFF;--sub:#B7BBCA;--line:#5C648E;--bubble:#334375;--mono:#4E5782;--accent:#8FA6CF;--accent-text:#8FA6CF;--prof-bubble:#3D4A76;--prof-mono:#495783;--logo:#E8EAEE;--hex-sh:rgba(0,0,0,.55);--hero:20 29 64}
-body.sky02.is-landing #library .hero::before{background:radial-gradient(ellipse at 50% 42%,rgb(30 42 90 / .55) 0%,rgb(20 29 64 / .82) 60%,rgb(20 29 64 / .95) 100%),linear-gradient(0deg,var(--bg),transparent 22%),linear-gradient(180deg,rgb(62 90 154 / .25),transparent 40%,rgb(215 195 211 / .12))}
-body.sky02.is-landing #library .hero.pv-on::before{background:radial-gradient(ellipse at 50% 42%,rgb(30 42 90 / .35) 0%,rgb(20 29 64 / .7) 65%,rgb(20 29 64 / .9) 100%),linear-gradient(0deg,var(--bg),transparent 22%)}
-body.sky02 .home-hero-chip:hover,body.sky02 .home-hero-search:focus-within{border-color:#8FA6CF}
+body.sky10{--bg:#04060F;--panel:#0A1024;--ink:#FFFFFF;--sub:#9AA6BF;--line:#1E2C50;--bubble:#111C3A;--mono:#14213F;--accent:#5E7FC5;--accent-text:#7F9BD6;--prof-bubble:#1B2D5A;--prof-mono:#22355E;--logo:#DDE5F5;--hex-sh:rgba(0,0,0,.6);--hero:4 6 15;
+ background:radial-gradient(ellipse 80% 55% at 50% -8%,rgb(34 53 94 / .45),transparent 70%) fixed,var(--bg)}
+body.sky10 .shell,body.sky10 .reader{color-scheme:dark}
+body.sky10.is-landing #library .hero::before{background:radial-gradient(ellipse at 50% 40%,rgb(34 53 94 / .35) 0%,rgb(4 6 15 / .82) 62%,rgb(4 6 15 / .96) 100%),linear-gradient(0deg,var(--bg),transparent 22%)}
+body.sky10.is-landing #library .hero.pv-on::before{background:radial-gradient(ellipse at 50% 40%,rgb(34 53 94 / .2) 0%,rgb(4 6 15 / .68) 65%,rgb(4 6 15 / .92) 100%),linear-gradient(0deg,var(--bg),transparent 22%)}
+body.sky10 .home-hero-search{box-shadow:0 0 0 1px rgb(94 127 197 / .25),0 0 28px rgb(64 99 176 / .25)}
+body.sky10 .home-hero-chip:hover,body.sky10 .home-hero-search:focus-within{border-color:#5E7FC5}
+body.sky10 .home-hero-logo strong{text-shadow:0 0 24px rgb(94 127 197 / .55)}
 /* 버그 단추와 겹치지 않게: 맨 위로 단추는 버그 단추 위 */
 .to-top{right:18px!important;bottom:76px!important}
 @media(max-width:750px){.to-top{right:12px!important;bottom:60px!important}}
