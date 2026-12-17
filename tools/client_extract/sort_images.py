@@ -29,6 +29,7 @@ RULES = {
     'fn': ['exploration', 'chip'],
     'commander': ['commander'],
     'fairy': ['fairy'],
+    'npic': ['character_npic'],                                 # 인형 카드 세로 그림 256×512 (_rectify = 중국 심의판, 안 씀)
     'oasis': ['oasis'],
     '': ['itemicon', 'commonicon', 'item', 'common', 'icon'],   # pnc-item 맨 위 (아이템 · 가구 · 알고리즘 등)
     'full': ['character'], 'web': ['character'],                # 42lab-illust (lpic_*)
