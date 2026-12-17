@@ -24,7 +24,9 @@ function skyNow(){const d=new Date(Date.now()+9*3600e3);const m=d.getUTCHours()*
 const osDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 function brightnessMode(){const b=get('brightness',null);if(b==='dim')return 'dark';/* v1.9.25 딤은 뺌 → 다크로 */if(b&&b!=='custom')return b;const t=get('theme',null);return t==='dim'?'dark':BRIGHT.includes(t)?t:MAIN_THEME}
 const currentTheme=()=>{let m=brightnessMode();if(m==='system')m=skyNow();return THEME_BASE[m]?THEME_BASE[m]+' '+m:m};
-setInterval(()=>{if(brightnessMode()==='system'&&!document.body.classList.contains(skyNow()))applySettings()},60e3);
+// v1.9.25 시간대 테마가 바뀔 때: 색이 몇 초에 걸쳐 천천히 섞이며 바뀜 (번쩍임 없이 · 광과민성 배려, 화면은 계속 쓸 수 있음)
+const themeXfade=fn=>{const h=document.documentElement;if(!CSS.registerProperty){fn();return}h.classList.add('theme-xfade');requestAnimationFrame(()=>{fn();clearTimeout(themeXfade.t);themeXfade.t=setTimeout(()=>h.classList.remove('theme-xfade'),4200)})};
+setInterval(()=>{if(brightnessMode()==='system'&&!document.body.classList.contains(skyNow()))themeXfade(applySettings)},60e3);
 // 글꼴 (2026-10-30, 기록 175): 고딕 · 명조는 화면 언어에 맞는 Noto 글꼴을 구글 폰트에서 불러오고, 기본은 기기에 있는 글꼴
 const FONT_FAMS={sans:{ko:'Noto Sans KR',en:'Noto Sans KR',ja:'Noto Sans JP',tw:'Noto Sans TC',zh:'Noto Sans SC'},serif:{ko:'Noto Serif KR',en:'Noto Serif KR',ja:'Noto Serif JP',tw:'Noto Serif TC',zh:'Noto Serif SC'}};
 const SYS_FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","Yu Gothic","Microsoft JhengHei","Microsoft YaHei",sans-serif';
@@ -1231,7 +1233,7 @@ $('#settingsBtn').onclick=()=>{selectPage('root');renderQuick();renderLang();set
 $('#nickname').onchange=e=>{set('nickname',e.target.value.trim()||'교수');if(data&&current)openEpisode(current,{push:false})};
 document.querySelectorAll('[data-brightness]').forEach(b=>b.onclick=()=>{const v=b.dataset.brightness;if(v==='system')set('brightness','system');else setTheme(v);applySettings();renderQuick()});
 document.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{set('cgMode',b.dataset.cg);renderQuick()});
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(brightnessMode()==='system')applySettings()})}catch(e){}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(brightnessMode()==='system')themeXfade(applySettings)})}catch(e){}
 document.querySelectorAll('[data-reading]').forEach(b=>b.onclick=()=>{set('readingMode',b.dataset.reading);applySettings();renderQuick()});
 $('#viewMode').value=viewMode;$('#viewMode').onchange=e=>{viewMode=e.target.value;set('viewMode',viewMode);openFolderId=null;drawLibrary()};$('#search').oninput=()=>{openFolderId=null;let q=$('#search').value.trim().toLowerCase();drawLibrary()};
 // Site notices (공지·업데이트·제보·저작권·개인정보) come from data/ko/site_info.json.
@@ -2133,18 +2135,20 @@ async function showOasis({push=true,cat=null}={}){
 
 // ---------- v1.9.25 테크 트리: 섹터 건물의 탐색 버프 (게임 「전략테크」 · 「전자대항」, data/<언어>/oasis.json 의 sector 2xxx · 3xxx) ----------
 let techTab=get('techTab','strat');
+const TECH_CLS={1:'수위',2:'사수',3:'전사',4:'해결사',5:'치료사'};
 const TECH_ROWS=['로숨','키클롭스','헬리오스','에니그마','피에리데스','코플리','무플레반'];
 function techDetail(b,D){
  openInfo({title:b.name,items:[]});const body=$('#infoBody');const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');
  const top=el('div','tech-pop-top');top.append(itemIcon('oasis/'+b.icon,'tech-pop-ic'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv','최대 Lv.'+b.levels.length));top.append(tt);body.append(top);
  if(b.long||b.intro)body.append(el('p','tech-pop-desc',cleanTags(b.long||b.intro)));
  const tb=el('div','tech-pop-levels');
- const empty=b.levels.every(l=>!Object.keys(l.cost||{}).length&&!(l.fx||[]).length&&!(l.effect||[]).length&&!(l.need||[]).length);
+ const empty=!(b.ew||[]).length&&b.levels.every(l=>!Object.keys(l.cost||{}).length&&!(l.fx||[]).length&&!(l.effect||[]).length&&!(l.need||[]).length);
  if(empty){body.append(el('p','tech-pop-none','최대 Lv.'+b.levels.length+' · 단계별 재료 · 수치는 아직 게임 데이터에서 찾지 못했어요.'));return}
  for(const l of b.levels){const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n','Lv.'+l.lv));const m=el('div','tech-pop-body');
   const cost=Object.entries(l.cost||{});if(cost.length){const w=el('div','fy-cost');for(const [i,n] of cost){const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',D.items?.[i]?.[0]||i),el('span','item-chip-n','×'+fmt(n)));w.append(c)}m.append(w)}
   for(const [a,v] of l.fx||[]){const f=el('div','oa-fx-row');f.append(el('span','',a),el('b','',v));m.append(f)}
   for(const e of l.effect||[])m.append(el('div','oa-eff',cleanTags(e)));
+  for(const e of b.ew||[]){const v=e.v[l.lv-1];if(v==null)continue;const f=el('div','oa-fx-row');f.append(el('span','',L(TECH_CLS[e.cls]||'')+' '+e.attr),el('b','','+'+(e.pct?(v/10)+'%':fmt(v))));m.append(f)}
   if(l.need?.length){const nw=el('div','oa-needs');for(const x of l.need)nw.append(el('span','oa-need',x));m.append(nw)}
   if(!m.childElementCount)m.append(el('span','tech-pop-none','-'));
   r.append(m);tb.append(r)}
@@ -2178,14 +2182,29 @@ async function showTech({push=true,cat=null}={}){
     const pth=document.createElementNS('http://www.w3.org/2000/svg','path');pth.setAttribute('d','M'+x1+' '+y1+' V'+ym+' H'+x2+' V'+y2);svg.append(pth)}};
   requestAnimationFrame(draw);addEventListener('resize',draw);
  }else{
-  const box=el('div','tech-ea');
-  for(let r=1;r<=22;r++){const row=S.filter(b=>Math.floor(b.id/10)===300+r).sort((a,b)=>a.id-b.id);if(!row.length)continue;
-   const main=row.filter(b=>b.levels.length>1),gifts=row.filter(b=>b.levels.length<=1);
-   const line=el('div','tech-ea-row'+(main.length===2?' two':'')+(main.length===5?' five':'')+(!main.length?' gifts-only':''));
-   const ns=el('div','tech-ea-nodes');for(const b of main)ns.append(node(b));line.append(ns);
-   if(gifts.length){const g=el('div','tech-ea-gifts');for(const b of gifts){const n=el('button','tech-gift');n.type='button';n.title=b.name+' — '+(b.levels[0]?.need||[]).join(' · ');n.append(el('span','','🎁'));const nd=(b.levels[0]?.need||[])[0];if(nd)n.append(el('small','',nd.replace(/[「」]/g,'')));n.onclick=()=>techDetail(b,D);g.append(n)}line.append(g)}
-   box.append(line)}
-  host.append(box)}
+  // 게임과 같이: 5갈래(수위 · 사수 · 전사 · 해결사 · 치료사) 열, 줄마다 그 직군 열에 칸, 🎁 수령함은 조건 칸의 열에
+  const colOf=b=>{const c=b.ew?.[0]?.cls;if(c)return c;const k=Object.entries(TECH_CLS).find(([,n])=>b.name.endsWith('-'+n));return k?+k[0]:0};
+  const wrap=el('div','tech-ea');const hd=el('div','tech-ea-head');
+  for(let c=1;c<=5;c++){const h=el('div','tech-ea-cls');const ci=el('span','dc-ic career');ci.style.setProperty('--ci','url(/assets/img/class/career_'+c+'.png)');h.append(ci,el('span','',L(TECH_CLS[c])));hd.append(h)}
+  wrap.append(hd);const grid=el('div','tech-ea-grid');wrap.append(grid);
+  let gr=0;const rowsOf=[];
+  for(let r=1;r<=22;r++){const row=S.filter(b=>Math.floor(b.id/10)===300+r).sort((a,b)=>a.id-b.id);if(!row.length)continue;gr++;const ids=[];
+   for(const b of row){let c;const gift=b.levels.length<=1&&/피드백|Feedback|フィードバック|回饋|反馈/i.test(b.name+b.intro)||b.levels.length<=1;
+    if(gift){const nd=(b.levels[0]?.need||[])[0]||'';const m=nd.match(/「(.+?)」/);const src=m&&byName.get(m[1]);c=src?colOf(src):((b.id%10)-4);
+     const n=el('button','tech-gift');n.type='button';n.title=b.name+(nd?' — '+nd:'');n.append(el('span','tech-gift-ic','🎁'),el('span','tech-gift-t',L('수령함')));n.onclick=()=>techDetail(b,D);n.style.gridRow=gr;n.style.gridColumn=Math.min(5,Math.max(1,c));grid.append(n)}
+    else{c=colOf(b)||((b.id%10));const n=node(b);n.style.gridRow=gr;n.style.gridColumn=Math.min(5,Math.max(1,c));grid.append(n);ids.push(b.id)}}
+   rowsOf.push(ids)}
+  host.append(wrap);
+  // 선: 위 줄 칸들 → 가로 막대 → 아래 줄 칸들 (게임 화면처럼 ㄱ자 연결)
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('tech-lines');grid.prepend(svg);
+  const draw=()=>{if(!grid.isConnected){removeEventListener('resize',draw);return}const R=grid.getBoundingClientRect();svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);svg.replaceChildren();
+   const P=id=>{const e=grid.querySelector('[data-id="'+id+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2-R.left,t:r.top-R.top,b:r.bottom-R.top}};
+   const line=d=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);svg.append(p)};
+   for(let i=0;i+1<rowsOf.length;i++){const A=rowsOf[i].map(P).filter(Boolean),B=rowsOf[i+1].map(P).filter(Boolean);if(!A.length||!B.length)continue;
+    const y=(Math.max(...A.map(a=>a.b))+Math.min(...B.map(b=>b.t)))/2;const xs=[...A,...B].map(p=>p.x);
+    line('M'+Math.min(...xs)+' '+y+' H'+Math.max(...xs));for(const a of A)line('M'+a.x+' '+a.b+' V'+y);for(const b of B)line('M'+b.x+' '+y+' V'+b.t)}};
+  requestAnimationFrame(draw);addEventListener('resize',draw);
+ }
 }
 // ---------- v1.8.7 업적 · 클라우드 이정표 (data/<언어>/progress.json ← tools/client_extract/progress.py) ----------
 let progData=null,achCat=get('achCat',''),mileCat=get('mileCat','');

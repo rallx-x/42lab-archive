@@ -2468,7 +2468,7 @@ html,body{overflow-x:clip}
 .tech-ea-gifts{display:flex;flex-direction:column;gap:6px}
 .tech-gift{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--sub);font-size:11.5px;text-align:left;cursor:pointer}
 .tech-gift:hover{border-color:var(--accent);color:var(--ink)}
-.tech-gift span{font-size:16px}
+.tech-gift .tech-gift-ic{font-size:20px}
 .tech-pop-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .tech-pop-top .tech-pop-ic{width:64px;height:64px}
 .tech-pop-top strong{display:block;font-size:18px}
@@ -2550,3 +2550,30 @@ html,body{overflow-x:clip}
  .fy-prod-name{font-size:12.5px}
  .fy-prod[open]{grid-column:1/-1}
 }
+/* v1.9.25 시간대 테마 교차: 색 변수를 「색」으로 등록 → 배경 그라데이션까지 4초 동안 부드럽게 섞임 (자동으로 바뀔 때만) */
+@property --bg{syntax:'<color>';inherits:true;initial-value:#f4f5f6}
+@property --panel{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#252b33}
+@property --sub{syntax:'<color>';inherits:true;initial-value:#7e8792}
+@property --line{syntax:'<color>';inherits:true;initial-value:#e3e6e9}
+@property --bubble{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --accent{syntax:'<color>';inherits:true;initial-value:#f08a24}
+html.theme-xfade body{transition:--bg 4s ease-in-out,--panel 4s ease-in-out,--ink 4s ease-in-out,--sub 4s ease-in-out,--line 4s ease-in-out,--bubble 4s ease-in-out,--accent 4s ease-in-out,background-color 4s ease-in-out,color 4s ease-in-out}
+/* v1.9.25 전자대항: 5갈래 직군 열 */
+.tech-ea{max-width:940px;margin:0 auto}
+.tech-ea-head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:sticky;top:64px;z-index:3;padding:8px 0;margin-bottom:10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tech-ea-cls{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:13px}
+.tech-ea-cls .dc-ic{width:20px;height:20px}
+.tech-ea-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 12px;align-items:stretch}
+.tech-ea-grid>.tech-node,.tech-ea-grid>.tech-gift{position:relative;z-index:1}
+.tech-gift{flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 4px;background:color-mix(in srgb,#d9a441 14%,var(--panel));border-color:color-mix(in srgb,#d9a441 45%,var(--line))}
+.tech-gift-ic{font-size:22px}
+.tech-gift-t{font-size:11.5px;font-weight:700;color:var(--ink)}
+@media(max-width:750px){
+ .tech-ea-head{gap:4px;top:56px}
+ .tech-ea-cls{flex-direction:column;gap:2px;font-size:10.5px}
+ .tech-ea-grid{gap:22px 4px}
+ .tech-gift-ic{font-size:18px}
+ .tech-gift-t{font-size:10px}
+}
+.tech-ea-cls .dc-ic{display:inline-block;background:currentColor;-webkit-mask:var(--ci) center/contain no-repeat;mask:var(--ci) center/contain no-repeat}
