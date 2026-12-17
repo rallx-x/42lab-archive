@@ -11,7 +11,7 @@ ap.add_argument('--targets', required=True)
 a = ap.parse_args()
 if not (os.path.exists(a.fix) and os.path.exists(a.faces)):
     raise SystemExit(0)
-fix = json.load(open(a.fix, encoding='utf-8-sig'))
+fix = json.loads(open(a.fix, encoding='utf-8-sig').read().strip() or '{}')
 old = json.load(open(a.faces, encoding='utf-8'))
 new = json.load(open(a.targets, encoding='utf-8'))
 gone = [k for k in list(fix) if k in old and len(old[k]) > 4 and k in new and old[k][4] != new[k]]
