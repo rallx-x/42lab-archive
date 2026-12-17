@@ -2028,7 +2028,7 @@ async function showGrowth({push=true,cat=null}={}){
  draw();
 }
 // ---------- v1.8.8 오아시스 건축 (data/<언어>/oasis.json ← tools/client_extract/oasis.py): 건물 · 레벨별 재료 · 가공소 ----------
-let oasisData=null,oasisTab=get('oasisTab','oasis');
+let oasisData=null,oasisTab=get('oasisTab','oasis');let fyStage=+get('fyStage',0)||0;const fyClosed=new Set(get('fyClosed',[]));
 const loadOasis=()=>oasisData?Promise.resolve(oasisData):fetchJSON(dataPath('oasis.json')).then(d=>oasisData=d);
 // 오아시스 ⓘ: 레벨별 시설 효과 표 (게임 정보창의 i 와 같음)
 function openOasisLevels(b){
@@ -2063,13 +2063,37 @@ async function showOasis({push=true,cat=null}={}){
  const list=el('div','oa-list');host.append(list);
  const draw=()=>{const q=dnorm(si.value.trim());list.replaceChildren();
   if(oasisTab==='factory'){let n=0;
-   for(const f of D.factories){const os=D.orders.filter(o=>o.type===f.id&&(!q||dnorm(o.name).includes(q)||Object.keys(o.mats).some(i=>dnorm(iname(i)).includes(q))));if(!os.length)continue;n+=os.length;
-    const sec=el('section','fy-sec');const h=el('div','oa-fac-head');h.append(el('h3','',f.name+' · '+os.length));for(const x of f.need)h.append(el('span','oa-need',x));sec.append(h);
-    const g=el('div','pg-grid');for(const o of os){const c=el('div','pg-task oa-order');const top=el('div','oa-order-top');top.append(chip(o.out,o.num),el('span','oa-time',hm(o.time)));c.append(top);
-     if(Object.keys(o.mats).length){const m=el('div','oa-row');m.append(el('span','fy-label','재료'),chips(o.mats));c.append(m)}
-     if(o.need.length){const m=el('div','oa-row');m.append(el('span','fy-label','열림'));for(const x of o.need)m.append(el('span','oa-need',x));c.append(m)}
-     g.append(c)}
+   // v1.9.25 가공소: 생산 라인별 접기 · 개방 조건 필터(진행도까지 열린 것) · 칸 = 생산품, 누르면 레시피
+   const stg=x=>{const m=String(x).match(/(\d+)-(\d+)/);return m?(+m[1])*1000+(+m[2]):0};
+   const keyOf=o=>Math.max(0,...(o.need||[]).map(stg));
+   const stages=[...new Set(D.orders.map(o=>keyOf(o)).filter(Boolean))].sort((x,y)=>x-y);
+   const fbar=el('div','fy-filter');fbar.append(el('span','fy-filter-label',L('개방 조건')));const fsel=el('select','fy-filter-sel');
+   fsel.append(new Option(L('전체'),'0'));for(const k of stages)fsel.append(new Option(L('메인 스토리 '+Math.floor(k/1000)+'-'+(k%1000)+'까지'),String(k)));
+   fsel.value=String(fyStage);fsel.onchange=()=>{fyStage=+fsel.value;set('fyStage',fyStage);draw()};
+   const allB=el('button','fy-all');allB.type='button';
+   fbar.append(fsel,allB);list.append(fbar);
+   const recs=[];
+   const lineIcon=el('img','fy-line-img');lineIcon.alt='';lineIcon.src='./assets/img/oasis/OasisBuliding_104.webp';
+   for(const f of D.factories){const os=D.orders.filter(o=>o.type===f.id&&(!fyStage||keyOf(o)<=fyStage)&&(!q||dnorm(o.name).includes(q)||dnorm(iname(o.out)).includes(q)||Object.keys(o.mats).some(i=>dnorm(iname(i)).includes(q))));if(!os.length)continue;n+=os.length;
+    const sec=el('details','fy-line');sec.open=!fyClosed.has(f.id);sec.ontoggle=()=>{sec.open?fyClosed.delete(f.id):fyClosed.add(f.id);set('fyClosed',[...fyClosed])};
+    const sm=el('summary','fy-line-head');const im=lineIcon.cloneNode();sm.append(im);const tt=el('div','fy-line-title');tt.append(el('strong','',f.name),el('span','fy-line-n',L('생산품 '+os.length+'개')));sm.append(tt);
+    const nd=el('div','fy-line-need');for(const x of f.need)nd.append(el('span','oa-need',x));sm.append(nd,ic('right','fy-chev'));sec.append(sm);
+    const g=el('div','fy-prod-grid');
+    for(const o of os){const c=el('details','fy-prod');recs.push(c);
+     const top=el('summary','fy-prod-top');const art=el('span','fy-prod-art');art.append(itemIcon(D.items?.[o.out]?.[1]||'','fy-prod-ic'));art.append(el('b','fy-prod-num','×'+fmt(o.num)));
+     const meta=el('span','fy-prod-meta');meta.append(el('strong','fy-prod-name',iname(o.out)));const tm=el('span','fy-prod-time');tm.append(ic('hourglass'),el('span','',hm(o.time)));meta.append(tm);
+     const bar=el('span','fy-prod-bar');bar.append(el('i',''));
+     top.append(art,meta,bar);c.append(top);
+     const rc=el('div','fy-recipe');
+     const flow=el('div','fy-flow');const ins=el('div','fy-flow-in');
+     if(Object.keys(o.mats).length){for(const [i,k] of Object.entries(o.mats))ins.append(chip(i,k))}else ins.append(el('span','fy-free',L('재료 없음')));
+     const out=el('div','fy-flow-out');out.append(chip(o.out,o.num));flow.append(ins,el('span','fy-flow-arrow','→'),out);rc.append(flow);
+     const info=el('div','fy-recipe-info');info.append(el('span','',L('생산 시간')+' '+hm(o.time)));for(const x of o.need)info.append(el('span','oa-need',x));rc.append(info);
+     c.append(rc);g.append(c)}
     sec.append(g);list.append(sec)}
+   const sync=()=>{const op=recs.length&&recs.every(r=>r.open);allB.textContent=L(op?'레시피 모두 접기':'레시피 모두 펼치기');allB.onclick=()=>{recs.forEach(r=>r.open=!op);sync()}};
+   recs.forEach(r=>r.addEventListener('toggle',sync));sync();
+   if(!n)list.append(el('p','doll-empty',L('조건에 맞는 생산품이 없어요.')));
    count.textContent=n+'개';return}
   // 같은 건물을 여러 개 지을 수 있는 경우(재료 · 효과가 같고 건설 조건만 다름) → 한 칸 + 「N개 건설 가능」
   const sig=b=>b.kind+'|'+b.name+'|'+JSON.stringify(b.levels.map(l=>[l.cost,l.fx,l.effect]));
