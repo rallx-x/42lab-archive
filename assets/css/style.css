@@ -2267,3 +2267,6 @@ html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root
 @media (prefers-reduced-motion:reduce){.ult-zoom{animation:none}}
 .skill-cut-btn,.hero-pv-btn{display:inline-flex;align-items:center;gap:6px}
 .skill-cut-btn .ic,.hero-pv-btn .ic{font-size:12px}
+/* v1.9.21 묶음 메뉴 안 탭(시계 기록 · 로딩 팁 / 기믹 / 육성 / 업적)도 유리 알약 */
+.grp-switch.pnav{margin:-6px 0 14px}
+.grp-switch.pnav .grp-tab.on{cursor:default}
