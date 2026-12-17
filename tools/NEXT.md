@@ -356,3 +356,10 @@
 - 인형 목록: 한 줄 3명 · 아래 막대 2줄로 얇게(필터는 그림만) · 메뉴 열면 막대 숨김 · 벌레 단추는 막대 위로
 - 아이템 아이콘 칸 폰에서 한 줄 3개
 - 남은 것: 홈 첫 화면 로고 치우침은 iPhone 13 화면에선 안 보임 → 사용자 폰에서 다시 확인
+
+## 궁극기 영상 아이폰 대응 (2026-12-17)
+- 증상: 아이폰에서 궁극기 영상 칸이 사라짐. 구형 사파리가 webm(VP9)을 못 틀어서 onerror → 칸 삭제
+- 코드: `ULT_EXT` = 브라우저가 webm(vp9)을 틀 수 있으면 'webm', 아니면 'mp4'
+- 파일: 42lab-ult.pages.dev 에 같은 이름의 .mp4(H.264, crf 26, faststart, 소리 없음)를 webm 옆에 같이 올려야 함
+  - 변환: `ffmpeg -i X.webm -an -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -movflags +faststart X.mp4`
+  - ultskill1093 은 원래 사이트에 없음 (webm 도 없음)
