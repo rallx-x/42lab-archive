@@ -1850,3 +1850,62 @@ div.wr-card.fx-card,div.wr-card.algo-card{background:var(--panel);border:1px sol
 @media(max-width:480px){.top .brand{min-width:0;flex:0 1 auto;overflow:hidden}.top .brand>*{min-width:0}.top .brand strong,.top .brand-over,.top .brand-under{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.top .tools{flex:none;margin-left:auto}}
 .notice-feedback{margin:0 0 10px;padding:10px 14px}.notice-feedback small{display:block}
 .footer-mail{margin-top:2px}
+.home-grid.no-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:750px){.home-grid.no-side{grid-template-columns:1fr}}
+.grp-switch{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
+.grp-tab{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.grp-tab.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);cursor:default}
+.oa-copies{margin:8px 0 4px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12px}
+.oa-copies-n{display:block;color:var(--accent);font-size:13px;margin-bottom:4px}
+.oa-copy-list{margin:0;padding-left:20px;color:var(--sub);line-height:1.7}
+.oa-copy-free{color:var(--sub)}
+.oa-card:has(details[open]){grid-column:1/-1}
+/* v1.9.6 오아시스 건물 카드 — 게임 정보창 모양 */
+.oa-grid{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+.oa-info{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;align-items:start}
+.oa-art{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#3b6b74,#1d3a40 60%,#15292d);display:grid;place-items:center}
+.oa-art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.oa-art .oa-art-ic.item-ic{position:absolute;left:8px;top:8px;width:30px;height:30px;background:none}
+.oa-art.no-art .oa-art-ic.item-ic{position:static;width:86px;height:86px;opacity:.9}
+.oa-art-ic img{width:100%;height:100%;object-fit:contain}
+.oa-art-badge{position:absolute;right:6px;top:8px;display:flex;align-items:center;border-radius:4px;overflow:hidden;font-size:11px}
+.oa-art-badge span{background:#000a;color:#fff;padding:2px 7px}.oa-art-badge b{background:#fff;color:#222;padding:2px 8px}
+.oa-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.oa-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.oa-head .oa-name{font-size:24px;font-weight:900;line-height:1.15}
+.oa-head .oa-en{display:block;font-size:13px;letter-spacing:.02em;color:var(--sub);font-family:var(--mono-font,inherit);text-transform:uppercase}
+.oa-maxlv{display:flex;flex-direction:column;align-items:center;line-height:1;flex:none}
+.oa-maxlv b{font-size:34px;font-weight:300;letter-spacing:-.04em}
+.oa-maxlv span{font-size:9px;font-weight:800;background:var(--ink);color:var(--panel);padding:1px 4px;margin-top:2px}
+.oa-fx-label{font-size:12px;color:var(--sub);margin-top:6px}
+.oa-fx.oa-fx-big{background:#2b2b2b;color:#f1f1f1;border-radius:3px;padding:2px 12px;min-width:0}
+.oa-fx.oa-fx-big .oa-fx-row{font-size:13px;padding:7px 0}
+.oa-long{font-style:italic;color:var(--sub);font-size:13px;line-height:1.7;margin:8px 0 0}
+@media(max-width:600px){.oa-grid{grid-template-columns:1fr}.oa-info{grid-template-columns:110px minmax(0,1fr);gap:10px}.oa-head .oa-name{font-size:19px}.oa-maxlv b{font-size:26px}}
+.oa-fx-label{display:flex;justify-content:space-between;align-items:center}
+.oa-info-btn{width:22px;height:22px;border-radius:50%;padding:0;display:grid;place-items:center;font:italic 800 13px/1 Georgia,serif;background:var(--ink);color:var(--panel);border:0}
+.oa-info-btn:hover{background:var(--accent)}
+.oa-lv-wrap{max-height:60vh;overflow:auto}
+.oa-lv-table th{position:sticky;top:0;background:var(--panel);z-index:1}
+.oa-lv-table td,.oa-lv-table th{text-align:center;white-space:nowrap}
+.oa-lv-table td.oa-lv-eff{white-space:normal;text-align:left;min-width:180px}
+.oa-lv-table tr.oa-lv-max td{background:color-mix(in srgb,var(--accent) 28%,transparent);font-weight:700}
+.oa-art-img{object-position:56% 50%}
+/* v1.9.6 첫 화면 PV */
+.hero .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .5s}
+.hero.pv-on .hero-video{opacity:1}
+.hero.pv-on::before{background:linear-gradient(90deg,#0d141cd9 0%,#0d141c99 34%,#0d141c33 62%,transparent 100%),linear-gradient(0deg,#0d141c80,transparent 45%)}
+.hero-pv-btn{position:absolute;left:18px;bottom:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff40;background:#0d141cb3;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hero-pv-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hero-pv-ic{font-size:10px;width:12px;text-align:center}
+.hero-pv-credit{position:absolute;right:14px;top:10px;z-index:2;font-size:9px;letter-spacing:.08em;color:#ffffff70;opacity:0;transition:opacity .4s}
+.hero.pv-on .hero-pv-credit{opacity:1}
+.intro-lock,.intro-lock body{overflow:hidden}
+.intro-ov{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:#000;overflow:hidden;transition:top .75s cubic-bezier(.7,0,.2,1),left .75s cubic-bezier(.7,0,.2,1),width .75s cubic-bezier(.7,0,.2,1),height .75s cubic-bezier(.7,0,.2,1),border-radius .75s,opacity .45s}
+.intro-ov.gone{opacity:0}
+.intro-video{width:100%;height:100%;object-fit:cover}
+.intro-ov .hero-pv-credit{opacity:1;top:auto;bottom:14px}
+.intro-skip{position:absolute;right:20px;top:20px;border:1px solid #ffffff55;background:#0008;color:#fff;border-radius:999px;padding:7px 16px;font-size:13px}
+.intro-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#ffffffcc;font-size:12px;letter-spacing:.2em;animation:introHint 1.6s ease-in-out infinite}
+@keyframes introHint{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+.intro-ov.closing .intro-skip,.intro-ov.closing .intro-hint{opacity:0}
+@media(max-width:750px){.hero-pv-btn{left:12px;bottom:10px}}

@@ -348,38 +348,7 @@
    },
    "email": "rallentandox.x@gmail.com"
   },
-  "otherSites": [
-   {
-    "name": "뉴럴 클라우드 계산기",
-    "desc": "人形のステータス・ダメージを計算する",
-    "url": "https://pnc-dps.pages.dev/app/"
-   },
-   {
-    "name": "뉴럴 클라우드 명함 제작",
-    "desc": "ゲームの名刺を飾って保存する",
-    "url": "https://pnc-profilecard.pages.dev/"
-   },
-   {
-    "name": "뉴럴 클라우드 취향픽",
-    "desc": "人形の好み表を作る",
-    "url": "https://pnc-pick.pages.dev/"
-   },
-   {
-    "name": "뉴럴 클라우드 인형증",
-    "desc": "人形カードを作って保存する",
-    "url": "https://pnc-doll-card.pages.dev/"
-   },
-   {
-    "name": "보드게임 TCG 카드",
-    "desc": "ボードゲーム用のTCGカードを作って保存する",
-    "url": "https://pnc-tcg.pages.dev/"
-   },
-   {
-    "name": "보드게임 플레이어 말",
-    "desc": "ボードゲーム用のプレイヤー駒を作って保存する",
-    "url": "https://pnc-chess.pages.dev/"
-   }
-  ],
+  "otherSites": [],
   "bgmBase": "https://42lab-bgm.pages.dev/",
   "itemIconBase": "https://pnc-item.pages.dev/"
  },

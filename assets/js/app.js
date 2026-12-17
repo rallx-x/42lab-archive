@@ -335,10 +335,10 @@ const LANG_PATH={ko:'',ja:'ja/',en:'en/',tw:'tw/',zh:'zh/'};
 const SHARE_Q='?v=1';
 function shareURL(){const base=location.origin+location.pathname.replace(/(?:ja|en|tw|zh)\/$/,'').replace(/index\.html$/,'');return base+(LANG_PATH[uiLang()]||'')+SHARE_Q+location.hash}
 function toast(t){let e=$('#shareToast');if(!e){e=el('div','share-toast');e.id='shareToast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
-async function shareNow(title){const url=shareURL();const t=[title,'//:_42LAB-Archive'].filter(Boolean).join(' · ');
+async function shareNow(title){const url=shareURL();const t=[title,'42LAB DB'].filter(Boolean).join(' · ');
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast(L('링크를 복사했어요.'))}catch{prompt(L('이 링크를 복사하세요.'),url)}}
-function shareHash(hash,title){const base=location.origin+location.pathname.replace(/(?:ja|en|tw|zh)\/$/,'').replace(/index\.html$/,'');const url=base+(LANG_PATH[uiLang()]||'')+SHARE_Q+hash;const t=[title,'//:_42LAB-Archive'].filter(Boolean).join(' · ');
+function shareHash(hash,title){const base=location.origin+location.pathname.replace(/(?:ja|en|tw|zh)\/$/,'').replace(/index\.html$/,'');const url=base+(LANG_PATH[uiLang()]||'')+SHARE_Q+hash;const t=[title,'42LAB DB'].filter(Boolean).join(' · ');
  (async()=>{if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast(L('링크를 복사했어요.'))}catch{prompt(L('이 링크를 복사하세요.'),url)}})()}
 function linkBtn(hash,title){const b=el('button','item-link');b.type='button';b.title='링크 복사';b.setAttribute('aria-label','링크 복사');b.append(ic('share'));b.onclick=e=>{e.stopPropagation();shareHash(hash,title)};return b}
@@ -626,7 +626,7 @@ function renderLanding(host){
  for(const s of home.otherSites||[])chip(s.name+(s.url?'':' · 준비 중'),s.url||'');
  chips.append(el('span','home-chip-sep','│'));
  chip('피드백 폼',feedbackURL()||fb.form||'','primary');if(fb.email)chip(fb.email,'mailto:'+fb.email);
- ext.append(chips);host.append(ext);
+ ext.append(chips);if((home.otherSites||[]).length)host.append(ext);
  // 공지 (리스트)
  const notice=landingCard('home-notice','공지','menu');const list=el('div','notice-list');
  // v1.3 업데이트 공지는 가장 최신 하나만 목록에, 지난 것은 오른쪽 위 「이전 기록」에서
@@ -647,7 +647,7 @@ function renderLanding(host){
  for(const s of home.otherSites||[]){const a=el(s.url?'a':'div','home-link'+(s.url?'':' disabled'));if(s.url){a.href=s.url;a.target='_blank';a.rel='noopener'}a.append(el('strong','',s.name),el('small','',s.url?(s.desc||''):(s.desc?s.desc+' · ':'')+'준비 중'));sites.append(a)}
  if(!(home.otherSites||[]).length)sites.append(el('p','bm-empty','준비 중'));
  const other=landingCard('home-other','외부 URL');other.append(sites);side.append(other);
- wrap.append(notice,cal,side);host.append(wrap);
+ if((home.otherSites||[]).length)wrap.append(notice,cal,side);else{wrap.classList.add('no-side');wrap.append(notice,cal)}host.append(wrap);
 }
 function sortedNotices(){return (siteInfo?.notices||[]).map((n,i)=>[n,i]).sort(([a,i],[b,j])=>(b.pinned===true)-(a.pinned===true)||String(b.date||'').localeCompare(String(a.date||''))||i-j).map(([n])=>n)}
 function openNotice(n){openInfo({title:n.title,items:[{title:noticeDate(n),lines:n.lines||[]}]});if(n.popup){const box=el('div','popup-links');box.append(...feedbackLinks());$('#infoBody').append(box)}}
@@ -848,25 +848,29 @@ function renderArchiveMenu(){
  // v0.10.0 인형 기록
  const dollLink=el('button','archive-menu-link archive-menu-home archive-menu-dolls','인형 기록');dollLink.type='button';dollLink.onclick=()=>{closeArchiveMenu();$('#search').value='';showDolls()};host.append(dollLink);
  {const sec=el('button','archive-menu-section archive-menu-section-link','자료실');sec.type='button';sec.onclick=()=>{closeArchiveMenu();$('#search').value='';showArchive()};host.append(sec)}
- const recFill=box=>{const put=()=>{box.replaceChildren();for(const t of (wrData?.types||[]).filter(t=>t.id)){const n=(wrData.records||[]).filter(r=>r.type===t.id).length;if(!n)continue;const link=el('button','archive-menu-chapter',t.name);link.type='button';link.onclick=()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:String(t.id)})};box.append(link)}};
-  if(wrData)put();else loadRecords().then(put).catch(()=>{})};
- host.append(foldRow('시계 기록',()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:'0'})},recFill,'archive-menu-top'));
- // v1.8.2 자료실 칸마다 ▶ 펼치기 (세부 분류 바로가기). 데이터가 필요한 칸은 펼칠 때 불러옴
  const subLink=(box,name,go)=>{const link=el('button','archive-menu-chapter',name);link.type='button';link.onclick=()=>{closeArchiveMenu();$('#search').value='';go()};box.append(link)};
  const lazyFill=(load,put)=>box=>{const run=d=>{box.replaceChildren();put(box,d)};load().then(run).catch(()=>{})};
  const go=f=>()=>{closeArchiveMenu();$('#search').value='';f()};
- host.append(foldRow('로딩 팁',go(()=>showTips()),box=>{for(const [g,n] of TIP_GROUPS.filter(([g])=>g!=='all'))subLink(box,n,()=>showTips({cat:g}))},'archive-menu-top'));
+ const recFill=box=>{const put=()=>{box.replaceChildren();for(const t of (wrData?.types||[]).filter(t=>t.id)){const n=(wrData.records||[]).filter(r=>r.type===t.id).length;if(!n)continue;const link=el('button','archive-menu-chapter',t.name);link.type='button';link.onclick=()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:String(t.id)})};box.append(link)}};
+  if(wrData)put();else loadRecords().then(put).catch(()=>{})};
+ host.append(foldRow('시계 기록',()=>{closeArchiveMenu();$('#search').value='';showRecords({cat:'0'})},box=>{const recBox=el('div');box.append(recBox);recFill(recBox);box.append(foldRow('로딩 팁',go(()=>showTips()),b2=>{for(const [g,n] of TIP_GROUPS.filter(([g])=>g!=='all'))subLink(b2,n,()=>showTips({cat:g}))},'archive-menu-sub'))},'archive-menu-top'));
+ // v1.8.2 자료실 칸마다 ▶ 펼치기 (세부 분류 바로가기). 데이터가 필요한 칸은 펼칠 때 불러옴
  host.append(foldRow('아이템',go(()=>showItems()),box=>{for(const [pg,n] of ITEM_PAGES.filter(([pg])=>pg!==0))subLink(box,n,()=>showItems({cat:String(pg)}))},'archive-menu-top'));
- host.append(foldRow('알고리즘',go(()=>showAlgos()),lazyFill(loadAlgos,(box,d)=>{for(const [k,a] of Object.entries(d.areas||{}))if((d.sets||[]).some(x=>String(x.area)===k))subLink(box,a.name,()=>showAlgos({cat:k}))}),'archive-menu-top'));
- host.append(foldRow('함수',go(()=>showFunctions()),box=>{subLink(box,'대상별',()=>showFunctions({cat:'mark'}));subLink(box,'세트별',()=>showFunctions({cat:'tag'}))},'archive-menu-top'));
- host.append(foldRow('효과 사전',go(()=>showEffects()),lazyFill(loadEffects,(box,d)=>{for(const [k,n] of d.cats||[])subLink(box,n,()=>showEffects({cat:k}))}),'archive-menu-top'));
- host.append(foldRow('지휘 스킬',go(()=>showCommander()),lazyFill(loadCommander,(box,d)=>{for(const f of d.families||[])subLink(box,f.name,()=>{cmdFocus=f.key;showCommander()})}),'archive-menu-top'));
  // v1.8.5 큰 분류 「게임」: 육성(인형 · 성령) — 나중에 오아시스 건축 등
  {const sec=el('button','archive-menu-section archive-menu-section-link','게임');sec.type='button';sec.onclick=go(()=>showGame());host.append(sec)}
- host.append(foldRow('육성 · 계산기',go(()=>showGrowth()),box=>{subLink(box,'인형',()=>showGrowth({cat:'doll'}));subLink(box,'성령',()=>showGrowth({cat:'sprite'}))},'archive-menu-top'));
- host.append(foldRow('오아시스 건축',go(()=>showOasis()),box=>{subLink(box,'오아시스 건물',()=>showOasis({cat:'oasis'}));subLink(box,'섹터 건물',()=>showOasis({cat:'sector'}));subLink(box,'가공소',()=>showOasis({cat:'factory'}))},'archive-menu-top'));
- host.append(foldRow('업적',go(()=>showProgress('achieve')),lazyFill(loadProgress,(box,d)=>{for(const c of d.achievements||[])subLink(box,c.name,()=>showProgress('achieve',{cat:String(c.id)}));subLink(box,'업적 레벨',()=>showProgress('achieve',{cat:'level'}))}),'archive-menu-top'));
- host.append(foldRow('클라우드 이정표',go(()=>showProgress('mile')),lazyFill(loadProgress,(box,d)=>{for(const m of d.milestones||[])subLink(box,m.name,()=>showProgress('mile',{cat:String(m.id)}))}),'archive-menu-top'));
+ host.append(foldRow('육성 · 계산기',go(()=>showGrowth()),box=>{subLink(box,'인형',()=>showGrowth({cat:'doll'}));subLink(box,'성령',()=>showGrowth({cat:'sprite'}));
+  box.append(foldRow('오아시스 건축',go(()=>showOasis()),box=>{subLink(box,'오아시스 건물',()=>showOasis({cat:'oasis'}));subLink(box,'섹터 건물',()=>showOasis({cat:'sector'}));subLink(box,'가공소',()=>showOasis({cat:'factory'}))},'archive-menu-sub'));
+ },'archive-menu-top'));
+ host.append(foldRow('기믹',go(()=>showAlgos()),box=>{
+  box.append(foldRow('알고리즘',go(()=>showAlgos()),lazyFill(loadAlgos,(box,d)=>{for(const [k,a] of Object.entries(d.areas||{}))if((d.sets||[]).some(x=>String(x.area)===k))subLink(box,a.name,()=>showAlgos({cat:k}))}),'archive-menu-sub'));
+  box.append(foldRow('함수',go(()=>showFunctions()),box=>{subLink(box,'대상별',()=>showFunctions({cat:'mark'}));subLink(box,'세트별',()=>showFunctions({cat:'tag'}))},'archive-menu-sub'));
+  box.append(foldRow('효과 사전',go(()=>showEffects()),lazyFill(loadEffects,(box,d)=>{for(const [k,n] of d.cats||[])subLink(box,n,()=>showEffects({cat:k}))}),'archive-menu-sub'));
+  box.append(foldRow('지휘 스킬',go(()=>showCommander()),lazyFill(loadCommander,(box,d)=>{for(const f of d.families||[])subLink(box,f.name,()=>{cmdFocus=f.key;showCommander()})}),'archive-menu-sub'));
+ },'archive-menu-top'));
+ host.append(foldRow('업적 · 클라우드 이정표',go(()=>showProgress('achieve')),box=>{
+  box.append(foldRow('업적',go(()=>showProgress('achieve')),lazyFill(loadProgress,(box,d)=>{for(const c of d.achievements||[])subLink(box,c.name,()=>showProgress('achieve',{cat:String(c.id)}));subLink(box,'업적 레벨',()=>showProgress('achieve',{cat:'level'}))}),'archive-menu-sub'));
+  box.append(foldRow('클라우드 이정표',go(()=>showProgress('mile')),lazyFill(loadProgress,(box,d)=>{for(const m of d.milestones||[])subLink(box,m.name,()=>showProgress('mile',{cat:String(m.id)}))}),'archive-menu-sub'));
+ },'archive-menu-top'));
 }
 $('#menuBtn').onclick=()=>{const menu=$('#archiveMenu');if(!menu.classList.contains('open')){renderArchiveMenu();menu.classList.add('open');menu.removeAttribute('aria-hidden');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuBtn').classList.add('is-open')}else closeArchiveMenu()};
 $('#archiveMenuClose').onclick=closeArchiveMenu;
@@ -1222,7 +1226,7 @@ function openInfo(pg){
  for(const item of pg.items||[]){const box=el('section','info-item');if(item.title)box.append(el('h3','',item.title));(item.lines||[]).forEach(t=>box.append(el('p','',t)));body.append(box)}
  $('#infoDialog').showModal();
 }
-window.siteReady=fetchJSON(dataPath('site_info.json')).then(info=>{siteInfo=info;fillHeroTags();renderSettingsFeedback();maybeWelcome();maybePopup();initBgm();if(Array.isArray(info.languages)&&info.languages.length)readyLangs=info.languages;renderFooter(info);if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{});
+window.siteReady=fetchJSON(dataPath('site_info.json')).then(info=>{siteInfo=info;fillHeroTags();renderSettingsFeedback();(window.introDone||Promise.resolve()).then(()=>{maybeWelcome();maybePopup()});initBgm();if(Array.isArray(info.languages)&&info.languages.length)readyLangs=info.languages;renderFooter(info);if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{});
 
 // ---------- v0.9.3 소개 카드 태그 ----------
 function fillHeroTags(){
@@ -1489,7 +1493,7 @@ function renderRecords(){
  const all=wrData.records||[],types=wrData.types||[],tname=new Map(types.map(t=>[t.id,t.name]));
  if(!types.some(t=>t.id===wrCat&&(t.id===0||all.some(r=>r.type===t.id))))wrCat=0;
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / PERCEPTION RECORDS'),el('h2','','시계 기록'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('rec'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','시계 기록 분류');
  const tabBtns=[];
  for(const ty of types){
@@ -1567,6 +1571,15 @@ const TIP_GROUPS=[['all','전체'],['wiki','마그라세아 백과사전'],['sec
 const TIP_SUBS=[['corp','기업'],['faction','세력'],['etc','그 외']]; // 「그 외」 안 세부 분류
 let tipData=null,tipCat=get('tipCat','all'),tipQuery='';if(!['all','wiki','sector','etc'].includes(tipCat))tipCat='all';
 // v1.5 자료실: 메뉴 「자료실」 항목을 한 화면에 카드로 (누르면 바로 그 화면)
+// v1.9.6 묶음 탭: 같은 묶음 화면끼리 오가기 (시계 기록 · 로딩 팁 / 기믹 4종 / 업적 · 이정표)
+const GROUP_SWITCH={grow:'growth',oasis:'growth',rec:'records',tip:'records',algo:'gimmick',fn:'gimmick',fx:'gimmick',cmd:'gimmick',ach:'progress',mile:'progress'};
+const GROUP_ITEMS={records:[['rec','시계 기록',()=>showRecords({cat:'0'})],['tip','로딩 팁',()=>showTips()]],
+ gimmick:[['algo','알고리즘',()=>showAlgos()],['fn','함수',()=>showFunctions()],['fx','효과 사전',()=>showEffects()],['cmd','지휘 스킬',()=>showCommander()]],
+ growth:[['grow','육성 · 계산기',()=>showGrowth()],['oasis','오아시스 건축',()=>showOasis()]],
+ progress:[['ach','업적',()=>showProgress('achieve')],['mile','클라우드 이정표',()=>showProgress('mile')]]};
+const GROUP_NAME={growth:'육성 · 계산기',records:'시계 기록',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
+function groupSwitch(cur){const g=GROUP_SWITCH[cur];const nav=el('nav','grp-switch');nav.setAttribute('aria-label',GROUP_NAME[g]);
+ for(const [k,n,go] of GROUP_ITEMS[g]){const b=el('button','grp-tab'+(k===cur?' on':''),n);b.type='button';if(k===cur)b.setAttribute('aria-current','page');else b.onclick=go;nav.append(b)}return nav}
 async function showArchive({push=true}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='자료실';
  if(push)saveRoute({type:'archive'});
@@ -1576,24 +1589,14 @@ async function showArchive({push=true}={}){
  const card=(eyebrow,name,desc,go)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));
   const n=el('span','arc-n');b.append(tx,n,ic('right','tri'));c.append(b);grid.append(c);return {c,n}};
- const rec=card('WORLD RECORDS','시계 기록','게임 속 세계 기록 · 장문 기록',()=>showRecords({cat:'0'}));
- const tip=card('LOADING TIPS','로딩 팁','로딩 화면에 나오는 백과사전 · 섹터 팁',()=>showTips());
+ const rec=card('WORLD RECORDS','시계 기록','게임 속 세계 기록 · 장문 기록 · 로딩 팁',()=>showRecords({cat:'0'}));
  const itm=card('ITEMS','아이템','창고 · 숙소 가구 · 이벤트 보상',()=>showItems());
- const alg=card('ALGORITHMS','알고리즘','세트 효과 · 구역 · 기본 능력치',()=>showAlgos());
- const fnc=card('FUNCTIONS','함수','대상별 · 세트별 함수 도감',()=>showFunctions());
- loadFunctions().then(d=>{if(tok!==routeToken)return;cnt(fnc,(d.functions||[]).length);chipRow(fnc,[['대상별',()=>showFunctions({cat:'mark'})],['세트별',()=>showFunctions({cat:'tag'})]])}).catch(()=>{});
- const cmd=card('COMMANDER SKILLS','지휘 스킬','교수의 지휘 스킬 · 변형 · 성령 변형',()=>showCommander());
- loadCommander().then(d=>{if(tok!==routeToken)return;cnt(cmd,(d.families||[]).reduce((a,f)=>a+f.skills.length,0))}).catch(()=>{});
- const efx=card('EFFECTS','효과 사전','초록 · 빨간 · 주황 · 인형 고유 · 필드 효과',()=>showEffects());
- loadEffects().then(d=>{if(tok!==routeToken)return;cnt(efx,(d.effects||[]).length);chipRow(efx,(d.cats||[]).map(([k,n])=>[n,()=>showEffects({cat:k})]))}).catch(()=>{});
  const cnt=(o,n)=>{if(tok===routeToken&&n)o.n.textContent=n.toLocaleString(window.UI_LOCALE||'ko-KR')+'개'};
  loadRecords().then(()=>{if(tok!==routeToken)return;cnt(rec,(wrData.records||[]).length);
   const sub=el('div','arc-sub');for(const ty of (wrData.types||[]).filter(x=>x.id)){const k=(wrData.records||[]).filter(r=>r.type===ty.id).length;if(!k)continue;const b=el('button','arc-chip rec',ty.name);b.type='button';b.onclick=()=>showRecords({cat:String(ty.id)});sub.append(b)}
+  {const b=el('button','arc-chip',L('로딩 팁'));b.type='button';b.onclick=()=>showTips();sub.append(b)}
   if(sub.childNodes.length)rec.c.append(sub)}).catch(()=>{});
   const chipRow=(o,list)=>{const sub=el('div','arc-sub');for(const [name,go] of list){const b=el('button','arc-chip',name);b.type='button';b.onclick=go;sub.append(b)}if(sub.childNodes.length)o.c.append(sub)};
- (tipData?Promise.resolve(tipData):fetchJSON(dataPath('loading_tips.json')).then(d=>tipData=d)).then(d=>{if(tok!==routeToken)return;cnt(tip,(d.tips||[]).length);
-  chipRow(tip,TIP_GROUPS.filter(([g])=>g!=='all'&&(d.tips||[]).some(x=>x.group===g)).map(([g,n])=>[n,()=>showTips({cat:g})]))}).catch(()=>{});
- loadAlgos().then(d=>{if(tok!==routeToken)return;cnt(alg,(d.sets||[]).filter(x=>x.two||x.three).length);chipRow(alg,Object.entries(d.areas||{}).filter(([k])=>(d.sets||[]).some(x=>String(x.area)===k)).map(([k,a])=>[a.name,()=>showAlgos({cat:k})]))}).catch(()=>{});
  loadItems().then(d=>{if(tok!==routeToken)return;cnt(itm,(d.items||[]).filter(o=>!String(o.grp||'').startsWith('widget:')).length);
   chipRow(itm,ITEM_PAGES.filter(([pg])=>pg).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
 }
@@ -1614,7 +1617,7 @@ async function showAlgos({push=true,cat=null}={}){
  if(algoCat!=='all'&&!areas[algoCat])algoCat='all';
  host.replaceChildren();
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / ALGORITHMS'),el('h2','','알고리즘'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('algo'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');
  const btns=[];
  for(const [g,name] of [['all','전체'],...Object.entries(areas).map(([k,a])=>[k,a.name])]){
@@ -1687,7 +1690,7 @@ function renderEffects(){
  const all=fxData.effects||[],cats=[['all','전체'],...(fxData.cats||[])];
  if(!cats.some(([k])=>k===fxCat))fxCat='all';
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / EFFECTS'),el('h2','','효과 사전'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','효과 분류');
  const btns=[];
  for(const [g,name] of cats){
@@ -1825,10 +1828,9 @@ async function showGame({push=true}={}){
  const card=(eyebrow,name,desc,go,chips)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));b.append(tx,el('span','arc-n'),ic('right','tri'));c.append(b);
   if(chips){const sub=el('div','arc-sub');for(const [n,g] of chips){const x=el('button','arc-chip',n);x.type='button';x.onclick=g;sub.append(x)}c.append(sub)}grid.append(c);return c};
- card('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})]]);
- card('ACHIEVEMENTS','업적','분류별 업적 · 업적 레벨 보상',()=>showProgress('achieve'));
- card('CLOUD MILESTONES','클라우드 이정표','모듈별 할 일 · 단계 보상',()=>showProgress('mile'));
- card('OASIS','오아시스 건축','건물 · 레벨별 강화 재료 · 가공소',()=>showOasis(),[['오아시스 건물',()=>showOasis({cat:'oasis'})],['섹터 건물',()=>showOasis({cat:'sector'})],['가공소',()=>showOasis({cat:'factory'})]]);
+ card('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령 / 오아시스 건축',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})],['오아시스 건축',()=>showOasis()]]);
+ card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬',()=>showAlgos(),[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()]]);
+ card('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
 }
 let growTab=get('growTab','doll'),growDoll=get('growDoll','');
 async function showGrowth({push=true,cat=null}={}){
@@ -1838,7 +1840,7 @@ async function showGrowth({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await Promise.all([loadGrowth(),loadDollIndex(),loadFairy(),loadEffects().catch(()=>null),loadStats().catch(()=>null),loadArma().catch(()=>null),window.siteReady?.catch(()=>{})])}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n] of [['doll','인형'],['sprite','성령']]){const b=el('button','cat-tab wr-tab'+(k===growTab?' selected':''),n);b.type='button';b.onclick=()=>showGrowth({cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
@@ -1871,6 +1873,16 @@ async function showGrowth({push=true,cat=null}={}){
 // ---------- v1.8.8 오아시스 건축 (data/<언어>/oasis.json ← tools/client_extract/oasis.py): 건물 · 레벨별 재료 · 가공소 ----------
 let oasisData=null,oasisTab=get('oasisTab','oasis');
 const loadOasis=()=>oasisData?Promise.resolve(oasisData):fetchJSON(dataPath('oasis.json')).then(d=>oasisData=d);
+// 오아시스 ⓘ: 레벨별 시설 효과 표 (게임 정보창의 i 와 같음)
+function openOasisLevels(b){
+ openInfo({title:b.name,items:[]});const body=$('#infoBody');
+ const cols=[];for(const l of b.levels)for(const [a] of l.fx||[])if(!cols.includes(a))cols.push(a);
+ const hasEff=b.levels.some(l=>(l.effect||[]).length);
+ const tb=el('table','algo-table fy-table oa-lv-table');const hr=el('tr');[L('레벨'),...cols,...(hasEff?[L('효과')]:[])].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
+ for(const l of b.levels){const tr=el('tr'+'');if(l===b.levels[b.levels.length-1])tr.className='oa-lv-max';tr.append(el('td','',String(l.lv)));
+  const m=Object.fromEntries(l.fx||[]);for(const c of cols)tr.append(el('td','',m[c]??'-'));
+  if(hasEff)tr.append(el('td','oa-lv-eff',(l.effect||[]).map(cleanTags).join(' / ')||'-'));tb.append(tr)}
+ const w=el('div','algo-table-wrap oa-lv-wrap');w.append(tb);body.append(w)}
 async function showOasis({push=true,cat=null}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='오아시스 건축';
  if(cat&&['oasis','sector','factory'].includes(cat)){oasisTab=cat;set('oasisTab',cat)}
@@ -1878,7 +1890,7 @@ async function showOasis({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await loadOasis()}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;const D=oasisData;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / OASIS'),el('h2','','오아시스 건축'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / OASIS'),el('h2','','오아시스 건축'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('oasis'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  const nB=k=>D.buildings.filter(b=>b.kind===k).length;
  for(const [k,n,c] of [['oasis','오아시스 건물',nB('oasis')],['sector','섹터 건물',nB('sector')],['factory','가공소',D.orders.length]]){const b=el('button','cat-tab wr-tab'+(k===oasisTab?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showOasis({cat:k});tabs.append(b)}
@@ -1900,15 +1912,35 @@ async function showOasis({push=true,cat=null}={}){
      g.append(c)}
     sec.append(g);list.append(sec)}
    count.textContent=n+'개';return}
-  const bs=D.buildings.filter(b=>b.kind===oasisTab&&(!q||dnorm(b.name).includes(q)||dnorm(b.intro).includes(q)));count.textContent=bs.length+'개';
+  // 같은 건물을 여러 개 지을 수 있는 경우(재료 · 효과가 같고 건설 조건만 다름) → 한 칸 + 「N개 건설 가능」
+  const sig=b=>b.kind+'|'+b.name+'|'+JSON.stringify(b.levels.map(l=>[l.cost,l.fx,l.effect]));
+  const groups=[];const gi=new Map();
+  for(const b of D.buildings.filter(b=>b.kind===oasisTab&&(!q||dnorm(b.name).includes(q)||dnorm(b.intro).includes(q)))){const k=sig(b);if(gi.has(k))gi.get(k).copies.push(b);else{const o={b,copies:[b]};gi.set(k,o);groups.push(o)}}
+  count.textContent=groups.length+'개';
   const g=el('div','oa-grid');
-  for(const b of bs){const c=el('div','oa-card');const top=el('div','oa-top');top.append(itemIcon((b.kind==='oasis'&&b.small)?'oasis/'+b.small:(b.icon?'oasis/'+b.icon:''),'oa-ic'));/* 오아시스 큰 그림(OasisBuliding_*)은 내보내기에 없어서 작은 그림 */const tx=el('div','');tx.append(el('strong','oa-name',b.name),el('span','oa-en',b.en||''));top.append(tx);c.append(top);
-   if(b.intro)c.append(el('p','pg-desc',cleanTags(b.intro)));
+  for(const {b,copies} of groups){const c=el('div','oa-card');
+   // v1.9.6 게임 건물 정보창처럼: 왼쪽 그림 판(아이콘 · 건설 수) | 오른쪽 이름 · 최대 레벨 · 시설 효과(최대 레벨) · 긴 설명
+   const top=el('div','oa-info');
+   const art=el('div','oa-art');const big=b.kind==='oasis'?b.icon:'';/* 오아시스 건물 그림(OasisBuliding_*) — 있으면 크게, 없으면 아이콘을 가운데 */
+   const icn=(b.kind==='oasis'&&b.small)?'oasis/'+b.small:(b.icon?'oasis/'+b.icon:'');
+   if(big){const im=el('img','oa-art-img');im.alt='';im.loading='lazy';im.src='./assets/img/oasis/'+encodeURIComponent(big)+'.webp';/* 건물 그림 8장은 42LAB 저장소 안에 */im.onerror=()=>{im.remove();art.classList.add('no-art')};art.append(im)}else art.classList.add('no-art');
+   art.append(itemIcon(icn,'oa-art-ic'));
+   const badge=el('div','oa-art-badge');badge.append(el('span','',L('건설 가능')),el('b','',String(copies.length)));art.append(badge);
+   const tx=el('div','oa-main');const hd=el('div','oa-head');const nm=el('div','');nm.append(el('strong','oa-name',b.name),el('span','oa-en',b.en||''));
+   const lvBox=el('div','oa-maxlv');lvBox.append(el('b','',String(b.levels.length||1).padStart(2,'0')),el('span','','LEVEL'));hd.append(nm,lvBox);tx.append(hd);
+   const last=b.levels[b.levels.length-1];
+   if(last&&(last.fx?.length||last.effect?.length)){const lab=el('div','oa-fx-label');lab.append(el('span','',L('시설 효과')));
+    if(b.levels.length>1){const ib=el('button','oa-info-btn','i');ib.type='button';ib.title=L('레벨별 시설 효과');ib.setAttribute('aria-label',L('레벨별 시설 효과'));ib.onclick=()=>openOasisLevels(b);lab.append(ib)}tx.append(lab);const w=el('div','oa-fx oa-fx-big');for(const [a,v] of last.fx||[]){const r=el('div','oa-fx-row');r.append(el('span','',a),el('b','',v));w.append(r)}for(const e of last.effect||[]){const r=el('div','oa-fx-row');r.append(el('span','',cleanTags(e)));w.append(r)}tx.append(w)}
+   if(b.long||b.intro)tx.append(el('p','oa-long',cleanTags(b.long||b.intro)));
+   top.append(art,tx);c.append(top);
+   if(copies.length>1){const box=el('div','oa-copies');box.append(el('strong','oa-copies-n',L('N개 건설 가능').replace('N',copies.length)));const ol=el('ol','oa-copy-list');
+    for(const x of copies){const li=el('li','');const nd=x.levels[0]?.need||[];li.append(nd.length?el('span','',nd.join(' · ')):el('span','oa-copy-free',L('조건 없음')));ol.append(li)}box.append(ol);c.append(box)}
    if(b.levels.length){const det=el('details','oa-levels');det.append(el('summary','','레벨 '+b.levels.length+'단계 · 재료 · 효과'));
     const tb=el('table','algo-table fy-table oa-table');const hr=el('tr');['레벨','강화 재료','효과 · 조건'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
     for(const l of b.levels){const tr=el('tr');tr.append(el('td','','Lv.'+l.lv));const c1=el('td','');c1.append(chips(l.cost));
      const c2=el('td','');if(l.fx?.length){const w=el('div','oa-fx');for(const [a,b] of l.fx){const r=el('div','oa-fx-row');r.append(el('span','',a),el('b','',b));w.append(r)}c2.append(w)}for(const e of l.effect)c2.append(el('div','oa-eff',cleanTags(e)));
-     if(l.need.length){const nw=el('div','oa-needs');for(const x of l.need)nw.append(el('span','oa-need',x));c2.append(nw)}tr.append(c1,c2);tb.append(tr)}
+     const li=b.levels.indexOf(l);const need=copies.length>1?l.need.filter(x=>copies.every(cp=>(cp.levels[li]?.need||[]).includes(x))):l.need;/* 여러 개면 모두 같은 조건만 (건물마다 다른 스토리 조건은 위 목록에) */
+     if(need.length){const nw=el('div','oa-needs');for(const x of need)nw.append(el('span','oa-need',x));c2.append(nw)}tr.append(c1,c2);tb.append(tr)}
     const tw=el('div','algo-table-wrap');tw.append(tb);det.append(tw);c.append(det)}
    g.append(c)}
   list.append(g);
@@ -1929,7 +1961,7 @@ async function showProgress(kind,{push=true,cat=null}={}){
  let cur=isAch?achCat:mileCat;if(!tabsList.some(([k])=>k===cur))cur=tabsList[0]?.[0]||'';
  if(push)saveRoute({type:isAch?'achieve':'mile',cat:cur});
  host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow',isAch?'GAME / ACHIEVEMENTS':'GAME / CLOUD MILESTONES'),el('h2','',isAch?'업적':'클라우드 이정표'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow',isAch?'GAME / ACHIEVEMENTS':'GAME / CLOUD MILESTONES'),el('h2','',isAch?'업적':'클라우드 이정표'));head.append(t);const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch(isAch?'ach':'mile'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n,c] of tabsList){const b=el('button','cat-tab wr-tab'+(k===cur?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showProgress(kind,{cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
@@ -1961,7 +1993,7 @@ async function showCommander({push=true}={}){
  try{await Promise.all([loadCommander(),loadEffects().catch(()=>null)])}catch(e){if(tok===routeToken)host.replaceChildren(error('지휘 스킬을 불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;
  host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / COMMANDER SKILLS'),el('h2','','지휘 스킬'));head.append(t);host.append(head);
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / COMMANDER SKILLS'),el('h2','','지휘 스킬'));head.append(t);host.append(head);host.append(groupSwitch('cmd'));
  host.append(el('p','load-note','교수가 전투 중 쓰는 지휘 스킬이에요. 계열마다 기본 스킬과 변형이 있고, 「성령」 표시는 성령으로 바뀌는 변형이에요.'));
  const bar=el('div','skill-arma-bar');const tabs=el('div','wr-tabs');
  const lvBtns=[['1','Lv.1'],['max','Lv.MAX']].map(([k,n])=>{const b=el('button','cat-tab wr-tab',n);b.type='button';b.onclick=()=>{cmdLv=k;set('cmdLv',k);draw()};tabs.append(b);return [k,b]});
@@ -1999,7 +2031,7 @@ function renderFunctions(){
  const tagsOf=o=>[...new Set((o.tags||[]).map(t=>canon.get(t)??t))];
  const markOf=new Map(marks.map(m=>[m[0],m])),tagOf=new Map(tags.map(t=>[t[0],t]));
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / FUNCTIONS'),el('h2','','함수'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fn'));
  host.append(el('p','load-note','게임 속 함수 카드예요. 카드 테두리 색은 게임 카드 색(파랑 · 보라 · 주황)이고, 수치만 다른 같은 함수는 설명 아래 단추로 바꿔 볼 수 있어요.'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');
  const modeBtns=[];
@@ -2063,7 +2095,7 @@ function renderTips(){
  const host=$('#dollView');host.replaceChildren();
  const all=tipData.tips||[];
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / LOADING TIPS'),el('h2','','로딩 팁'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('tip'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','로딩 팁 분류');
  const btns=[];
  for(const [g,name] of TIP_GROUPS){
@@ -2851,4 +2883,47 @@ applySettings();fetchJSON(dataPath('speakers.json')).then(m=>speakerAliases=m.al
 {const r=parseRoute();if(r.type==='home'&&!r.category){category=null;drawLibrary()}else{$('#groups').replaceChildren(el('p','loading-note','기록을 불러오는 중…'))}}
 fetchJSON(dataPath('dolls.json')).then(d=>{dolls=d;if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{dolls={dolls:[]}});
 fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRoute()}).catch(e=>$('#groups').append(error('데이터를 불러올 수 없습니다. data/'+dataLang()+'/index.json 위치를 확인하고 로컬 서버 또는 Cloudflare Pages에서 실행해 주세요. ('+e.message+')')));
+
+// v1.9.6 첫 화면 PV (중국 선본 공식 홍보 영상, assets/video): 처음 접속 때만 화면 가득 자동 재생 → 내리거나 누르면 배너 칸으로 줄어들며 끝
+// 그 뒤로는 배너의 ▶ 단추를 눌러야만 재생. 데이터 환경(휴대폰인데 와이파이인지 모를 때 포함) · 움직임 줄이기 · 공유 링크로 들어온 경우엔 자동 재생 안 함
+(function heroPV(){
+ const hero=document.querySelector('#library .hero');if(!hero)return;
+ const small=matchMedia('(max-width:750px)').matches;
+ const SRC='./assets/video/'+(small?'intro_480.mp4':'intro_720.mp4'),POSTER='./assets/video/intro_poster.jpg';
+ // 배너: 영상 + 재생 단추 + 출처
+ const v=document.createElement('video');v.className='hero-video';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.poster=POSTER;v.setAttribute('aria-hidden','true');
+ const btn=el('button','hero-pv-btn');btn.type='button';const lab=el('span','',L('PV 재생'));btn.append(el('span','hero-pv-ic','▶'),lab);
+ const credit=el('span','hero-pv-credit','PV ⓒSunborn');
+ hero.prepend(v);hero.append(btn,credit);
+ const setBtn=on=>{btn.firstChild.textContent=on?'❚❚':'▶';lab.textContent=L(on?'PV 멈춤':'PV 재생');hero.classList.toggle('pv-on',on)};
+ btn.onclick=()=>{if(v.paused){if(!v.src)v.src=SRC;v.currentTime=v.ended?0:v.currentTime;v.play().catch(()=>{});setBtn(true)}else{v.pause();setBtn(false)}};
+ v.addEventListener('ended',()=>{setBtn(false);hero.classList.remove('pv-on')});
+ // 첫 접속 연출
+ const seen=get('introSeen',false);const c=navigator.connection||{};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const touch=matchMedia('(pointer:coarse)').matches;
+ const dataOK=!c.saveData&&c.type!=='cellular'&&!/(^|-)2g|3g/.test(c.effectiveType||'')&&(!touch||(c.type&&c.type!=='cellular'));
+ const home=!location.hash||location.hash==='#'||location.hash==='#home';
+ if(seen||reduce||!dataOK||!home){window.introDone=Promise.resolve();return}
+ set('introSeen',true);
+ let done;window.introDone=new Promise(r=>done=r);
+ const ov=el('div','intro-ov');const iv=document.createElement('video');iv.className='intro-video';iv.muted=true;iv.playsInline=true;iv.setAttribute('playsinline','');iv.autoplay=true;iv.poster=POSTER;iv.src=SRC;
+ const skip=el('button','intro-skip',L('건너뛰기'));skip.type='button';const hint=el('div','intro-hint');hint.append(el('span','',L('아래로')),el('b','','▼'));
+ ov.append(iv,skip,hint,el('span','hero-pv-credit','PV ⓒSunborn'));document.body.append(ov);document.documentElement.classList.add('intro-lock');
+ iv.play().catch(()=>{});
+ let closing=false;
+ const close=()=>{if(closing)return;closing=true;['wheel','touchmove','keydown'].forEach(e=>removeEventListener(e,close));
+  window.scrollTo(0,0);const r=hero.getBoundingClientRect();
+  ov.classList.add('closing');Object.assign(ov.style,{top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(hero).borderRadius});
+  setTimeout(()=>{ov.classList.add('gone');document.documentElement.classList.remove('intro-lock');setTimeout(()=>{iv.pause();ov.remove();done()},450)},750)};
+ iv.addEventListener('ended',close);skip.onclick=close;ov.addEventListener('click',e=>{if(e.target!==skip)close()});
+ ['wheel','touchmove','keydown'].forEach(e=>addEventListener(e,close,{passive:true}));
+ setTimeout(close,16500); // 혹시 영상이 안 끝나도
+})();
+
+// v1.9.6 탭 제목: 홈 = 「42LAB DB」, 그 밖 = 「42LAB DB: 화면 이름」 (머리줄 #crumb 를 따라감)
+(function titleSync(){const cr=$('#crumb');if(!cr)return;
+ const upd=()=>{let r={};try{r=parseRoute()}catch(e){}const home=(!r.type||r.type==='home')&&!r.category;const t=(cr.textContent||'').trim();
+  document.title=home||!t||/ARCHIVE$/.test(t)?'42LAB DB':'42LAB DB: '+t};
+ new MutationObserver(upd).observe(cr,{childList:true,characterData:true,subtree:true});addEventListener('hashchange',upd);upd()})();
 })();
