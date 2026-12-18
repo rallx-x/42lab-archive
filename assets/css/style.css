@@ -2733,3 +2733,38 @@ body.chat-script .reader .entry:has(>.chat.right){display:block;text-align:left}
 .fy-all .fy-all-b,.fy-all.is-open .fy-all-a{visibility:hidden}
 .fy-all.is-open .fy-all-b{visibility:visible}
 @media(min-width:751px){.fy-filter{grid-template-columns:auto minmax(0,320px) 1fr auto}.fy-filter .fy-all{grid-column:4}}
+/* ===== v1.9.31 말풍선 모양 4종 (색은 테마 변수 그대로) ===== */
+/* 설정 안 미리보기 */
+.chat-sample{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px;padding:14px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);--fs:14px}
+.chat-sample .entry{margin:0}
+.chat-sample .entry.cont{margin-top:-6px}
+.chat-sample .chat{display:flex;gap:8px;align-items:flex-start;max-width:88%}
+.chat-sample .chat.right{margin-left:auto;flex-direction:row-reverse}
+.chat-sample .chat-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.chat-sample .chat.right .chat-main{align-items:flex-end}
+.chat-sample .name{font-size:11px;color:var(--sub);margin:0 0 1px 2px}
+.chat-sample .avatar{width:30px;height:30px;flex:none;background:var(--mono);clip-path:polygon(50% 0%,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%)}
+.chat-sample .avatar-spacer{width:30px;flex:none}
+.chat-sample .bubble{font-size:13.5px;line-height:1.5;background:var(--bubble);border-radius:18px;padding:7px 12px;white-space:pre-wrap}
+.chat-sample .chat.right .bubble{background:var(--prof-bubble,color-mix(in srgb,var(--accent) 22%,var(--bubble)))}
+body.chat-script .chat-sample{opacity:.45}
+/* 공통 대상: 읽기 화면 + 미리보기 */
+/* ① 네모: 각진 말풍선 + 첫 줄에 작은 꼬리, 둥근 네모 프로필 */
+body.cs-square :is(.reader,.chat-sample) .bubble{border-radius:6px 14px 14px 14px!important;position:relative}
+body.cs-square :is(.reader,.chat-sample) .chat.right .bubble{border-radius:14px 6px 14px 14px!important}
+body.cs-square :is(.reader,.chat-sample) .entry:not(.cont) .chat:not(.right) .bubble::before{content:'';display:block!important;position:absolute;left:-6px;top:0;width:10px;height:10px;background:inherit;clip-path:polygon(0 0,100% 0,100% 100%)}
+body.cs-square :is(.reader,.chat-sample) .entry:not(.cont) .chat.right .bubble::before{content:'';display:block!important;position:absolute;right:-6px;top:0;width:10px;height:10px;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+body.cs-square :is(.reader,.chat-sample) .avatar{clip-path:none!important;border-radius:36%;overflow:hidden}
+/* ② 알약: 완전 둥근 말풍선, 동그란 프로필, 내 말은 강조색으로 채움 */
+body.cs-pill :is(.reader,.chat-sample) .bubble{border-radius:999px!important;padding-left:15px;padding-right:15px}
+body.cs-pill :is(.reader,.chat-sample) .bubble:is(:has(br),.long){border-radius:22px!important}
+body.cs-pill :is(.reader,.chat-sample) .avatar{clip-path:circle(50%)!important;border-radius:50%}
+body.cs-pill :is(.reader,.chat-sample) .chat.right .bubble{background:var(--accent)!important;color:#fff}
+/* ③ 묶음: 같은 사람 연속 말풍선은 말하는 쪽 모서리를 좁혀 한 덩어리처럼 */
+body.cs-group :is(.reader,.chat-sample) .bubble{border-radius:18px!important}
+body.cs-group :is(.reader,.chat-sample) .entry:has(+ .entry.cont) .chat:not(.right) .bubble{border-bottom-left-radius:5px!important}
+body.cs-group :is(.reader,.chat-sample) .entry.cont .chat:not(.right) .bubble{border-top-left-radius:5px!important}
+body.cs-group :is(.reader,.chat-sample) .entry:has(+ .entry.cont) .chat.right .bubble{border-bottom-right-radius:5px!important}
+body.cs-group :is(.reader,.chat-sample) .entry.cont .chat.right .bubble{border-top-right-radius:5px!important}
+body.cs-group :is(.reader,.chat-sample) .avatar{clip-path:circle(50%)!important;border-radius:50%}
+body.cs-group :is(.reader,.chat-sample) .entry.cont{margin-top:-8px}

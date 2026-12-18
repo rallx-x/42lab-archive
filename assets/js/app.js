@@ -1203,7 +1203,7 @@ const settings=$('#settings');let settingsPage='root';
 const fontValues={fontSize:[14,16,18,20,22,24],letterSpacing:[0,.5,1,1.5,2],lineHeight:[140,160,180,200]};
 function selectPage(page){settingsPage=page;$('#settingsRoot').hidden=page!=='root';$('#settingsFont').hidden=page!=='font';$('#settingsBack').hidden=page==='root';$('#settingsTitle').textContent=page==='font'?'글꼴':'설정';if(page==='font')renderFontControls()}
 function setTheme(t){set('theme',t);set('brightness',t);applySettings();renderQuick()}
-function renderQuick(){const brightness=brightnessMode();document.querySelectorAll('[data-cg]').forEach(b=>b.classList.toggle('selected',cgMode()===b.dataset.cg));document.querySelectorAll('[data-prof]').forEach(b=>b.classList.toggle('selected',profGender()===b.dataset.prof));document.querySelectorAll('[data-brightness]').forEach(b=>b.classList.toggle('selected',b.dataset.brightness===brightness));document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('selected',get('avatarMode','on')===b.dataset.avatar));document.querySelectorAll('[data-bgmbar]').forEach(b=>b.classList.toggle('selected',get('bgmBarMode','on')===b.dataset.bgmbar));document.querySelectorAll('[data-chatview]').forEach(b=>b.classList.toggle('selected',get('chatView','chat')===b.dataset.chatview));const reading=get('readingMode','accessible');document.querySelectorAll('[data-reading]').forEach(b=>b.classList.toggle('selected',b.dataset.reading===reading))}
+function renderQuick(){const brightness=brightnessMode();document.querySelectorAll('[data-cg]').forEach(b=>b.classList.toggle('selected',cgMode()===b.dataset.cg));document.querySelectorAll('[data-prof]').forEach(b=>b.classList.toggle('selected',profGender()===b.dataset.prof));document.querySelectorAll('[data-brightness]').forEach(b=>b.classList.toggle('selected',b.dataset.brightness===brightness));document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('selected',get('avatarMode','on')===b.dataset.avatar));document.querySelectorAll('[data-bgmbar]').forEach(b=>b.classList.toggle('selected',get('bgmBarMode','on')===b.dataset.bgmbar));document.querySelectorAll('[data-chatview]').forEach(b=>b.classList.toggle('selected',get('chatView','chat')===b.dataset.chatview));document.querySelectorAll('[data-chatstyle]').forEach(b=>b.classList.toggle('selected',get('chatStyle','base')===b.dataset.chatstyle));const reading=get('readingMode','accessible');document.querySelectorAll('[data-reading]').forEach(b=>b.classList.toggle('selected',b.dataset.reading===reading))}
 function renderFontControls(){let host=$('#fontControls');host.replaceChildren();{const wrap=el('div','setting-block');wrap.append(el('strong','','글꼴'));const opts=el('div','setting-options font-options font-family-options');const cur=get('fontFamily','sans');
  for(const [v,lab,cls] of [['system','기본','ff-system'],['sans','고딕','ff-sans'],['serif','명조','ff-serif']]){const b=el('button',(cur===v?'selected ':'')+cls,lab);b.type='button';b.onclick=()=>{set('fontFamily',v);applySettings();renderFontControls()};opts.append(b)}
  wrap.append(opts);host.append(wrap)}for(const [field,values] of Object.entries(fontValues)){const wrap=el('div','setting-block');const title=el('strong','',field==='fontSize'?'글자 크기':field==='letterSpacing'?'자간':'줄 간격');wrap.append(title);const options=el('div','setting-options font-options');let current=get(field,field==='fontSize'?16:field==='letterSpacing'?0:160);for(let v of values){let label=field==='lineHeight'?(v/100).toFixed(1):v+(field==='fontSize'||field==='letterSpacing'?'px':'');let b=el('button',current===v?'selected':'',label);b.onclick=()=>{set(field,v);applySettings();renderFontControls()};options.append(b)}wrap.append(options);host.append(wrap)}$('#settingsFont').style.setProperty('--preview-size',get('fontSize',16)+'px');$('#settingsFont').style.setProperty('--preview-spacing',get('letterSpacing',0)+'px');$('#settingsFont').style.setProperty('--preview-line',get('lineHeight',160)/100)}
@@ -1213,7 +1213,8 @@ $('#nickname').onchange=e=>{set('nickname',e.target.value.trim()||'교수');if(d
 document.querySelectorAll('[data-brightness]').forEach(b=>b.onclick=()=>{const v=b.dataset.brightness;if(v==='system')set('brightness','system');else setTheme(v);applySettings();renderQuick()});
 document.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{set('cgMode',b.dataset.cg);renderQuick()});
 // v1.9.29 읽기 화면 옵션: 프로필 그림 · 음악 칸 숨기기, 채팅 / 대본 형식
-const readerOpts=()=>{const bd=document.body.classList;bd.toggle('no-avatar',get('avatarMode','on')==='off');bd.toggle('no-bgmbar',get('bgmBarMode','on')==='off');bd.toggle('chat-script',get('chatView','chat')==='script')};
+const readerOpts=()=>{const bd=document.body.classList;bd.toggle('no-avatar',get('avatarMode','on')==='off');bd.toggle('no-bgmbar',get('bgmBarMode','on')==='off');bd.toggle('chat-script',get('chatView','chat')==='script');const cs=get('chatStyle','base');for(const k of ['square','pill','group'])bd.toggle('cs-'+k,cs===k)};
+document.querySelectorAll('[data-chatstyle]').forEach(b=>b.onclick=()=>{set('chatStyle',b.dataset.chatstyle);readerOpts();renderQuick()});
 document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{set('avatarMode',b.dataset.avatar);readerOpts();renderQuick()});
 document.querySelectorAll('[data-bgmbar]').forEach(b=>b.onclick=()=>{set('bgmBarMode',b.dataset.bgmbar);if(b.dataset.bgmbar==='off'){try{bgmLeave()}catch(e){}}readerOpts();renderQuick()});
 document.querySelectorAll('[data-chatview]').forEach(b=>b.onclick=()=>{set('chatView',b.dataset.chatview);readerOpts();renderQuick()});
@@ -2692,7 +2693,7 @@ function ultZoom(src){const ov=el('div','ult-zoom');ov.setAttribute('role','dial
  const close=()=>{ov.classList.add('out');document.removeEventListener('keydown',key);setTimeout(()=>ov.remove(),180)};const key=e=>{if(e.key==='Escape')close()};
  ov.onclick=close;x.onclick=e=>{e.stopPropagation();close()};v.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause()};
  document.addEventListener('keydown',key);ov.append(v,x);document.body.append(ov);v.play().catch(()=>{})}
-const ULT_SKIN=['ultskill1001_persicaria_anniversary','ultskill1001_persicaria_christmas','ultskill1018_florence_christmas','ultskill1037_hubble_dress','ultskill1071_persicaria_species_newyear'];
+const ULT_SKIN=['ultskill1001_persicaria_anniversary',/* 'ultskill1001_persicaria_christmas' — 게임 파일 내용이 크로크 궁극기라 뺌 (v1.9.31) */'ultskill1018_florence_christmas','ultskill1037_hubble_dress','ultskill1071_persicaria_species_newyear'];
 const SKILL_TYPE={1:'자동',2:'패시브',3:'궁극기'},SKILL_ORDER={2:0,1:1,3:2};
 const TERM_TONE={1:'green',2:'red',3:'orange'};
 let skillLv=get('skillLv','max');
@@ -3280,7 +3281,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  // v2.0 첫 화면 = 화면 한 장. 아래로 스크롤하면 픽업 · 생일 쪽으로 한 번에 넘어가고 PV 멈춤, 올리면 다시 첫 화면 + 재생
  const se=()=>document.scrollingElement||document.documentElement;
  const landing=()=>document.body.classList.contains('is-landing');
- const fit=()=>{hero.style.minHeight='';if(!landing())return;const top=hero.getBoundingClientRect().top+se().scrollTop;hero.style.minHeight=Math.ceil(innerHeight-top)+'px'};
+ const fit=()=>{if(/input|textarea|select/i.test(document.activeElement?.tagName||'')&&hero.style.minHeight)return; /* 키보드가 올라와 화면 높이가 줄 때는 첫 화면 높이를 그대로 (검색 칸이 밀리지 않게) */hero.style.minHeight='';if(!landing())return;const top=hero.getBoundingClientRect().top+se().scrollTop;hero.style.minHeight=Math.ceil(innerHeight-top)+'px'};
  addEventListener('resize',fit);new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});requestAnimationFrame(fit);
  const lowTop=()=>{const r=hero.getBoundingClientRect();return Math.min(Math.round(r.bottom+se().scrollTop),se().scrollHeight-innerHeight)};
  let busy=0;const go=y=>{busy=Date.now();se().scrollTo({top:y,behavior:'smooth'})};
@@ -3297,7 +3298,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  // v1.9.29 폰도 첫 화면 잠금: 첫 화면에 있는 동안은 손가락을 따라 움직이지 않고, 한 번 쓸면 통째로 넘어감
  let ty=null,lock=false;
  addEventListener('touchstart',e=>{ty=e.touches[0].clientY;const y=se().scrollTop,low=lowTop();
-  lock=landing()&&!inPop(e)&&e.touches.length===1&&(y<low-4||Math.abs(y-low)<=4)},{passive:true});
+  lock=landing()&&!inPop(e)&&!typing()&&!e.target?.closest?.('input,textarea,select,.home-hero-search')&&e.touches.length===1&&(y<low-4||Math.abs(y-low)<=4)},{passive:true});
  addEventListener('touchmove',e=>{if(ty==null||!lock)return;const dy=ty-e.touches[0].clientY;const y=se().scrollTop,low=lowTop();
   const inHero=y<low-4;
   if(!inHero&&dy>0){lock=false;return}                 // 픽업 칸에서 아래로 내리는 건 보통 스크롤
@@ -3305,7 +3306,8 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
   if(Math.abs(dy)>=36&&Date.now()-busy>=750){page(Math.sign(dy),true);ty=null}},{passive:false});
  addEventListener('touchend',()=>{ty=null;lock=false},{passive:true});
  // 관성으로 첫 화면 중간에 멈추면 가던 쪽으로 마저 넘김 (폰)
- let st=0,from=0;addEventListener('scroll',()=>{if(!landing()||!narrow())return;clearTimeout(st);st=setTimeout(()=>{if(Date.now()-busy<750||ty!=null)return;const y=se().scrollTop,low=lowTop();
+ const typing=()=>/input|textarea|select/i.test(document.activeElement?.tagName||'');
+ let st=0,from=0;addEventListener('scroll',()=>{if(!landing()||!narrow()||typing())return;clearTimeout(st);st=setTimeout(()=>{if(Date.now()-busy<750||ty!=null)return;const y=se().scrollTop,low=lowTop();
   if(y>4&&y<low-4)go(y<from?0:low);from=se().scrollTop},140)},{passive:true});
  down.onclick=()=>go(lowTop());
  // 첫 화면이 안 보이면 PV 멈춤 (멈춤 버튼 기억은 그대로), 다시 보이면 재생
