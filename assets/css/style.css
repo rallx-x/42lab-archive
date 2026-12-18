@@ -2720,3 +2720,6 @@ body.chat-script .reader .entry:has(>.chat.right){display:block;text-align:left}
 @media(max-width:750px){
  .reader #stream.stream{border-left:0!important;border-right:0!important;border-radius:0!important;margin-left:-10px;margin-right:-10px;padding-left:14px;padding-right:14px;box-shadow:none}
 }
+/* v1.9.29 진도 바: 상단 바(62px) 바로 밑에 딱 붙이기 (사이로 글이 비치던 틈 없애기) */
+.reading-track{top:62px!important}
+@media(max-width:750px){.reading-track{margin-left:-10px!important;margin-right:-10px!important;width:auto!important;border-radius:0!important}}
