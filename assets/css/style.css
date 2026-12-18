@@ -2655,3 +2655,6 @@ html.dlg-lock{overflow:hidden}
 .tech-claim-note{margin:6px 0 0;font-size:11.5px;color:var(--sub);text-align:center}
 /* v1.9.27 메뉴 맨 아래 「공지」 */
 .archive-menu-notice{margin-top:14px;padding-top:14px!important;border-top:1px solid var(--line)}
+/* v1.9.28 아이폰 사파리: 페이지가 옆으로 밀려 왼쪽 메뉴 단추가 잘리던 것 — 가로 넘침을 화면 밖으로 못 나가게 (sticky 안 깨지는 clip) */
+html,body{max-width:100%;overflow-x:clip}
+@supports not (overflow-x:clip){html,body{overflow-x:hidden}}
