@@ -2723,3 +2723,5 @@ body.chat-script .reader .entry:has(>.chat.right){display:block;text-align:left}
 /* v1.9.29 진도 바: 상단 바(62px) 바로 밑에 딱 붙이기 (사이로 글이 비치던 틈 없애기) */
 .reading-track{top:62px!important}
 @media(max-width:750px){.reading-track{margin-left:-10px!important;margin-right:-10px!important;width:auto!important;border-radius:0!important}}
+/* v1.9.29 검색 칸 「//:_」 이 입력 글자와 겹치던 것: 폭을 못 잰 경우에도 최소 여백 */
+.toolbar .search-wrap input{padding-left:max(calc(16px + var(--prompt-w,40px) + 4px),60px)}

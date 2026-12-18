@@ -1236,7 +1236,7 @@ function fillHeroTags(){
 // ---------- v0.9.3 검색 칸 「//:_▌」 ----------
 {const s=$('#search'),w=s.closest('.search-wrap');const sync=()=>w.classList.toggle('has-value',!!s.value);s.addEventListener('input',sync);sync();
  // 입력 글씨가 //:_ 바로 뒤에서 시작하도록 앞 글자 폭만큼 띄움
- const fit=()=>{const p=w.querySelector('.search-prompt');if(!p)return;const r=document.createRange();r.selectNodeContents(p.firstChild);w.style.setProperty('--prompt-w',Math.ceil(r.getBoundingClientRect().width)+'px')};fit();document.fonts?.ready.then(fit)}
+ const fit=()=>{const p=w.querySelector('.search-prompt');if(!p)return;const r=document.createRange();r.selectNodeContents(p.firstChild);const pw=Math.ceil(r.getBoundingClientRect().width);if(pw<10)return;w.style.setProperty('--prompt-w',pw+'px')};fit();document.fonts?.ready.then(fit);w.addEventListener('focusin',fit);try{new ResizeObserver(fit).observe(w)}catch(e){}}
 // ---------- v0.9.3 별명 검색: 어떤 이름으로 찾아도 결과는 정식 이름 ----------
 function aliasTargets(nq){
  if(!dolls||!nq)return [];
@@ -3233,7 +3233,12 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const sub=el('div','home-hero-sub');sub.append(el('span','',L('소녀전선: 뉴럴 클라우드')),el('span','home-hero-beta','BETA'));
  const sw=el('label','home-hero-search');const si=el('input');si.type='search';si.size=1;si.placeholder=L('스토리, 인형, 아이템, 효과 검색');si.setAttribute('aria-label',L('기록 찾기'));si.autocomplete='off';
  sw.append(el('span','home-hero-search-ic','//:_'),si,el('kbd','','/'));
- si.addEventListener('input',()=>{const s=$('#search');s.value=si.value;s.dispatchEvent(new Event('input',{bubbles:true}));if(si.value.trim()){drawLibrary();requestAnimationFrame(()=>{s.focus();s.setSelectionRange(s.value.length,s.value.length)})}});
+ // v1.9.29 한글 입력이 끊기지 않게: 치는 동안은 홈 칸에 그대로 두고, 조합이 끝나고 잠깐 멈추거나 Enter 를 누르면 검색 화면으로
+ let hsT=0,hsComp=false;const hsGo=()=>{clearTimeout(hsT);if(hsComp||!si.value.trim())return;const s=$('#search');s.value=si.value;s.dispatchEvent(new Event('input',{bubbles:true}));drawLibrary();requestAnimationFrame(()=>{s.focus();try{s.setSelectionRange(s.value.length,s.value.length)}catch(e){}})};
+ si.addEventListener('compositionstart',()=>{hsComp=true;clearTimeout(hsT)});
+ si.addEventListener('compositionend',()=>{hsComp=false;clearTimeout(hsT);hsT=setTimeout(hsGo,900)});
+ si.addEventListener('input',e=>{clearTimeout(hsT);if(e.isComposing||hsComp)return;hsT=setTimeout(hsGo,900)});
+ si.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();hsComp=false;hsGo()}});
  addEventListener('keydown',e=>{if(e.key==='/'&&document.body.classList.contains('is-landing')&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();si.focus()}});
  const chips=el('nav','home-hero-chips');chips.setAttribute('aria-label',L('바로가기'));
  const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name));/* 영문 작은 글씨 없이 그 언어로만 */c.onclick=()=>{$('#search').value='';go()};chips.append(c)};
