@@ -2681,3 +2681,38 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:750px){.dorm-bar .doll-search-wrap{width:100%}}
 /* v1.9.28 상단 오른쪽 단추: 칸(34px)보다 안쪽 여백이 커서 아이콘이 오른쪽으로 밀리던 것 → 여백 0 · 가운데 */
 .top .tools>button{padding:0!important;display:grid;place-items:center}
+/* ===== v1.9.29 채팅 기본 = 메신저 크기 (꼬리 없음 · 작은 프로필 · 같은 사람 줄은 촘촘히) ===== */
+.reader .entry{margin:12px 0}
+.reader .entry.cont{margin-top:3px}
+.reader .chat{gap:8px;max-width:min(86%,640px)}
+.reader .chat.right{max-width:min(80%,600px)}
+.reader .avatar{width:36px;height:36px}
+.reader .avatar-spacer{width:36px;height:0}
+.reader .chat-main{gap:3px}
+.reader .name{font-size:12px;margin:0 0 1px 2px}
+.reader .chat-main .bubble,.reader .bubble{border-radius:18px;padding:8px 13px;line-height:calc(var(--lh) - .2);border-width:0}
+.reader .bubble.tail::before,.reader .bubble.tail::after{display:none!important;content:none!important}
+.reader .chat-main .bubble.mono{border-radius:18px;font-style:italic;opacity:.92}
+@media(max-width:750px){.reader .chat{max-width:88%}.reader .chat.right{max-width:84%}.reader .avatar{width:32px;height:32px}.reader .avatar-spacer{width:32px}.reader .bubble{padding:7px 12px}}
+/* 프로필 그림 숨기기 */
+body.no-avatar .reader .avatar,body.no-avatar .reader .avatar-spacer{display:none}
+/* 음악 칸 숨기기 */
+body.no-bgmbar #bgmBar{display:none!important}
+/* 대본 형식: 「이름 : 대사」 한 줄씩 */
+body.chat-script .reader .entry{margin:6px 0}
+body.chat-script .reader .chat,body.chat-script .reader .chat.right{display:block;max-width:none;margin:0}
+body.chat-script .reader .avatar,body.chat-script .reader .avatar-spacer,body.chat-script .reader .chat .name{display:none}
+body.chat-script .reader .chat-main{display:block}
+body.chat-script .reader .chat-main .bubble,body.chat-script .reader .bubble{display:inline;background:none!important;border:0!important;box-shadow:none!important;padding:0;border-radius:0;text-align:left}
+body.chat-script .reader .chat-main::before{content:attr(data-who) " : ";font-weight:700;color:var(--accent-text,var(--accent))}
+body.chat-script .reader .chat.right .chat-main::before{color:var(--sub)}
+body.chat-script .reader .bubble.mono{font-style:italic}
+.reader .stream{gap:10px}
+.reader .stream>.entry{margin:0}
+.reader .stream>.entry.cont{margin-top:-6px}
+.reader .stream>.entry:has(>.center-item){margin:6px 0}
+body.chat-script .reader .stream{gap:8px}
+body.chat-script .reader .stream>.entry.cont{margin-top:-4px}
+body.chat-script .reader .chat,body.chat-script .reader .chat-main{text-align:left!important;align-items:flex-start!important}
+body.chat-script .reader .chat.right,body.chat-script .reader .chat{width:auto!important;margin-left:0!important;margin-right:0!important;justify-content:flex-start!important}
+body.chat-script .reader .entry:has(>.chat.right){display:block;text-align:left}
