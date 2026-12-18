@@ -2725,3 +2725,11 @@ body.chat-script .reader .entry:has(>.chat.right){display:block;text-align:left}
 @media(max-width:750px){.reading-track{margin-left:-10px!important;margin-right:-10px!important;width:auto!important;border-radius:0!important}}
 /* v1.9.29 검색 칸 「//:_」 이 입력 글자와 겹치던 것: 폭을 못 잰 경우에도 최소 여백 */
 .toolbar .search-wrap input{padding-left:max(calc(16px + var(--prompt-w,40px) + 4px),60px)}
+/* v1.9.30 가공소 「레시피 모두 펼치기/접기」: 글자 길이가 바뀌어도 자리가 안 움직이게 (두 글을 겹쳐 두고 하나만 보이기) */
+.fy-filter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.fy-filter-sel{width:100%}
+.fy-all{display:inline-grid;margin-left:0;white-space:nowrap}
+.fy-all>span{grid-area:1/1;text-align:center}
+.fy-all .fy-all-b,.fy-all.is-open .fy-all-a{visibility:hidden}
+.fy-all.is-open .fy-all-b{visibility:visible}
+@media(min-width:751px){.fy-filter{grid-template-columns:auto minmax(0,320px) 1fr auto}.fy-filter .fy-all{grid-column:4}}
