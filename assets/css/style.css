@@ -2679,3 +2679,5 @@ html,body{max-width:100%;overflow-x:clip}
 /* 숙소 검색 칸: 세로 줄에서 flex-basis 280px 가 높이로 먹혀 큰 빈 칸이 생기던 것 */
 .dorm-bar .doll-search-wrap{flex:none;width:min(280px,100%);align-self:flex-end}
 @media(max-width:750px){.dorm-bar .doll-search-wrap{width:100%}}
+/* v1.9.28 상단 오른쪽 단추: 칸(34px)보다 안쪽 여백이 커서 아이콘이 오른쪽으로 밀리던 것 → 여백 0 · 가운데 */
+.top .tools>button{padding:0!important;display:grid;place-items:center}
