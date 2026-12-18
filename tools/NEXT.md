@@ -416,3 +416,12 @@
 ## 다음 순서 (2026-12-18 밤, 사용자)
 1. 일어나서 PC로 파일 올리기 (궁극기 ult_upload.zip → 42lab-ult 등) → 그걸로 고칠 것 고치기
 2. 그다음 카테고리(기록 · 자료 · 게임) 안쪽 화면 UI 다듬기
+
+## 숙소 테마 그림 (2026-12-18)
+- 게임 파일: res/images/shop/furnituretheme/FurnitureThemeBig1~26 · FurnitureThemeSmall1~26, res/images/dorm/furnituretheme/FurnitureTheme1~26
+  (furniture.json themes[].pics 에 이름이 이미 들어 있음)
+- 사이트: 숙소 목록 = 스토리 카드처럼 테마 그림(Small) 카드, 테마 화면 위 = 큰 그림(Big, 없으면 dorm 쪽)
+  주소 42lab-res-art.pages.dev/res/images/... (CSP img-src 에 res-art 추가). 그림이 없으면 가구 아이콘 4개로 대신
+- res-art 에 그림 26 × 3 종 올라가 있음 확인 (2026-12-18), 카드 26장 모두 그림 뜸
+
+## 3D 모델 (보류 유지) — 모바일은 지원 안 함 (사용자 결정, 2026-12-18). 넣게 되면 PC 화면에서만

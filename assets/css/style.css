@@ -2655,3 +2655,29 @@ html.dlg-lock{overflow:hidden}
 .tech-claim-note{margin:6px 0 0;font-size:11.5px;color:var(--sub);text-align:center}
 /* v1.9.27 메뉴 맨 아래 「공지」 */
 .archive-menu-notice{margin-top:14px;padding-top:14px!important;border-top:1px solid var(--line)}
+/* v1.9.28 아이폰 사파리: 페이지가 옆으로 밀려 왼쪽 메뉴 단추가 잘리던 것 — 가로 넘침을 화면 밖으로 못 나가게 (sticky 안 깨지는 clip) */
+html,body{max-width:100%;overflow-x:clip}
+@supports not (overflow-x:clip){html,body{overflow-x:hidden}}
+/* v1.9.28 제목 단추(소녀전선: 뉴럴 클라우드 / 42LAB DB): 둥근 모서리 + 넘침 숨김 때문에 글자 위아래가 둥글게 깎이던 것 */
+.top .brand{border-radius:0!important;overflow:visible!important}
+@media(max-width:480px){.top .brand strong,.top .brand-over{padding-block:1px;line-height:1.25}}
+/* v1.9.28 숙소 테마: 스토리 카드처럼 그림 위 · 이름 아래 */
+.dorm-tiles{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:14px}
+.dorm-tile{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;min-height:0;border-radius:14px;transition:transform .15s,border-color .15s}
+.dorm-tile:hover{transform:translateY(-3px)}
+.dorm-tile-visual{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(135deg,color-mix(in srgb,var(--panel) 70%,#203041),color-mix(in srgb,var(--bg) 75%,#4e657a));border-bottom:1px solid var(--line);overflow:hidden}
+.dorm-tile-visual .dorm-tile-ics{grid-template-columns:repeat(2,34px);grid-auto-rows:34px;gap:4px}
+.dorm-tile-visual .dorm-tile-ics .item-ic.sm{width:34px;height:34px}
+.dorm-tile-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dorm-tile-visual.has-pic .dorm-tile-ics{visibility:hidden}
+.dorm-tile-text{flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}
+.dorm-tile-text strong{font-size:15px}
+.dorm-tile-text small{white-space:nowrap}
+.dorm-preview{grid-template-columns:1fr;max-width:900px}
+.dorm-preview img{aspect-ratio:auto;object-fit:cover}
+@media(max-width:750px){.dorm-tiles{grid-template-columns:1fr 1fr!important;gap:10px}.dorm-tile-text{flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px}.dorm-tile-text strong{font-size:13px}}
+/* 숙소 검색 칸: 세로 줄에서 flex-basis 280px 가 높이로 먹혀 큰 빈 칸이 생기던 것 */
+.dorm-bar .doll-search-wrap{flex:none;width:min(280px,100%);align-self:flex-end}
+@media(max-width:750px){.dorm-bar .doll-search-wrap{width:100%}}
+/* v1.9.28 상단 오른쪽 단추: 칸(34px)보다 안쪽 여백이 커서 아이콘이 오른쪽으로 밀리던 것 → 여백 0 · 가운데 */
+.top .tools>button{padding:0!important;display:grid;place-items:center}
