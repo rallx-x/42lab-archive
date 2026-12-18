@@ -2093,7 +2093,8 @@ async function showOasis({push=true,cat=null}={}){
      const info=el('div','fy-recipe-info');info.append(el('span','',L('생산 시간')+' '+hm(o.time)));for(const x of o.need)info.append(el('span','oa-need',x));rc.append(info);
      c.append(rc);g.append(c)}
     sec.append(g);list.append(sec)}
-   const sync=()=>{const op=recs.length&&recs.every(r=>r.open);allB.textContent=L(op?'레시피 모두 접기':'레시피 모두 펼치기');allB.onclick=()=>{recs.forEach(r=>r.open=!op);sync()}};
+   if(!allB.querySelector('.fy-all-a'))allB.replaceChildren(el('span','fy-all-a',L('레시피 모두 펼치기')),el('span','fy-all-b',L('레시피 모두 접기')));
+   const sync=()=>{const op=recs.length&&recs.every(r=>r.open);allB.classList.toggle('is-open',!!op);allB.onclick=()=>{recs.forEach(r=>r.open=!op);sync()}};
    recs.forEach(r=>r.addEventListener('toggle',sync));sync();
    if(!n)list.append(el('p','doll-empty',L('조건에 맞는 생산품이 없어요.')));
    count.textContent=n+'개';return}
