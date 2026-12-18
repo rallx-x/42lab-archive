@@ -422,6 +422,6 @@
   (furniture.json themes[].pics 에 이름이 이미 들어 있음)
 - 사이트: 숙소 목록 = 스토리 카드처럼 테마 그림(Small) 카드, 테마 화면 위 = 큰 그림(Big, 없으면 dorm 쪽)
   주소 42lab-res-art.pages.dev/res/images/... (CSP img-src 에 res-art 추가). 그림이 없으면 가구 아이콘 4개로 대신
-- 확인 필요: res-art 에 이 그림들이 실제로 올라가 있는지 (안 올라가 있으면 PC 에서 convert_all.py 결과의 images/shop · images/dorm 폴더 올리기)
+- res-art 에 그림 26 × 3 종 올라가 있음 확인 (2026-12-18), 카드 26장 모두 그림 뜸
 
 ## 3D 모델 (보류 유지) — 모바일은 지원 안 함 (사용자 결정, 2026-12-18). 넣게 되면 PC 화면에서만
