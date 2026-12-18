@@ -2658,3 +2658,6 @@ html.dlg-lock{overflow:hidden}
 /* v1.9.28 아이폰 사파리: 페이지가 옆으로 밀려 왼쪽 메뉴 단추가 잘리던 것 — 가로 넘침을 화면 밖으로 못 나가게 (sticky 안 깨지는 clip) */
 html,body{max-width:100%;overflow-x:clip}
 @supports not (overflow-x:clip){html,body{overflow-x:hidden}}
+/* v1.9.28 제목 단추(소녀전선: 뉴럴 클라우드 / 42LAB DB): 둥근 모서리 + 넘침 숨김 때문에 글자 위아래가 둥글게 깎이던 것 */
+.top .brand{border-radius:0!important;overflow:visible!important}
+@media(max-width:480px){.top .brand strong,.top .brand-over{padding-block:1px;line-height:1.25}}
