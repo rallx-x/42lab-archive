@@ -389,7 +389,8 @@ function searchCard(g,badges=[]){
 function searchSection(host,title,count){const sec=el('section','search-section');const h=el('div','search-head');h.append(el('h3','',title));if(count!=null)h.append(el('span','search-count',count+'건'));sec.append(h);host.append(sec);return sec}
 // v1.2 기록 찾기 필터: 스토리 · 인형 · 아이템 · 시계 기록 · 로딩 팁 (아이콘은 data-kind 로 나중에 CSS 에서)
 const SEARCH_KINDS=[['all','전체'],['story','스토리'],['doll','인형'],['item','아이템'],['record','시계 기록'],['tip','로딩 팁']];
-let searchKind=SEARCH_KINDS.some(([k])=>k===get('searchKind','all'))?get('searchKind','all'):'all',searchDataLoading=false;
+// v1.9.29 분류는 저장하지 않음 (예전에 누른 「아이템」이 다음 검색까지 남던 것) — 새 검색은 늘 「전체」부터
+let searchKind='all',searchDataLoading=false,searchLastQ='';
 function ensureSearchData(){
  if(searchDataLoading||(dollIndex&&itemData&&furnData&&wrData&&tipData))return;
  searchDataLoading=true;
@@ -399,13 +400,15 @@ function ensureSearchData(){
 function searchExtra(nq){
  const hit=(...v)=>v.some(x=>norm(cleanTags(x||'')).includes(nq));
  const dolls=(dollIndex?.dolls||[]).filter(d=>dollMatches(d,dnorm(nq)));
- const items=[...(itemData?.items||[]).map(o=>({...o,kind:'item'})),...(furnData?.items||[]).map(o=>({...o,kind:'furn'}))].filter(o=>hit(o.name)||(nq.length>=2&&hit(o.desc)));
+ const items=[...(itemData?.items||[]).map(o=>({...o,kind:'item'})),...(furnData?.items||[]).map(o=>({...o,kind:'furn'}))].filter(o=>hit(o.name)||(nq.length>=2&&hit(o.desc))).sort((a,b)=>(!hit(a.name))-(!hit(b.name)));
  const recs=(wrData?.records||[]).filter(r=>hit(r.name)||(nq.length>=2&&hit(r.description)));
  const tips=(tipData?.tips||[]).filter(t=>hit(t.title)||(nq.length>=2&&hit(t.text)));
  return {dolls,items,recs,tips};
 }
 function renderSearch(q,host){
  const nq=norm(q);ensureSearchData();
+ // 검색어가 새로 시작되면(앞부분이 이어지지 않으면) 분류를 「전체」로
+ if(!(searchLastQ&&(nq.startsWith(searchLastQ)||searchLastQ.startsWith(nq))))searchKind='all';searchLastQ=nq;
  const ex=searchExtra(nq);
  const bar=el('div','search-filters');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','기록 찾기 분류');
  {const lb=el('span','search-filters-label');lb.title='필터';lb.append(ic('filter'));bar.append(lb)}
@@ -413,21 +416,27 @@ function renderSearch(q,host){
  for(const [k,name] of SEARCH_KINDS){
   const b=el('button','search-filter'+(searchKind===k?' selected':''));b.type='button';b.dataset.kind=k;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(searchKind===k));
   b.append(el('span','search-filter-ic'),el('span','',name));if(counts[k]!=null)b.append(el('span','wr-tab-n',String(counts[k])));
-  b.onclick=()=>{searchKind=k;set('searchKind',k);drawLibrary()};bar.append(b);
+  b.onclick=()=>{searchKind=k;drawLibrary()};bar.append(b);
  }
  host.append(bar);
  const show=k=>searchKind==='all'||searchKind===k;
  let any=false;
- if(show('story'))any=renderStorySearch(q,host,searchKind==='story')||any;
- if(show('doll')&&ex.dolls.length){any=true;const sec=searchSection(host,'인형',ex.dolls.length);const g=el('div','doll-grid');ex.dolls.slice(0,searchKind==='doll'?99:8).forEach(d=>g.append(dollCard(d)));sec.append(g)}
- if(show('item')&&ex.items.length){any=true;const sec=searchSection(host,'아이템',ex.items.length);const list=el('div','search-episodes');
+ const secs={};
+ secs.story=()=>{if(show('story'))any=renderStorySearch(q,host,searchKind==='story')||any};
+ secs.doll=()=>{if(show('doll')&&ex.dolls.length){any=true;const sec=searchSection(host,'인형',ex.dolls.length);const g=el('div','doll-grid');ex.dolls.slice(0,searchKind==='doll'?99:8).forEach(d=>g.append(dollCard(d)));sec.append(g)}};
+ secs.item=()=>{if(show('item')&&ex.items.length){any=true;const sec=searchSection(host,'아이템',ex.items.length);const list=el('div','search-episodes');
   const lim=searchKind==='item'?200:12;
   ex.items.slice(0,lim).forEach(o=>{const b=el('button','search-ep search-item');b.type='button';b.append(itemIcon(o.icon,'sm'));const t=el('span','search-item-text');t.append(el('small','',o.kind==='furn'?'숙소':(ITEM_PAGES.find(([pg])=>pg===itemTab(o))||[,''])[1]),el('strong','',o.name));b.append(t);b.onclick=()=>showItem(o.id);list.append(b)});
-  if(ex.items.length>lim)list.append(el('p','search-hint','앞의 '+lim+'건만 보여 줍니다. 「아이템」 필터를 누르면 더 볼 수 있어요.'));sec.append(list)}
- if(show('record')&&ex.recs.length){any=true;const sec=searchSection(host,'시계 기록',ex.recs.length);const list=el('div','search-episodes');const tn=new Map((wrData.types||[]).map(t=>[t.id,t.name]));
-  ex.recs.forEach(r=>{const b=el('button','search-ep');b.type='button';b.append(el('small','',tn.get(r.type)||''),el('strong','',r.name));b.onclick=()=>r.type===7?showRecord(r.id):openLore(r.name,r.description,r.id);list.append(b)});sec.append(list)}
- if(show('tip')&&ex.tips.length){any=true;const sec=searchSection(host,'로딩 팁',ex.tips.length);const list=el('div','search-tips');
-  ex.tips.forEach(t=>{const c=el('div','search-tip');c.append(el('small','',t.title),el('p','',cleanTags(t.text)));list.append(c)});sec.append(list)}
+  if(ex.items.length>lim)list.append(el('p','search-hint','앞의 '+lim+'건만 보여 줍니다. 「아이템」 필터를 누르면 더 볼 수 있어요.'));sec.append(list)}};
+ secs.record=()=>{if(show('record')&&ex.recs.length){any=true;const sec=searchSection(host,'시계 기록',ex.recs.length);const list=el('div','search-episodes');const tn=new Map((wrData.types||[]).map(t=>[t.id,t.name]));
+  ex.recs.forEach(r=>{const b=el('button','search-ep');b.type='button';b.append(el('small','',tn.get(r.type)||''),el('strong','',r.name));b.onclick=()=>r.type===7?showRecord(r.id):openLore(r.name,r.description,r.id);list.append(b)});sec.append(list)}};
+ secs.tip=()=>{if(show('tip')&&ex.tips.length){any=true;const sec=searchSection(host,'로딩 팁',ex.tips.length);const list=el('div','search-tips');
+  ex.tips.forEach(t=>{const c=el('div','search-tip');c.append(el('small','',t.title),el('p','',cleanTags(t.text)));list.append(c)});sec.append(list)}};
+ // v1.9.29 순서: 인형 이름이 걸리면 인형 프로필 → 작중 행적(스토리), 아이템 이름이 걸리면 아이템 → 작중 행적
+ const nameHit=o=>norm(cleanTags(o.name||'')).includes(nq);
+ const order=ex.dolls.length?['doll','story']:ex.items.some(nameHit)?['item','story']:[];
+ for(const k of ['story','doll','item','record','tip'])if(!order.includes(k))order.push(k);
+ for(const k of order)secs[k]();
  if(!any&&cast&&!searchDataLoading)host.append(error('검색 결과가 없습니다.'));
 }
 function renderStorySearch(q,host,only){
@@ -934,6 +943,7 @@ function createUnit(block,unit,entry,context=''){
   let main=el('div','chat-main');
   if(first&&(!right||who.professorVariant==='role'||who.professorVariant==='joint')){const label=el('div','name');if(who.nameSpans)spans(label,{spans:who.nameSpans});else label.textContent=who.name||nick();main.append(label)}
   let bubble=el('div','bubble'+(unit.monologue?' mono':'')+(first?' tail':''));spans(bubble,unit);main.append(bubble);chat.append(main);outer.append(chat);
+  chat.dataset.who=(who.nameSpans?who.nameSpans.map(x=>x.text||'').join(''):who.name)||nick();if(!first)outer.classList.add('cont');main.dataset.who=chat.dataset.who;
  }else{
   const raw=String(unit.displayText||(unit.spans||[]).map(x=>x.text||'').join(''));
   const cm=raw.match(/^\s*(>>)\s*((?:SPECIAL\s+)?CHAPTER\s*\d*)\s*(\/\/)\s*([\s\S]*)$/i);
@@ -1193,7 +1203,7 @@ const settings=$('#settings');let settingsPage='root';
 const fontValues={fontSize:[14,16,18,20,22,24],letterSpacing:[0,.5,1,1.5,2],lineHeight:[140,160,180,200]};
 function selectPage(page){settingsPage=page;$('#settingsRoot').hidden=page!=='root';$('#settingsFont').hidden=page!=='font';$('#settingsBack').hidden=page==='root';$('#settingsTitle').textContent=page==='font'?'글꼴':'설정';if(page==='font')renderFontControls()}
 function setTheme(t){set('theme',t);set('brightness',t);applySettings();renderQuick()}
-function renderQuick(){const brightness=brightnessMode();document.querySelectorAll('[data-cg]').forEach(b=>b.classList.toggle('selected',cgMode()===b.dataset.cg));document.querySelectorAll('[data-prof]').forEach(b=>b.classList.toggle('selected',profGender()===b.dataset.prof));document.querySelectorAll('[data-brightness]').forEach(b=>b.classList.toggle('selected',b.dataset.brightness===brightness));const reading=get('readingMode','accessible');document.querySelectorAll('[data-reading]').forEach(b=>b.classList.toggle('selected',b.dataset.reading===reading))}
+function renderQuick(){const brightness=brightnessMode();document.querySelectorAll('[data-cg]').forEach(b=>b.classList.toggle('selected',cgMode()===b.dataset.cg));document.querySelectorAll('[data-prof]').forEach(b=>b.classList.toggle('selected',profGender()===b.dataset.prof));document.querySelectorAll('[data-brightness]').forEach(b=>b.classList.toggle('selected',b.dataset.brightness===brightness));document.querySelectorAll('[data-avatar]').forEach(b=>b.classList.toggle('selected',get('avatarMode','on')===b.dataset.avatar));document.querySelectorAll('[data-bgmbar]').forEach(b=>b.classList.toggle('selected',get('bgmBarMode','on')===b.dataset.bgmbar));document.querySelectorAll('[data-chatview]').forEach(b=>b.classList.toggle('selected',get('chatView','chat')===b.dataset.chatview));const reading=get('readingMode','accessible');document.querySelectorAll('[data-reading]').forEach(b=>b.classList.toggle('selected',b.dataset.reading===reading))}
 function renderFontControls(){let host=$('#fontControls');host.replaceChildren();{const wrap=el('div','setting-block');wrap.append(el('strong','','글꼴'));const opts=el('div','setting-options font-options font-family-options');const cur=get('fontFamily','sans');
  for(const [v,lab,cls] of [['system','기본','ff-system'],['sans','고딕','ff-sans'],['serif','명조','ff-serif']]){const b=el('button',(cur===v?'selected ':'')+cls,lab);b.type='button';b.onclick=()=>{set('fontFamily',v);applySettings();renderFontControls()};opts.append(b)}
  wrap.append(opts);host.append(wrap)}for(const [field,values] of Object.entries(fontValues)){const wrap=el('div','setting-block');const title=el('strong','',field==='fontSize'?'글자 크기':field==='letterSpacing'?'자간':'줄 간격');wrap.append(title);const options=el('div','setting-options font-options');let current=get(field,field==='fontSize'?16:field==='letterSpacing'?0:160);for(let v of values){let label=field==='lineHeight'?(v/100).toFixed(1):v+(field==='fontSize'||field==='letterSpacing'?'px':'');let b=el('button',current===v?'selected':'',label);b.onclick=()=>{set(field,v);applySettings();renderFontControls()};options.append(b)}wrap.append(options);host.append(wrap)}$('#settingsFont').style.setProperty('--preview-size',get('fontSize',16)+'px');$('#settingsFont').style.setProperty('--preview-spacing',get('letterSpacing',0)+'px');$('#settingsFont').style.setProperty('--preview-line',get('lineHeight',160)/100)}
@@ -1202,6 +1212,12 @@ $('#settingsBtn').onclick=()=>{selectPage('root');renderQuick();renderLang();set
 $('#nickname').onchange=e=>{set('nickname',e.target.value.trim()||'교수');if(data&&current)openEpisode(current,{push:false})};
 document.querySelectorAll('[data-brightness]').forEach(b=>b.onclick=()=>{const v=b.dataset.brightness;if(v==='system')set('brightness','system');else setTheme(v);applySettings();renderQuick()});
 document.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{set('cgMode',b.dataset.cg);renderQuick()});
+// v1.9.29 읽기 화면 옵션: 프로필 그림 · 음악 칸 숨기기, 채팅 / 대본 형식
+const readerOpts=()=>{const bd=document.body.classList;bd.toggle('no-avatar',get('avatarMode','on')==='off');bd.toggle('no-bgmbar',get('bgmBarMode','on')==='off');bd.toggle('chat-script',get('chatView','chat')==='script')};
+document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{set('avatarMode',b.dataset.avatar);readerOpts();renderQuick()});
+document.querySelectorAll('[data-bgmbar]').forEach(b=>b.onclick=()=>{set('bgmBarMode',b.dataset.bgmbar);if(b.dataset.bgmbar==='off'){try{bgmLeave()}catch(e){}}readerOpts();renderQuick()});
+document.querySelectorAll('[data-chatview]').forEach(b=>b.onclick=()=>{set('chatView',b.dataset.chatview);readerOpts();renderQuick()});
+readerOpts();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(brightnessMode()==='system')themeXfade(applySettings)})}catch(e){}
 document.querySelectorAll('[data-reading]').forEach(b=>b.onclick=()=>{set('readingMode',b.dataset.reading);applySettings();renderQuick()});
 $('#viewMode').value=viewMode;$('#viewMode').onchange=e=>{viewMode=e.target.value;set('viewMode',viewMode);openFolderId=null;drawLibrary()};$('#search').oninput=()=>{openFolderId=null;let q=$('#search').value.trim().toLowerCase();drawLibrary()};
@@ -1229,7 +1245,7 @@ function fillHeroTags(){
 // ---------- v0.9.3 검색 칸 「//:_▌」 ----------
 {const s=$('#search'),w=s.closest('.search-wrap');const sync=()=>w.classList.toggle('has-value',!!s.value);s.addEventListener('input',sync);sync();
  // 입력 글씨가 //:_ 바로 뒤에서 시작하도록 앞 글자 폭만큼 띄움
- const fit=()=>{const p=w.querySelector('.search-prompt');if(!p)return;const r=document.createRange();r.selectNodeContents(p.firstChild);w.style.setProperty('--prompt-w',Math.ceil(r.getBoundingClientRect().width)+'px')};fit();document.fonts?.ready.then(fit)}
+ const fit=()=>{const p=w.querySelector('.search-prompt');if(!p)return;const r=document.createRange();r.selectNodeContents(p.firstChild);const pw=Math.ceil(r.getBoundingClientRect().width);if(pw<10)return;w.style.setProperty('--prompt-w',pw+'px')};fit();document.fonts?.ready.then(fit);w.addEventListener('focusin',fit);try{new ResizeObserver(fit).observe(w)}catch(e){}}
 // ---------- v0.9.3 별명 검색: 어떤 이름으로 찾아도 결과는 정식 이름 ----------
 function aliasTargets(nq){
  if(!dolls||!nq)return [];
@@ -3226,7 +3242,12 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const sub=el('div','home-hero-sub');sub.append(el('span','',L('소녀전선: 뉴럴 클라우드')),el('span','home-hero-beta','BETA'));
  const sw=el('label','home-hero-search');const si=el('input');si.type='search';si.size=1;si.placeholder=L('스토리, 인형, 아이템, 효과 검색');si.setAttribute('aria-label',L('기록 찾기'));si.autocomplete='off';
  sw.append(el('span','home-hero-search-ic','//:_'),si,el('kbd','','/'));
- si.addEventListener('input',()=>{const s=$('#search');s.value=si.value;s.dispatchEvent(new Event('input',{bubbles:true}));if(si.value.trim()){drawLibrary();requestAnimationFrame(()=>{s.focus();s.setSelectionRange(s.value.length,s.value.length)})}});
+ // v1.9.29 한글 입력이 끊기지 않게: 치는 동안은 홈 칸에 그대로 두고, 조합이 끝나고 잠깐 멈추거나 Enter 를 누르면 검색 화면으로
+ let hsT=0,hsComp=false;const hsGo=()=>{clearTimeout(hsT);if(hsComp||!si.value.trim())return;const s=$('#search');s.value=si.value;s.dispatchEvent(new Event('input',{bubbles:true}));drawLibrary();requestAnimationFrame(()=>{s.focus();try{s.setSelectionRange(s.value.length,s.value.length)}catch(e){}})};
+ si.addEventListener('compositionstart',()=>{hsComp=true;clearTimeout(hsT)});
+ si.addEventListener('compositionend',()=>{hsComp=false;clearTimeout(hsT);hsT=setTimeout(hsGo,900)});
+ si.addEventListener('input',e=>{clearTimeout(hsT);if(e.isComposing||hsComp)return;hsT=setTimeout(hsGo,900)});
+ si.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();hsComp=false;hsGo()}});
  addEventListener('keydown',e=>{if(e.key==='/'&&document.body.classList.contains('is-landing')&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();si.focus()}});
  const chips=el('nav','home-hero-chips');chips.setAttribute('aria-label',L('바로가기'));
  const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name));/* 영문 작은 글씨 없이 그 언어로만 */c.onclick=()=>{$('#search').value='';go()};chips.append(c)};
@@ -3264,7 +3285,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  let busy=0;const go=y=>{busy=Date.now();se().scrollTo({top:y,behavior:'smooth'})};
  // v1.9.24 폰(좁은 화면)은 한 장 넘기기 끄고 보통 스크롤 (PV 멈춤 · 재생은 그대로)
  const narrow=()=>matchMedia('(max-width:750px)').matches;
- const page=dir=>{if(!landing()||narrow())return false;const y=se().scrollTop,low=lowTop();
+ const page=(dir,touch)=>{if(!landing()||(narrow()&&!touch))return false;const y=se().scrollTop,low=lowTop();
   if(Date.now()-busy<750)return y<low+4;              // 넘어가는 중엔 스크롤 먹기
   if(dir>0&&y<low-4){go(low);return true}
   if(dir<0&&y>0&&y<=low+4){go(0);return true}
@@ -3272,8 +3293,19 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const inPop=e=>e.target?.closest?.('dialog,[role=dialog],.modal,.overlay,[aria-modal]')||document.querySelector('dialog[open]');
  addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaY)<4||inPop(e))return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
  addEventListener('keydown',e=>{if(/input|textarea|select/i.test(document.activeElement?.tagName||''))return;const d={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(d&&page(e.key===' '&&e.shiftKey?-1:d))e.preventDefault()});
- let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
- addEventListener('touchmove',e=>{if(ty==null||!landing()||inPop(e))return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)<24)return;if(page(Math.sign(dy))){e.preventDefault();ty=null}},{passive:false});
+ // v1.9.29 폰도 첫 화면 잠금: 첫 화면에 있는 동안은 손가락을 따라 움직이지 않고, 한 번 쓸면 통째로 넘어감
+ let ty=null,lock=false;
+ addEventListener('touchstart',e=>{ty=e.touches[0].clientY;const y=se().scrollTop,low=lowTop();
+  lock=landing()&&!inPop(e)&&e.touches.length===1&&(y<low-4||Math.abs(y-low)<=4)},{passive:true});
+ addEventListener('touchmove',e=>{if(ty==null||!lock)return;const dy=ty-e.touches[0].clientY;const y=se().scrollTop,low=lowTop();
+  const inHero=y<low-4;
+  if(!inHero&&dy>0){lock=false;return}                 // 픽업 칸에서 아래로 내리는 건 보통 스크롤
+  e.preventDefault();                                   // 첫 화면(또는 경계에서 위로)은 꽉 잠금
+  if(Math.abs(dy)>=36&&Date.now()-busy>=750){page(Math.sign(dy),true);ty=null}},{passive:false});
+ addEventListener('touchend',()=>{ty=null;lock=false},{passive:true});
+ // 관성으로 첫 화면 중간에 멈추면 가던 쪽으로 마저 넘김 (폰)
+ let st=0,from=0;addEventListener('scroll',()=>{if(!landing()||!narrow())return;clearTimeout(st);st=setTimeout(()=>{if(Date.now()-busy<750||ty!=null)return;const y=se().scrollTop,low=lowTop();
+  if(y>4&&y<low-4)go(y<from?0:low);from=se().scrollTop},140)},{passive:true});
  down.onclick=()=>go(lowTop());
  // 첫 화면이 안 보이면 PV 멈춤 (멈춤 버튼 기억은 그대로), 다시 보이면 재생
  new IntersectionObserver(es=>{for(const x of es){if(!landing())return;
