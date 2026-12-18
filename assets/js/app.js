@@ -3264,7 +3264,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  let busy=0;const go=y=>{busy=Date.now();se().scrollTo({top:y,behavior:'smooth'})};
  // v1.9.24 폰(좁은 화면)은 한 장 넘기기 끄고 보통 스크롤 (PV 멈춤 · 재생은 그대로)
  const narrow=()=>matchMedia('(max-width:750px)').matches;
- const page=dir=>{if(!landing()||narrow())return false;const y=se().scrollTop,low=lowTop();
+ const page=(dir,touch)=>{if(!landing()||(narrow()&&!touch))return false;const y=se().scrollTop,low=lowTop();
   if(Date.now()-busy<750)return y<low+4;              // 넘어가는 중엔 스크롤 먹기
   if(dir>0&&y<low-4){go(low);return true}
   if(dir<0&&y>0&&y<=low+4){go(0);return true}
@@ -3272,8 +3272,19 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  const inPop=e=>e.target?.closest?.('dialog,[role=dialog],.modal,.overlay,[aria-modal]')||document.querySelector('dialog[open]');
  addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaY)<4||inPop(e))return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
  addEventListener('keydown',e=>{if(/input|textarea|select/i.test(document.activeElement?.tagName||''))return;const d={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(d&&page(e.key===' '&&e.shiftKey?-1:d))e.preventDefault()});
- let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
- addEventListener('touchmove',e=>{if(ty==null||!landing()||inPop(e))return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)<24)return;if(page(Math.sign(dy))){e.preventDefault();ty=null}},{passive:false});
+ // v1.9.29 폰도 첫 화면 잠금: 첫 화면에 있는 동안은 손가락을 따라 움직이지 않고, 한 번 쓸면 통째로 넘어감
+ let ty=null,lock=false;
+ addEventListener('touchstart',e=>{ty=e.touches[0].clientY;const y=se().scrollTop,low=lowTop();
+  lock=landing()&&!inPop(e)&&e.touches.length===1&&(y<low-4||Math.abs(y-low)<=4)},{passive:true});
+ addEventListener('touchmove',e=>{if(ty==null||!lock)return;const dy=ty-e.touches[0].clientY;const y=se().scrollTop,low=lowTop();
+  const inHero=y<low-4;
+  if(!inHero&&dy>0){lock=false;return}                 // 픽업 칸에서 아래로 내리는 건 보통 스크롤
+  e.preventDefault();                                   // 첫 화면(또는 경계에서 위로)은 꽉 잠금
+  if(Math.abs(dy)>=36&&Date.now()-busy>=750){page(Math.sign(dy),true);ty=null}},{passive:false});
+ addEventListener('touchend',()=>{ty=null;lock=false},{passive:true});
+ // 관성으로 첫 화면 중간에 멈추면 가던 쪽으로 마저 넘김 (폰)
+ let st=0,from=0;addEventListener('scroll',()=>{if(!landing()||!narrow())return;clearTimeout(st);st=setTimeout(()=>{if(Date.now()-busy<750||ty!=null)return;const y=se().scrollTop,low=lowTop();
+  if(y>4&&y<low-4)go(y<from?0:low);from=se().scrollTop},140)},{passive:true});
  down.onclick=()=>go(lowTop());
  // 첫 화면이 안 보이면 PV 멈춤 (멈춤 버튼 기억은 그대로), 다시 보이면 재생
  new IntersectionObserver(es=>{for(const x of es){if(!landing())return;
