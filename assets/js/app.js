@@ -2612,6 +2612,10 @@ function furnCard(o,catName,themeName,inTheme){
 }
 // v1.3 숙소: 테마로만. 작은 폴더(이름 · 개수) → 누르면 테마 페이지 (#dorm/<id>). 테마 없는 가구는 「그 외 가구」
 const DORM_ETC='etc';
+// v1.9.28 숙소 테마 그림 (게임 res/images/shop/furnituretheme · dorm/furnituretheme → 42lab-res-art)
+const RES_ART='https://42lab-res-art.pages.dev/res/';
+const dormPic=(t,size)=>{const n=(t.pics||[]).find(x=>size==='big'?/Big\d/.test(x):size==='small'?/Small\d/.test(x):/^FurnitureTheme\d/.test(x));if(!n)return null;
+ return RES_ART+(size==='plain'?'images/dorm/furnituretheme/':'images/shop/furnituretheme/')+encodeURIComponent(n)+'.webp'};
 function dormThemes(){const d=furnData||{items:[],themes:[]};const byId=new Map(d.items.map(o=>[o.id,o]));
  const out=d.themes.map(t=>({id:String(t.id),name:t.name,info:t.info,pics:t.pics||[],items:t.items.map(i=>byId.get(i)).filter(Boolean)}));
  const etc=d.items.filter(o=>!o.themes?.length);if(etc.length)out.push({id:DORM_ETC,name:'그 외 가구',info:'',pics:[],items:etc});
@@ -2626,9 +2630,11 @@ function drawDorm(list,count,q){
  const ths=dormThemes();count.textContent=ths.length+'세트';
  const grid=el('div','dorm-tiles');list.append(grid);
  for(const t of ths){const b=el('button','dorm-tile'+(t.id===DORM_ETC?' dorm-tile-etc':''));b.type='button';
-  const ics=el('span','dorm-tile-ics');t.items.slice(0,4).forEach(o=>ics.append(itemIcon(o.icon,'sm')));
+  // v1.9.28 테마 그림 카드 (스토리 카드처럼): 그림이 없으면 가구 아이콘 4개
+  const vis=el('span','dorm-tile-visual');const ics=el('span','dorm-tile-ics');t.items.slice(0,4).forEach(o=>ics.append(itemIcon(o.icon,'sm')));vis.append(ics);
+  const pic=dormPic(t,'small');if(pic){const im=el('img','dorm-tile-pic');im.alt='';im.loading='lazy';im.decoding='async';im.src=pic;im.onload=()=>vis.classList.add('has-pic');im.onerror=()=>im.remove();vis.append(im)}
   const tx=el('span','dorm-tile-text');tx.append(el('strong','',t.name),el('small','',t.items.length+'개'));
-  b.append(ics,tx);b.onclick=()=>showDormTheme(t.id);grid.append(b)}
+  b.append(vis,tx);b.onclick=()=>showDormTheme(t.id);grid.append(b)}
 }
 async function showDormTheme(id,{push=true}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();
@@ -2645,8 +2651,7 @@ async function showDormTheme(id,{push=true}={}){
  host.append(back,head);
  if(t.info)host.append(el('p','dorm-theme-info dorm-page-info',cleanTags(t.info)));
  // 3D 프리셋 뷰 자리: site_info.home.dormPicBase 가 있으면 테마 그림(pics)을 띄움 (그림은 나중에)
- const base=siteInfo?.home?.dormPicBase;
- if(base&&t.pics.length){const pv=el('div','dorm-preview');t.pics.forEach(n=>{const im=el('img');im.alt='';im.loading='lazy';im.src=base.replace(/\/?$/,'/')+encodeURIComponent(n)+'.webp';im.onerror=()=>im.remove();pv.append(im)});host.append(pv)}
+ {const big=dormPic(t,'big')||dormPic(t,'plain');if(big){const pv=el('div','dorm-preview');const im=el('img');im.alt=t.name;im.loading='lazy';im.src=big;im.onerror=()=>pv.remove();pv.append(im);host.append(pv)}}
  const sub=el('span','section-sub',t.items.length+'개');host.append(sub);
  const grid=el('div','item-list dorm-page-list');t.items.forEach(o=>grid.append(furnCard(o,cats.get(o.cat),x=>tn.get(x)||String(x),t.id!==DORM_ETC)));host.append(grid);
 }
