@@ -2716,3 +2716,7 @@ body.chat-script .reader .stream>.entry.cont{margin-top:-4px}
 body.chat-script .reader .chat,body.chat-script .reader .chat-main{text-align:left!important;align-items:flex-start!important}
 body.chat-script .reader .chat.right,body.chat-script .reader .chat{width:auto!important;margin-left:0!important;margin-right:0!important;justify-content:flex-start!important}
 body.chat-script .reader .entry:has(>.chat.right){display:block;text-align:left}
+/* v1.9.29 폰: 스토리 칸 양옆 테두리 없이 화면 끝까지 매끈하게, 위 · 아래 줄만 시작과 끝 표시 */
+@media(max-width:750px){
+ .reader #stream.stream{border-left:0!important;border-right:0!important;border-radius:0!important;margin-left:-10px;margin-right:-10px;padding-left:14px;padding-right:14px;box-shadow:none}
+}
