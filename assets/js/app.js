@@ -875,7 +875,7 @@ function renderArchiveMenu(){
   for(const [n,f] of list){const link=el('button','archive-menu-chapter',n);link.type='button';link.onclick=go(f);inner.append(link)}
   line.append(label,arrow);row.append(line,children);host.append(row)};
  fold('기록',()=>showLore(),[['스토리',()=>showHome('all')],['인형 자료',()=>showDolls()],['세계관',()=>showRecords({cat:'0'})]]);
- fold('자료',()=>showArchive(),[['아이템',()=>showItems()],['숙소',()=>showItems({cat:String(DORM)})],['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['테크 트리',()=>showTech()]]);
+ fold('자료',()=>showArchive(),[['아이템',()=>showItems()],['숙소',()=>showItems({cat:String(DORM)})],['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()]]);
  fold('게임',()=>showGame(),[['육성 · 계산기',()=>showGrowth()],['오아시스 건축',()=>showOasis()],['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
  const cl=el('button','archive-menu-link archive-menu-home archive-menu-notice','공지');cl.type='button';cl.onclick=go(()=>showChangelog());host.append(cl);
 }
@@ -1647,7 +1647,7 @@ let tipData=null,tipCat=get('tipCat','all'),tipQuery='';if(!['all','wiki','secto
 // v1.9.6 묶음 탭: 같은 묶음 화면끼리 오가기 (시계 기록 · 로딩 팁 / 기믹 4종 / 업적 · 이정표)
 const GROUP_SWITCH={grow:'growth',oasis:'growth',rec:'records',tip:'records',algo:'gimmick',fn:'gimmick',fx:'gimmick',cmd:'gimmick',tech:'gimmick',ach:'progress',mile:'progress'};
 const GROUP_ITEMS={records:[['rec','시계 기록',()=>showRecords({cat:'0'})],['tip','로딩 팁',()=>showTips()]],
- gimmick:[['algo','알고리즘',()=>showAlgos()],['fn','함수',()=>showFunctions()],['fx','효과 사전',()=>showEffects()],['cmd','지휘 스킬',()=>showCommander()],['tech','테크 트리',()=>showTech()]],
+ gimmick:[['algo','알고리즘',()=>showAlgos()],['fn','함수',()=>showFunctions()],['fx','효과 사전',()=>showEffects()],['cmd','지휘 스킬',()=>showCommander()],['tech','전략 총괄',()=>showTech()]],
  growth:[['grow','육성 · 계산기',()=>showGrowth()],['oasis','오아시스 건축',()=>showOasis()]],
  progress:[['ach','업적',()=>showProgress('achieve')],['mile','클라우드 이정표',()=>showProgress('mile')]]};
 const GROUP_NAME={growth:'육성 · 계산기',records:'세계관',gimmick:'기믹',progress:'업적 · 클라우드 이정표'};
@@ -1732,11 +1732,11 @@ async function showArchive({push=true}={}){
   const n=el('span','arc-n');b.append(tx,n,ic('right','tri'));c.append(b);grid.append(c);return {c,n}};
  const itm=card('ITEMS','아이템','창고 · 선물 · 이벤트 보상',()=>showItems());
  const dorm=card('DORM','숙소','숙소 가구 · 테마 세트',()=>showItems({cat:String(DORM)}));
- const gim=card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬 · 테크 트리',()=>showAlgos());
+ const gim=card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬 · 전략 총괄',()=>showAlgos());
  const cnt=(o,n)=>{if(tok===routeToken&&n)o.n.textContent=n.toLocaleString(window.UI_LOCALE||'ko-KR')+'개'};
   const chipRow=(o,list)=>{const sub=el('div','arc-sub');for(const [name,go] of list){const b=el('button','arc-chip',name);b.type='button';b.onclick=go;sub.append(b)}if(sub.childNodes.length)o.c.append(sub)};
  loadItems().then(d=>{if(tok!==routeToken)return;cnt(itm,(d.items||[]).filter(o=>!String(o.grp||'').startsWith('widget:')).length);
-  chipRow(gim,[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['테크 트리',()=>showTech()]]);
+  chipRow(gim,[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()]]);
   chipRow(itm,ITEM_PAGES.filter(([pg])=>pg&&pg!==DORM).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
 }
 // v1.6.6 능력치 아이콘 (게임 attri_*, assets/img/attri)
@@ -1829,7 +1829,7 @@ function renderEffects(){
  const all=fxData.effects||[],cats=[['all','전체'],...(fxData.cats||[])];
  if(!cats.some(([k])=>k===fxCat))fxCat='all';
  const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / EFFECTS'),el('h2','','효과 사전'));head.append(t);
- const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));host.append(techLink('섹터 버프(전략테크 · 전자대항)는 테크 트리에서 볼 수 있어요.','strat'));
+ const count=el('span','section-sub');head.append(count);host.append(head);host.append(groupSwitch('fx'));host.append(techLink('섹터 버프(전략테크 · 전자대항)는 전략 총괄에서 볼 수 있어요.','strat'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','효과 분류');
  // v1.9.23 두 줄: 1줄 = 전체 · 색(초록 · 빨강 · 주황), 2줄 = 출처(고유 · 필드 · 프로토콜 · 탐색 · 던전 · 워체스)
  const tabs2=el('div','wr-tabs');tabs2.setAttribute('role','tablist');tabs2.setAttribute('aria-label','효과 출처');const FX_ROW1=new Set(['all','green','red','orange']);
@@ -1997,7 +1997,7 @@ async function showGrowth({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await Promise.all([loadGrowth(),loadDollIndex(),loadFairy(),loadEffects().catch(()=>null),loadStats().catch(()=>null),loadArma().catch(()=>null),window.siteReady?.catch(()=>{})])}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));host.append(techLink('직군별 능력치 보너스(전자대항)는 테크 트리에서 볼 수 있어요.','ea'));
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));host.append(techLink('직군별 능력치 보너스(전자대항)는 전략 총괄에서 볼 수 있어요.','ea'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n] of [['doll','인형'],['sprite','성령']]){const b=el('button','cat-tab wr-tab'+(k===growTab?' selected':''),n);b.type='button';b.onclick=()=>showGrowth({cat:k});tabs.append(b)}
  bar.append(tabs);host.append(bar);
@@ -2054,7 +2054,7 @@ async function showOasis({push=true,cat=null}={}){
  for(const [k,n,c] of [['oasis','오아시스 건물',nB('oasis')],['factory','가공소',D.orders.length]]){const b=el('button','cat-tab wr-tab'+(k===oasisTab?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showOasis({cat:k});tabs.append(b)}
  const sw=el('label','doll-ctl doll-search-wrap');sw.append(el('span','doll-ctl-label','기록 찾기'));const sbox=el('span','doll-search');const si=el('input');si.type='search';si.placeholder='이름 · 재료';si.autocomplete='off';sbox.append(el('span','doll-search-prompt','//:_'),si);sw.append(sbox);
  bar.append(tabs,sw);host.append(bar);
- {const n=el('button','oa-tech-note');n.type='button';n.append(el('span','',L('섹터 건물의 탐색 버프(전략테크 · 전자대항)는 기믹 > 테크 트리에 있어요.')),ic('right'));n.onclick=()=>showTech();host.append(n)}
+ {const n=el('button','oa-tech-note');n.type='button';n.append(el('span','',L('섹터 건물의 탐색 버프(전략테크 · 전자대항)는 기믹 > 전략 총괄에 있어요.')),ic('right'));n.onclick=()=>showTech();host.append(n)}
  const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');
  const iname=i=>D.items?.[i]?.[0]||i;
  const chip=(i,n,pre)=>{const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',(pre||'')+iname(i)));if(n!=null)c.append(el('span','item-chip-n',(typeof n==='number'?'×'+fmt(n):n)));return c};
@@ -2134,9 +2134,9 @@ async function showOasis({push=true,cat=null}={}){
  si.oninput=draw;draw();
 }
 
-// v1.9.26 테크 트리 바로 가기 (본 자리는 기믹, 육성 · 효과 사전에서도 이어 줌)
+// v1.9.26 전략 총괄 바로 가기 (본 자리는 기믹, 육성 · 효과 사전에서도 이어 줌)
 function techLink(text,cat){const n=el('button','oa-tech-note');n.type='button';n.append(el('span','',L(text)),ic('right'));n.onclick=()=>showTech({cat});return n}
-// ---------- v1.9.25 테크 트리: 섹터 건물의 탐색 버프 (게임 「전략테크」 · 「전자대항」, data/<언어>/oasis.json 의 sector 2xxx · 3xxx) ----------
+// ---------- v1.9.25 전략 총괄: 섹터 건물의 탐색 버프 (게임 「전략테크」 · 「전자대항」, data/<언어>/oasis.json 의 sector 2xxx · 3xxx) ----------
 let techTab=get('techTab','strat');
 const TECH_CLS={1:'수위',2:'사수',3:'전사',4:'해결사',5:'치료사'};
 const TECH_ROWS=['로숨','키클롭스','헬리오스','에니그마','피에리데스','코플리','무플레반'];
@@ -2157,7 +2157,7 @@ function techDetail(b,D){
   if(!m.childElementCount)m.append(el('span','tech-pop-none','-'));
   r.append(m);tb.append(r)}
  body.append(tb)}
-// v1.9.27 테크 트리 재료 합계: 칸(Lv.1 → 최대) · 줄(섹터) · 직군 열 · 탭 전체
+// v1.9.27 전략 총괄 재료 합계: 칸(Lv.1 → 최대) · 줄(섹터) · 직군 열 · 탭 전체
 const techSum=bs=>{const t={};for(const b of bs)for(const l of b.levels)for(const [k,v] of Object.entries(l.cost||{}))t[k]=(t[k]||0)+v;return t};
 function techCostChips(t,D,cls='fy-cost'){const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');const w=el('div',cls);for(const [i,n] of Object.entries(t)){const c=el('span','item-chip');c.append(itemIcon(D.items?.[i]?.[1]||'','sm'),el('span','item-chip-name',D.items?.[i]?.[0]||i),el('span','item-chip-n','×'+fmt(n)));w.append(c)}return w}
 // v1.9.27 보상 상자 받음 표시: 이 브라우저에만 저장 (미수령 ↔ 수령 완료)
@@ -2171,14 +2171,14 @@ function techGift(b,D){openInfo({title:b.name,items:[]});const body=$('#infoBody
  const tg=el('button','tech-claim-btn');tg.type='button';const sync=()=>{const on=eaClaimed.has(b.id);tg.classList.toggle('on',on);tg.textContent=L(on?'✓ 수령 완료 (누르면 취소)':'수령하기');st.textContent=L(on?'수령 완료':'미수령')};
  const st=top.querySelector('.tech-pop-lv');tg.onclick=()=>{eaToggle(b.id);sync()};sync();body.append(tg,el('p','tech-claim-note',L('받음 표시는 이 브라우저에만 저장돼요.')))}
 async function showTech({push=true,cat=null}={}){
- const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='테크 트리';
+ const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='전략 총괄';
  if(cat&&['strat','ea'].includes(cat)){techTab=cat;set('techTab',cat)}
  if(push)saveRoute({type:'tech',cat:techTab});
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await loadOasis()}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;const D=oasisData;host.replaceChildren();
  const S=D.buildings.filter(b=>b.kind==='sector');const byId=new Map(S.map(b=>[b.id,b]));const byName=new Map(S.map(b=>[b.name,b]));
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GIMMICKS / TECH'),el('h2','','테크 트리'));head.append(t);host.append(head);host.append(groupSwitch('tech'));
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GIMMICKS / STRATEGY'),el('h2','','전략 총괄'));head.append(t);host.append(head);host.append(groupSwitch('tech'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  const strat=S.filter(b=>b.id<3000),ea=S.filter(b=>b.id>=3000);
  for(const [k,n,c] of [['strat','전략테크',strat.length],['ea','전자대항',ea.filter(b=>b.levels.length>1).length]]){const b=el('button','cat-tab wr-tab'+(k===techTab?' selected':''));b.type='button';b.append(el('span','',n),el('span','wr-tab-n',String(c)));b.onclick=()=>showTech({cat:k});tabs.append(b)}
