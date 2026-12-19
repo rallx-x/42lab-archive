@@ -2768,3 +2768,12 @@ body.cs-group :is(.reader,.chat-sample) .entry:has(+ .entry.cont) .chat.right .b
 body.cs-group :is(.reader,.chat-sample) .entry.cont .chat.right .bubble{border-top-right-radius:5px!important}
 body.cs-group :is(.reader,.chat-sample) .avatar{clip-path:circle(50%)!important;border-radius:50%}
 body.cs-group :is(.reader,.chat-sample) .entry.cont{margin-top:-8px}
+/* v1.9.32 인형 목록 필터 창이 막대처럼 좁아지던 것: 기준을 필터 단추(35px)가 아니라 아래 막대 전체로 */
+.dl-dock .dl-filter{position:static}
+/* v1.9.32 인형 프로필: 이격 · 전속 스토리 단추가 겹치던 것 */
+.doll-links{margin:8px 0 12px}
+/* v1.9.32 필터 창 줄 이름(Company 등)이 다른 언어에서 두 줄로 쪼개지던 것 · 초기화 단추가 버그 단추에 가리던 것 */
+.dl-prow{grid-template-columns:max-content 1fr}
+.dl-prow strong{white-space:nowrap;min-width:52px}
+.dl-dock .dl-panel{padding-bottom:22px}
+.dl-dock .dl-reset{margin-right:56px}

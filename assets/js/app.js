@@ -1387,7 +1387,7 @@ function sentences(text){
  return out;
 }
 // 게임 글 속 꼬리표 정리: <cmdr> → 교수 이름, 색 · 기울임 같은 꼬리표는 지움 (2026-10-29 채운 제보)
-const cleanTags=t=>String(t||'').replace(/<cmdr>/gi,()=>nick()).replace(/<\/?(?:color|i|b|size)(?:=[^>]*)?>/gi,'');
+const cleanTags=t=>String(t||'').replace(/(^|\n)""/g,'$1"').replace(/""(?=$|\n)/g,'"').replace(/<cmdr>/gi,()=>nick()).replace(/<\/?(?:color|i|b|size)(?:=[^>]*)?>/gi,'');
 function sentenceBlock(text,cls){const box=el('div','sent-block'+(cls?' '+cls:''));for(const {s,first} of sentences(cleanTags(text)))box.append(el('p','sent'+(first?' para':''),s));return box}
 function foldSection(id,title,count,fill,{open=true}={}){
  const shut=dollFold.has(id)||(!open&&!dollFold.has('!'+id));
