@@ -3004,3 +3004,6 @@ html{scrollbar-gutter:stable}
 /* 영상 기록 궁극기 카드: 오른쪽 위 단추가 재생 단추처럼 보이던 것 → 사람 모양 + 「인형 정보」 글자 */
 .vid-doll{width:auto;height:24px;padding:0 9px 0 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1}
 .vid-doll svg{width:12px;height:12px}
+/* v1.9.42 자료 화면 아래 「게임」 묶음 */
+.arc-sec{margin:34px 0 14px;padding-top:22px;border-top:1px solid var(--line,#ffffff22);scroll-margin-top:90px}
+.arc-sec h3{margin:4px 0 0;font-size:22px;font-weight:800}
