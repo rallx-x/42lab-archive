@@ -2182,7 +2182,7 @@ function techLink(text,cat){const n=el('button','oa-tech-note');n.type='button';
 // ---------- v1.9.25 전략 총괄: 섹터 건물의 탐색 버프 (게임 「전략테크」 · 「전자대항」, data/<언어>/oasis.json 의 sector 2xxx · 3xxx) ----------
 let techTab=get('techTab','strat');
 const TECH_CLS={1:'수위',2:'사수',3:'전사',4:'해결사',5:'치료사'};
-const TECH_ROWS=['로숨','키클롭스','헬리오스','에니그마','피에리데스','코플리','무플레반'];
+const TECH_ROWS=['로숨','키클롭스','헬리오스','에니그마','피에리데스','코플리','버뱅크']; // v1.9.46 7번째 줄은 버뱅크(BURBANK) — 예전 「무플레반」은 잘못 적은 것
 function techDetail(b,D){
  openInfo({title:b.name,items:[]});const body=$('#infoBody');const fmt=n=>(+n).toLocaleString(window.UI_LOCALE||'ko-KR');
  const top=el('div','tech-pop-top');top.append(itemIcon('oasis/'+b.icon,'tech-pop-ic'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv','최대 Lv.'+b.levels.length));top.append(tt);body.append(top);
