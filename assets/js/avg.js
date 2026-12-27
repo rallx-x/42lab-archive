@@ -18,7 +18,8 @@ let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data
 // v1.9.38 자리 · 크기: 게임 그림 프리팹 CommonPicController.posData.AvgHero1~5 (tools/illust_pos_all.json → data/avg_pos.json)
 //  = 이름 → 자리 1~5 마다 [x, y, 가로, 세로, 배율(−면 좌우 반전)]. 기준점(무대 가운데 위 몇 px)과 배율은 게임 화면 보고 맞춤 → AVG_Y0 · AVG_S
 let POS=null;const posLoad=()=>POS?Promise.resolve(POS):fetch(new URL('/data/avg_pos.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>POS=j);
-const AVG_S=1.5,AVG_Y0=240;
+// 게임 캡처 5장으로 맞춤 (2026-12-27): 그림 크기만 1.9배, 자리(x, y)는 그대로, 세로 기준 = 위에서 475
+const AVG_S=1.9,AVG_Y0=475;
 // 프리팹 값이 없는 그림(일반 스탠딩으로 대신한 인형 등) → 교수 그림 값
 const posOf=(o,id)=>{const t=(POS&&(POS[o.avgName]||POS[o.name]||POS.prof_f_avg))||null;const r=t?t[(id||3)-1]||t[2]:[0,-400,1024,1024,1];return r};
 function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const r=posOf(o,3);const BOX=Math.abs(r[2])*AVG_S;const k=Math.min(BOX/W,BOX/H);
@@ -33,6 +34,8 @@ function soloFace(o){if(!o||!o.w.classList.contains('miss'))return;let im=o.w.qu
  const id=o.faceId||1;const u=ART+'character/'+o.name+'/face/'+o.name+'_face_'+id+'.webp';if(im.src!==u)im.src=u}
 function facesFrom(pg){const m=pg.faces||{};for(const c of (pg.stage&&pg.stage.characters)||[]){const o=S.imgs.get(c.imgId);if(o)setFace(o,m[c.imgId])}}
 const S={};// 지금 상태
+window.avgJump=i=>{if(!root)return;while(S.pages.length<=i&&S.q.length){S.i=S.pages.length;expand();if(S.pages.length<=S.i)break}S.i=Math.min(i,S.pages.length-1);S.prevI=-9;show()};// 확인용: n번째 줄로
+window.avgFind=t=>{for(let i=0;i<3000;i++){if(S.pages.length<=i){S.i=S.pages.length;expand();if(S.pages.length<=i)return -1}if((S.pages[i].text||"").includes(t))return i}return -1};
 let root=null;
 function plain(unit){unit=typeof gz==='function'?gz(unit):unit;const arr=unit.spans||[{text:unit.displayText||''}];return arr.map(p=>p.professorName?nick():(p.text||'')).join('')}
 function whoName(b){const w=b.speaker||{};if(b.kind!=='dialogue')return '';if(w.nameSpans)return w.nameSpans.map(x=>x.professorName?nick():x.text||'').join('');if(w.isProfessor&&w.professorVariant!=='role'&&w.professorVariant!=='joint')return nick();return w.name||nick()}
@@ -100,7 +103,7 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
 function apply(o,dur){const w=o.w;w.style.transitionDuration=(dur||0)+'s';
  w.style.opacity=String(o.alpha);
- if(!o.isBg){const r=posOf(o,o.posId);const B=o.box||Math.abs(r[2])*AVG_S;w.style.setProperty('--x',(960+r[0]*AVG_S)+'px');w.style.top=(AVG_Y0-r[1]*AVG_S-B/2)+'px';o.pflip=r[4]<0}
+ if(!o.isBg){const r=posOf(o,o.posId);const B=o.box||Math.abs(r[2])*AVG_S;w.style.setProperty('--x',(960+r[0])+'px');w.style.top=(AVG_Y0-r[1]-B/2)+'px';o.pflip=r[4]<0}
  w.classList.toggle('dark',!!o.dark);
  w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+((!!o.flip!==!!o.pflip)?-o.scale:o.scale)+','+o.scale+')')}
 // 바로 맞추기 (되감기 · 로그 · 이어 보기): timeline 의 그 줄 상태
