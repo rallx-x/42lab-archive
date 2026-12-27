@@ -2094,7 +2094,8 @@ async function showOasis({push=true,cat=null}={}){
      const out=el('div','fy-flow-out');out.append(chip(o.out,o.num));flow.append(ins,el('span','fy-flow-arrow','→'),out);rc.append(flow);
      const info=el('div','fy-recipe-info');info.append(el('span','',L('생산 시간')+' '+hm(o.time)));for(const x of o.need)info.append(el('span','oa-need',x));rc.append(info);
      c.append(rc);g.append(c)}
-    sec.append(g);list.append(sec)}
+    /* v1.9.33 펼친 칸: 왼쪽 공장 그림 · 오른쪽 생산품 (한 줄 3개) */const bd=el('div','fy-line-body');const fig=el('div','fy-line-fig');const big=lineIcon.cloneNode();big.className='fy-line-big';fig.append(big,el('strong','',f.name),el('small','',L('생산품 '+os.length+'개')));bd.append(fig,g);
+    sec.append(bd);list.append(sec)}
    if(!allB.querySelector('.fy-all-a'))allB.replaceChildren(el('span','fy-all-a',L('레시피 모두 펼치기')),el('span','fy-all-b',L('레시피 모두 접기')));
    const sync=()=>{const op=recs.length&&recs.every(r=>r.open);allB.classList.toggle('is-open',!!op);allB.onclick=()=>{recs.forEach(r=>r.open=!op);sync()}};
    recs.forEach(r=>r.addEventListener('toggle',sync));sync();
