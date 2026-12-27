@@ -592,6 +592,7 @@ function drawLibrary(){
     else items.push(x);
    }
   }
+  if(!openShelf)host.append(pvStrip());
   // Keep main story's chronology as a continuous list; group special stories into shelves.
   if(category==='all'&&!openShelf){
    host.append(renderCategorySections(items,makeCard));
@@ -2723,6 +2724,25 @@ function giftIcons(w){if(!itemIconBase())return;loadItems().then(d=>{const m=new
 let skillData=null;
 const loadSkills=()=>skillData?Promise.resolve(skillData):fetchJSON(dataPath('skills.json')).then(d=>skillData=d);
 // 궁극기 영상 크게 보기: 어두운 막 위에 화면 가득, 누르거나 Esc 로 닫기
+// v1.9.35 PV · OP (스토리 맨 앞 「PV」 칸). 영상: 42lab-pv.pages.dev — 한국어는 한섭 글자판(_KO_KR), 다른 언어는 기본판
+const PV_BASE='https://42lab-pv.pages.dev/';
+const PV_LIST=[['cpt00_pv','메인 PV',1],['cpt00_nc_op','오프닝',1],['cptWin21_pv','겨울 이벤트 PV',1],['22ca_op','카니발 OP',1],['sum22_pv','2022 여름 PV',1],['carnival23_op','2023 카니발 OP',1],['cpt06_op','6장 OP',1],['sum23_pv','2023 여름 PV',1],['music_live','뮤직 라이브',0],['23steinsgate_pv','슈타인즈 게이트 콜라보 PV',1],['anniversary24_pv','2024 주년 PV',1]];
+const pvSrc=([f,,ko])=>PV_BASE+f+(ko&&uiLang()==='ko'?'_KO_KR':'')+'.webm';
+function pvStrip(){
+ const sec=el('section','pv-strip');const h=el('div','pv-strip-head');h.append(el('h3','','PV'),el('small','',L('누르면 크게 재생돼요')));sec.append(h);
+ const row=el('div','pv-row');
+ for(const it of PV_LIST){const b=el('button','pv-card');b.type='button';b.setAttribute('aria-label',L(it[1])+' '+L('재생'));
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=pvSrc(it)+'#t=12';v.setAttribute('aria-hidden','true');
+  const play=el('span','pv-play');play.append(ic('play'));
+  b.append(v,play,el('span','pv-name',L(it[1])));b.onclick=()=>pvPlay(it);row.append(b)}
+ sec.append(row);return sec}
+function pvPlay(it){const ov=el('div','ult-zoom pv-zoom');ov.setAttribute('role','dialog');ov.setAttribute('aria-label',L(it[1]));
+ const v=document.createElement('video');v.src=pvSrc(it);v.controls=true;v.playsInline=true;v.autoplay=true;
+ const t=el('div','pv-zoom-title',L(it[1]));
+ const x=el('button','ult-zoom-x');x.type='button';x.setAttribute('aria-label',L('닫기'));x.textContent='✕';
+ const close=()=>{v.pause();ov.classList.add('out');document.removeEventListener('keydown',key);setTimeout(()=>ov.remove(),180)};const key=e=>{if(e.key==='Escape')close()};
+ ov.onclick=close;x.onclick=e=>{e.stopPropagation();close()};v.onclick=e=>e.stopPropagation();t.onclick=e=>e.stopPropagation();
+ document.addEventListener('keydown',key);bgmLeave();ov.append(v,t,x);document.body.append(ov);v.play().catch(()=>{})}
 function ultZoom(src){const ov=el('div','ult-zoom');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','궁극기 영상 크게 보기');
  const v=document.createElement('video');v.src=src.currentSrc||src.src;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;try{v.currentTime=src.currentTime}catch(e){}
  const x=el('button','ult-zoom-x');x.type='button';x.setAttribute('aria-label','닫기');x.textContent='✕';
