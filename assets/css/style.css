@@ -3001,3 +3001,6 @@ body.avg-open{overflow:hidden}
 .avg-panel-body{overflow:auto}
 /* v1.9.40 창을 열면 뒤 페이지 스크롤바가 사라지며 화면이 옆으로 밀리던 것: 스크롤바 자리를 늘 비워 둠 */
 html{scrollbar-gutter:stable}
+/* 영상 기록 궁극기 카드: 오른쪽 위 단추가 재생 단추처럼 보이던 것 → 사람 모양 + 「인형 정보」 글자 */
+.vid-doll{width:auto;height:24px;padding:0 9px 0 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1}
+.vid-doll svg{width:12px;height:12px}
