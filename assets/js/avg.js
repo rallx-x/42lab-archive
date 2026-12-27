@@ -18,8 +18,8 @@ let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data
 // v1.9.38 자리 · 크기: 게임 그림 프리팹 CommonPicController.posData.AvgHero1~5 (tools/illust_pos_all.json → data/avg_pos.json)
 //  = 이름 → 자리 1~5 마다 [x, y, 가로, 세로, 배율(−면 좌우 반전)]. 기준점(무대 가운데 위 몇 px)과 배율은 게임 화면 보고 맞춤 → AVG_Y0 · AVG_S
 let POS=null;const posLoad=()=>POS?Promise.resolve(POS):fetch(new URL('/data/avg_pos.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>POS=j);
-// 게임 캡처 5장으로 맞춤 (2026-12-27): 그림 크기만 1.9배, 자리(x, y)는 그대로, 세로 기준 = 위에서 475
-const AVG_S=1.9,AVG_Y0=475;
+// 게임 캡처 5장으로 맞춤 (2026-12-27): 가운데 = (960+x, 540−y) 그대로, 크기 = 그 그림의 HeroList 크기 (AvgHero 크기 ×1.9 보다 잘 맞음, 오차 ±4%)
+const AVG_S=1,AVG_Y0=540;
 // 프리팹 값이 없는 그림(일반 스탠딩으로 대신한 인형 등) → 교수 그림 값
 const posOf=(o,id)=>{const t=(POS&&(POS[o.avgName]||POS[o.name]||POS.prof_f_avg))||null;const r=t?t[(id||3)-1]||t[2]:[0,-400,1024,1024,1];return r};
 function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const r=posOf(o,3);const BOX=Math.abs(r[2])*AVG_S;const k=Math.min(BOX/W,BOX/H);
