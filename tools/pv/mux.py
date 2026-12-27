@@ -16,8 +16,10 @@ try:
     import imageio_ffmpeg;FF=imageio_ffmpeg.get_ffmpeg_exe()
 except Exception:
     FF=shutil.which('ffmpeg') or sys.exit('ffmpeg 없음: python -m pip install imageio-ffmpeg')
-MAP={'22ca_op':['Mus_PV_EV3_Carnival'],'sum22_pv':['Mus_PV_Summer','Mus_PV_EV22Summer_Recrisis'],'cptWin21_pv':['Mus_PV_EV2_Winter'],
-     'carnival23_op':['Mus_PV_EV23Carnival'],'sum23_pv':['Mus_PV_23Summer'],'anniversary24_pv':['Mus_PV_24Ani'],'music_live':['Mus_EV_23Dance']}
+MAP={'22ca_op':['Mus_PV_EV3_Carnival'],'sum22_pv':['Mus_PV_EV22Summer_Recrisis'],'cptWin21_pv':['Mus_PV_EV2_Winter'],
+     'carnival23_op':['Mus_PV_EV23Carnival'],'sum23_pv':['Mus_PV_23Summer'],'anniversary24_pv':['Mus_PV_24Ani'],'music_live':['Mus_EV_23Dance'],
+     # 2026-12-27 길이 찾기로 정함: SG 148.0 = 148.0 · OP 91.5 = 91.5 · cpt06 은 확인 필요(Mus_PV_Summer 109.9)
+     '23steinsgate_pv':['Mus_EV_23SG_PV'],'cpt00_nc_op':['Mus_OP'],'cpt06_op':['Mus_PV_Summer']}
 def dur(p):
     e=subprocess.run([FF,'-i',p],capture_output=True,text=True,errors='ignore').stderr
     m=re.search(r'Duration: (\d+):(\d+):([\d.]+)',e);return int(m[1])*3600+int(m[2])*60+float(m[3]) if m else 0
