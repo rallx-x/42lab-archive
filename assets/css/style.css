@@ -2971,3 +2971,6 @@ body.avg-open{overflow:hidden}
 .avg-fxl{position:absolute;inset:-40px;background:#000;opacity:0;transition-property:opacity;pointer-events:none}
 .avg-flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}
 .avg-chars.shake{animation:avgShake var(--shd,.3s) linear}
+/* 몸 그림 없는 인형(맥스2): 동그라미 없이 얼굴 그림만 */
+.avg-char .avg-solo{border-radius:0;box-shadow:none;object-fit:contain;width:420px;height:420px;margin-left:-210px;top:260px}
+.avg-char.miss:has(.avg-solo)::after{content:none}
