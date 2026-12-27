@@ -2974,3 +2974,30 @@ body.avg-open{overflow:hidden}
 /* 몸 그림 없는 인형(맥스2): 동그라미 없이 얼굴 그림만 */
 .avg-char .avg-solo{border-radius:0;box-shadow:none;object-fit:contain;width:420px;height:420px;margin-left:-210px;top:260px}
 .avg-char.miss:has(.avg-solo)::after{content:none}
+/* v1.9.40 연출 보기 설정창 */
+.avg-set{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.avg-set-note{margin:0 0 8px;font-size:24px;color:#ffd27a;line-height:1.5}
+.avg-set-opts{display:flex;gap:14px;flex-wrap:wrap}
+.avg-set-opt{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:18px 22px;border-radius:18px;border:2px solid #ffffff30;background:#ffffff0d;color:#fff;font:inherit;font-size:28px;cursor:pointer;text-align:left}
+.avg-set-opt small{font-size:20px;color:#ffffffa0}
+.avg-set-opt.on{border-color:var(--accent,#5E7FC5);background:color-mix(in srgb,var(--accent,#5E7FC5) 30%,transparent)}
+.avg-set-ok{align-self:center;margin-top:8px;padding:16px 60px;border-radius:999px;border:0;background:var(--accent,#5E7FC5);color:#fff;font:inherit;font-size:30px;font-weight:800;cursor:pointer}
+.avg-set-ok:disabled{opacity:.35;cursor:not-allowed}
+/* 목록의 「연출 보기」 칸 */
+.avg-mode-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line,#ffffff33);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-right:10px}
+.avg-mode-btn.on{background:var(--accent,#5E7FC5);border-color:var(--accent,#5E7FC5);color:#fff}
+.avg.locked .avg-bar .avg-btn:not(.x){visibility:hidden}
+/* v1.9.40 스토리 분류 줄의 「| 영상 기록」 */
+.cat-sep{align-self:center;padding:0 6px;color:var(--muted,#8890a0);opacity:.6;user-select:none}
+.vid-story-row{display:inline-flex;margin:0 0 18px}
+.avg-set-name{display:flex;align-items:center;gap:20px;font-size:26px;font-weight:700}
+.avg-set-name input{flex:1;max-width:520px;padding:14px 18px;border-radius:14px;border:2px solid #ffffff30;background:#0006;color:#fff;font:inherit;font-size:26px}
+.avg-set-sub{font-size:26px;font-weight:700;margin-top:6px}
+.avg-set-profs{display:flex;gap:18px}
+.avg-set-prof{position:relative;width:220px;height:250px;padding:0;border-radius:18px;overflow:hidden;border:3px solid #ffffff30;background:#16213d;cursor:pointer}
+.avg-set-prof img{width:100%;height:100%;object-fit:cover;object-position:top}
+.avg-set-prof.on{border-color:var(--accent,#5E7FC5);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent,#5E7FC5) 40%,transparent)}
+.avg-set-prof.on::after{content:'✓';position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--accent,#5E7FC5);color:#fff;font-size:24px;display:grid;place-items:center}
+.avg-panel-body{overflow:auto}
+/* v1.9.40 창을 열면 뒤 페이지 스크롤바가 사라지며 화면이 옆으로 밀리던 것: 스크롤바 자리를 늘 비워 둠 */
+html{scrollbar-gutter:stable}

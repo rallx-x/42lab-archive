@@ -342,7 +342,7 @@ function renderUserPanel(){
 function selectUserPage(page){$('#userRoot').hidden=page!=='root';$('#userProgress').hidden=page!=='progress';$('#userBack').hidden=page==='root';$('#userTitle').textContent=page==='progress'?'진척도 코드':'사용자'}
 // 진척도 코드 (2026-10-30, 기록 176): 이 브라우저에 저장된 읽기 기록·설정을 코드 하나로 → 다른 기기에서 불러오기
 // 코드 = 「42L1.」 + (내용 JSON 을 압축한 것, 압축을 못 쓰는 브라우저는 「42L0.」 + 그대로) 을 URL에 써도 되는 글자로
-const PROG_KEYS=['lastEpisode','bookmarks','nickname','profGender','theme','brightness','fontFamily','fontSize','letterSpacing','lineHeight','readingMode','viewMode','cgMode','showCG','voiceRepeat','bgmVolume','dollSort','lang','eaClaimed'];
+const PROG_KEYS=['lastEpisode','bookmarks','nickname','profGender','theme','brightness','fontFamily','fontSize','letterSpacing','lineHeight','readingMode','viewMode','cgMode','showCG','voiceRepeat','bgmVolume','dollSort','lang','eaClaimed','avgFx','avgSetup','avgMode'];
 const PROG_PREFIX=['position.','completed.','farthest.','choices.','unlocked.'];
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
@@ -515,6 +515,10 @@ function drawLibrary(){
   const name=(storyCategories.find(([id])=>id===category)||[,'전체 기록'])[1];
   $('#listTitle').textContent=openShelf?name+' › '+openShelf:name;$('#listCount').textContent=displayGroups.filter(g=>categoryMatches(g,category)&&(!openShelf||shelfFor(g)===openShelf)).length+'개 챕터';
   $('#listHead').classList.remove('hidden');
+  // v1.9.40 「연출 보기」 칸: 켜 두면 회차를 누를 때 처음부터 연출 보기로 열림
+  {let mb=$('#avgModeBtn');if(!mb){mb=el('button','avg-mode-btn');mb.id='avgModeBtn';mb.type='button';mb.append(ic('play'),el('span','',L('연출 보기')));$('#listCount').before(mb)}
+   const on=!!get('avgMode',false);mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',String(on));mb.title=L(on?'켜짐: 회차를 누르면 연출 보기로 열려요':'켜면 회차를 누를 때 연출 보기로 열려요');
+   mb.onclick=()=>{set('avgMode',!get('avgMode',false));drawLibrary()}}
  }
  const visible=displayGroups.filter(g=>categoryMatches(g,category)).map(g=>({g,episodes:sortedEpisodes(g).filter(e=>!q||[e.title,e.description,e.id,g.title,chapterDisplayTitle(g)].some(v=>(v||'').toLowerCase().includes(q)))})).filter(x=>x.episodes.length);
  if(!visible.length){host.append(error('검색 결과가 없습니다.'));return}
@@ -566,7 +570,7 @@ function drawLibrary(){
    if(ep.description&&!(battle&&ep.description===prevDesc))txt.append(el('small','',ep.description));prevDesc=ep.description;
    if(ep.part?.number&&ep.part?.total)txt.append(el('small','',ep.part.number+'/'+ep.part.total));
    {const a=el('span','folder-episode-arrow');a.append(ic('right'));row.append(num,txt,a)}
-   row.onclick=()=>openEpisode(ep.id);episodeScroll.append(row);
+   row.onclick=()=>{if(get('avgMode',false))avgAuto=ep.id;openEpisode(ep.id)};episodeScroll.append(row);
   }
   panel.append(art,side);host.append(panel);
  }else{
@@ -605,7 +609,6 @@ function drawLibrary(){
     else items.push(x);
    }
   }
-  if(!openShelf)host.append(pvStrip());
   // Keep main story's chronology as a continuous list; group special stories into shelves.
   if(category==='all'&&!openShelf){
    host.append(renderCategorySections(items,makeCard));
@@ -644,8 +647,10 @@ function chapterDisplayTitle(group){
 const QUICK=[['all','전체 기록'],['main','메인'],['exclusive','전속'],['event','이벤트'],['other','기타']];
 function renderCatTabs(){
  const nav=$('#catTabs');if(!nav)return;
- if(nav.querySelectorAll('.cat-tab').length!==QUICK.length){nav.replaceChildren();for(const [id,name] of QUICK){const b=el('button','cat-tab'+(id==='home'?' cat-home':''),name);b.type='button';b.dataset.quick=id;
-  b.onclick=()=>{$('#search').value='';showHome(id,{exact:true})};nav.append(b)}}
+ if(nav.querySelectorAll('.cat-tab').length!==QUICK.length+1){nav.replaceChildren();for(const [id,name] of QUICK){const b=el('button','cat-tab'+(id==='home'?' cat-home':''),name);b.type='button';b.dataset.quick=id;
+  b.onclick=()=>{$('#search').value='';showHome(id,{exact:true})};nav.append(b)}
+  // v1.9.40 「|」 뒤 영상 기록 (PV · 궁극기 컷씬)
+  nav.append(el('span','cat-sep','|'));const v=el('button','cat-tab cat-video',L('영상 기록'));v.type='button';v.dataset.quick='videos';v.onclick=()=>{$('#search').value='';showVideos()};nav.append(v)}
  const cur=category||'all';
  nav.querySelectorAll('.cat-tab').forEach(b=>{const on=b.dataset.quick===cur;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
 }
@@ -1196,7 +1201,7 @@ async function openEpisode(id,{push=true}={}){
   document.querySelectorAll('.reader-head .fan-tl').forEach(x=>x.remove());if(d.meta?.fanTL)$('#epDesc').after(fanNote());
   $('#epId').textContent=context.breadcrumb;$('#crumb').textContent=context.breadcrumb;
   $('#stream').replaceChildren();$('#ending').classList.add('hidden');
-  {let ab=$('#avgBtn');if(!ab){ab=el('button','avg-open-btn');ab.id='avgBtn';ab.type='button';ab.append(ic('play'),document.createTextNode(' '+L('연출 보기')));$('.reader-actions').prepend(ab)}ab.onclick=()=>window.avgOpen&&window.avgOpen(current)}
+  {let ab=$('#avgBtn');if(!ab){ab=el('button','avg-open-btn');ab.id='avgBtn';ab.type='button';ab.append(ic('play'),document.createTextNode(' '+L('연출 보기')));$('.reader-actions').prepend(ab)}ab.onclick=()=>window.avgOpen&&window.avgOpen(current);if(avgAuto===id){avgAuto=null;setTimeout(()=>window.avgOpen&&window.avgOpen(current),0)}}
   updateEpisodeNav();set('lastEpisode',id);updateBookmarkToggle();flowNodes=d.timeline||[];cursor=0;lastCG=null;lastMark=null;bgmMarkStarted=false;setEpisodeBgm(d.meta?.bgm||null);pump();
   if(push)saveRoute({type:'episode',id});
   window.scrollTo(0,0);observe();
@@ -1279,6 +1284,7 @@ function aliasTargets(nq){
  return [...out];
 }
 // ---------- v0.9.3 교수 모습 ----------
+let avgAuto=null;
 const profGender=()=>get('profGender','f')==='m'?'m':'f';
 document.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>{set('profGender',b.dataset.prof);renderQuick();if(data&&current&&!$('#reader').classList.contains('hidden'))openEpisode(current,{push:false})});
 // ---------- v0.9.3 설정 맨 아래 피드백 ----------
@@ -1754,12 +1760,11 @@ async function showArchive({push=true}={}){
   const n=el('span','arc-n');b.append(tx,n,ic('right','tri'));c.append(b);grid.append(c);return {c,n}};
  const itm=card('ITEMS','아이템','창고 · 선물 · 이벤트 보상',()=>showItems({cat:'0'}));
  const dorm=card('DORM','숙소','숙소 가구 · 테마 세트',()=>showItems({cat:String(DORM)}));
- const vid=card('VIDEOS','영상 자료','PV · 궁극기 컷씬',()=>showVideos({tab:'pv'}));
  const gim=card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬 · 전략 총괄',()=>showAlgos());
  const cnt=(o,n)=>{if(tok===routeToken&&n)o.n.textContent=n.toLocaleString(window.UI_LOCALE||'ko-KR')+'개'};
   const chipRow=(o,list)=>{const sub=el('div','arc-sub');for(const [name,go] of list){const b=el('button','arc-chip',name);b.type='button';b.onclick=go;sub.append(b)}if(sub.childNodes.length)o.c.append(sub)};
  loadItems().then(d=>{if(tok!==routeToken)return;cnt(itm,(d.items||[]).filter(o=>!String(o.grp||'').startsWith('widget:')).length);
-  chipRow(vid,[['PV',()=>showVideos({tab:'pv'})],['궁극기',()=>showVideos({tab:'ult'})]]);cnt(vid,PV_LIST.length+90+ULT_SKIN.length);
+
   chipRow(gim,[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()]]);
   chipRow(itm,ITEM_PAGES.filter(([pg])=>pg&&pg!==DORM).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
 }
@@ -2766,11 +2771,13 @@ function vidPlay(src,title,{loop=false,muted=false}={}){const ov=el('div','ult-z
 let vidTab=get('vidTab','pv')==='ult'?'ult':'pv',vidRole='';
 function lazyThumb(v,src){if(!('IntersectionObserver' in window)){v.src=src;return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();v.src=src}},{rootMargin:'300px'});io.observe(v)}
 async function showVideos({push=true,tab=null}={}){
- const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='영상 자료';
+ const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent=L('영상 기록');
  if(tab==='pv'||tab==='ult'){vidTab=tab;set('vidTab',tab)}
  if(push)saveRoute({type:'videos',tab:vidTab});
  const host=$('#dollView');host.replaceChildren();window.scrollTo(0,0);
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','ARCHIVE / VIDEOS'),el('h2','','영상 자료'));head.append(t,linkBtn('#videos/'+vidTab,'영상 자료'));host.append(head);
+ {const row=el('nav','cat-tabs vid-story-row');row.setAttribute('aria-label',L('스토리 분류'));for(const [id,name] of QUICK){const b=el('button','cat-tab',name);b.type='button';b.onclick=()=>showHome(id,{exact:true});row.append(b)}
+  row.append(el('span','cat-sep','|'));const v=el('button','cat-tab cat-video selected',L('영상 기록'));v.type='button';row.append(v);host.append(row)}
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','RECORDS / VIDEOS'),el('h2','',L('영상 기록')));head.append(t,linkBtn('#videos/'+vidTab,L('영상 기록')));host.append(head);
  const tabs=el('div','wr-tabs vid-tabs');for(const [k,n] of [['pv','PV'],['ult','궁극기']]){const b=el('button','cat-tab wr-tab'+(vidTab===k?' selected':''),n);b.type='button';b.onclick=()=>showVideos({tab:k});tabs.append(b)}host.append(tabs);
  const body=el('div','vid-body');host.append(body);
  if(vidTab==='pv'){const g=el('div','vid-grid');for(const it of PV_LIST){g.append(vidCard(pvSrc(it),L(it[1]),'',()=>pvPlay(it)))}body.append(g);return}
@@ -3442,7 +3449,7 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
 // v1.9.7 머리줄 가운데 알약 메뉴 (CBCRR 식): 홈 · 스토리 · 인형 · 자료실 · 게임 — 지금 화면 표시 (팬 툴은 나중에)
 (function topNav(){const top=document.querySelector('.top');if(!top)return;
  const GROUP={home:'home',lore:'lore',chapter:'lore',episode:'lore',dolls:'lore',doll:'lore',records:'lore',record:'lore',tips:'lore',
-  archive:'archive',dorm:'archive',items:'archive',item:'archive',algos:'archive',functions:'archive',effects:'archive',commander:'archive',tech:'archive',videos:'archive',
+  archive:'archive',dorm:'archive',items:'archive',item:'archive',algos:'archive',functions:'archive',effects:'archive',commander:'archive',tech:'archive',videos:'lore',
   game:'game',grow:'game',oasis:'game',achieve:'game',mile:'game',fairy:'game'};
  const nav=el('nav','top-nav');nav.setAttribute('aria-label',L('바로가기'));
  const items=[['home','홈',()=>showHome(null)],['lore','기록',()=>showLore()],['archive','자료',()=>showArchive()],['game','게임',()=>showGame()]];
