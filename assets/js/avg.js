@@ -29,7 +29,7 @@ function open(id){
  const d=(A.data&&A.current===id)?A.data:null;
  if(!d){toast('회차를 먼저 열어 주세요');return}
  close(true);
- Object.assign(S,{id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
+ Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
  if(!SPEEDS.includes(S.speed))S.speed=1;
  build();expand();show();
  const cue=d.meta?.bgm||(d.timeline||[]).find(n=>n.bgm)?.bgm;if(cue&&typeof bgmPlay==='function'&&get('avgBgm',true))bgmPlay(cue);
@@ -59,27 +59,58 @@ function build(){
 function fit(){if(!root)return;const k=Math.min(innerWidth/1920,innerHeight/1080);S.stage.style.setProperty('--k',k)}
 function syncBar(){if(!root)return;S.bAuto.classList.toggle('on',S.auto);S.bSpd.textContent='×'+S.speed;
  const n=typeof episodeNeighbors==='function'?episodeNeighbors(S.id):{};S.bPrev.disabled=!n.prev;S.bNext.disabled=!n.next}
-function drawStage(st){
- st=st||{backgrounds:[],characters:[]};
- const bk=(st.backgrounds||[]).join('|');
- if(bk!==S.bgKey){S.bgKey=bk;const old=[...S.bg.children];
-  for(const p of st.backgrounds||[]){const im=new Image();im.className='avg-bgimg';im.alt='';im.decoding='async';im.src=bgURL(p);im.onerror=()=>im.classList.add('miss');S.bg.append(im);requestAnimationFrame(()=>im.classList.add('in'))}
-  old.forEach(o=>{o.classList.remove('in');setTimeout(()=>o.remove(),400/S.speed)})}
- const want=new Map((st.characters||[]).map(c=>[c.imgId+':'+c.path,c]));
- for(const [k,node] of [...S.chars]){if(!want.has(k)){node.classList.remove('in');setTimeout(()=>node.remove(),300/S.speed);S.chars=S.chars.filter(x=>x[0]!==k)}}
- for(const [k,c] of want){let pair=S.chars.find(x=>x[0]===k);
-  if(!pair){const w=el('div','avg-char');const im=new Image();im.alt='';im.decoding='async';im.src=charURL(c.path);im.onerror=()=>{w.classList.add('miss');w.dataset.name=c.path.replace(/_avg$/,'')};w.append(im);S.cl.append(w);pair=[k,w];S.chars.push(pair);requestAnimationFrame(()=>w.classList.add('in'))}
-  const w=pair[1];w.style.setProperty('--x',(POS_X[c.posId]||960)+'px');w.classList.toggle('dark',!!c.dark)}
-}
+// ---- 무대: 그림 하나 = imgId 하나 (회차 stageRaw.images 선언). 상태 = 보임(alpha) · 자리(posId) · 어둡게 · 크기 · 위치 · 뒤집기
+function defs(){if(S.defs)return S.defs;const m=new Map();
+ for(const b of Object.values(S.d.blocks||{})){let ims=b.stageRaw?.images;if(!ims)continue;if(!Array.isArray(ims))ims=Object.values(ims);for(const im of ims)if(im&&im.imgId!=null&&!m.has(im.imgId))m.set(im.imgId,im)}
+ return S.defs=m}
+function node(id,hint){let o=S.imgs.get(id);if(o)return o;
+ const def=defs().get(id)||hint||{};const isBg=def.imgType===2||(!!hint&&hint._bg);const path=def.imgPath||hint?.path;if(!path)return null;
+ const w=el('div',isBg?'avg-bgw':'avg-char');const im=new Image();im.alt='';im.decoding='async';
+ if(isBg){im.className='avg-bgimg';im.src=bgURL(path);im.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90))}
+ else{im.src=charURL(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path);im.onerror=()=>{w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'')};w.style.zIndex=String(100+(id%100))}
+ w.append(im);(isBg?S.bg:S.cl).append(w);
+ o={id,isBg,w,path,alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);apply(o,0);void w.offsetWidth;return o}
+function apply(o,dur){const w=o.w;w.style.transitionDuration=(dur||0)+'s';
+ w.style.opacity=String(o.alpha);
+ if(!o.isBg)w.style.setProperty('--x',(POS_X[o.posId]||960)+'px');
+ w.classList.toggle('dark',!!o.dark);
+ w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+(o.flip?-o.scale:o.scale)+','+o.scale+')')}
+// 바로 맞추기 (되감기 · 로그 · 이어 보기): timeline 의 그 줄 상태
+function syncTo(st){st=st||{backgrounds:[],characters:[]};
+ const pathId=new Map([...defs()].filter(([,d])=>d.imgType===2).map(([id,d])=>[d.imgPath,id]));
+ const on=new Map();
+ (st.backgrounds||[]).forEach((p,i)=>{const id=pathId.get(p)??('bg:'+p);const o=node(id,{path:p,_bg:true,imgType:2});if(o){o.w.style.zIndex=String(i+1);on.set(id,{})}});
+ for(const c of st.characters||[]){const o=node(c.imgId,{path:c.path,imgType:3});if(o)on.set(c.imgId,c)}
+ for(const o of S.imgs.values()){const c=on.get(o.id);if(c){o.alpha=1;if(!o.isBg){o.posId=c.posId||3;o.dark=!!c.dark}}else o.alpha=0;o.scale=1;o.pos=[0,0];o.w.classList.remove('shake');apply(o,0)}
+ S.bgKey=JSON.stringify(st)}
+// 연출 재생: stageRaw.imgTween = [{imgId, delay, duration, alpha, posId, isDark, shake, scale[], pos[], rot[], dissolve}]
+function tween(list){let end=0;const k=1/S.speed;
+ for(const t of list||[]){if(!t||typeof t!=='object'||t.imgId==null)continue;const o=node(t.imgId);if(!o)continue;
+  const delay=(+t.delay||0)*k,dur=(+t.duration||0)*k;end=Math.max(end,delay+dur);
+  const run=()=>{if(!root)return;
+   if(t.alpha!=null)o.alpha=+t.alpha;if(t.posId!=null&&!o.isBg)o.posId=t.posId;if(t.isDark!=null)o.dark=!!t.isDark;
+   if(Array.isArray(t.scale))o.scale=+t.scale[0]||1;if(Array.isArray(t.pos))o.pos=[+t.pos[0]||0,+t.pos[1]||0];if(Array.isArray(t.rot))o.flip=Math.abs(+t.rot[1]||0)>=90;
+   // 자리 이동은 순간이동 대신 미끄러지게, 처음 나타날 때 자리는 바로
+   apply(o,dur);
+   if(t.shake){o.w.style.setProperty('--shk',(t.shakeIntensity||t.shakeIntesity||2)*6+'px');o.w.style.setProperty('--shd',Math.max(.15,dur||.4)+'s');o.w.classList.remove('shake');void o.w.offsetWidth;o.w.classList.add('shake')}};
+  if(delay>0)S.tw.push(setTimeout(run,delay*1000));else run()}
+ return end}
+function clearTw(){(S.tw||[]).forEach(clearTimeout);S.tw=[]}
+function bgColor(c){S.stage.style.background={1:'#ffffff',2:'#000000',3:'#000000'}[c]||'#0b0c10'}
 function show(){
- clearTimeout(S.timer);expand();const pg=S.pages[S.i];
+ clearTimeout(S.timer);clearTimeout(S.typeWait);clearTw();expand();const pg=S.pages[S.i];
  S.choiceBox.replaceChildren();S.choiceBox.classList.remove('on');
  if(!pg){end();return}
- drawStage(pg.stage);
+ // 바로 앞 줄에서 한 칸 넘어왔고 그 블록의 첫 줄이면 → 연출 재생, 아니면 → 그 줄 상태로 바로
+ const step=S.prevI===S.i-1,first=pg.b&&pg.u&&(pg.b.units||[])[0]===pg.u,sr=pg.b?.stageRaw;S.prevI=S.i;
+ let wait=0;
+ if(step&&first&&sr&&(sr.imgTween||sr.bgColor!=null)){if(sr.bgColor!=null)bgColor(sr.bgColor);wait=tween(sr.imgTween)}
+ else if(!(step&&!first))syncTo(pg.stage);
  if(pg.choice){showChoice(pg);return}
  if(pg.bgm&&typeof bgmPlay==='function'&&get('avgBgm',true)&&A.bgmPlaying!==pg.bgm)bgmPlay(pg.bgm);
  S.box.classList.toggle('narr',!pg.name);S.box.classList.toggle('action',pg.kind==='action');S.nm.textContent=pg.name;
- type(pg.text);
+ // 연출이 길면 글자는 조금 뒤에 (최대 1.2초)
+ S.tx.textContent='';S.next.classList.remove('on');const tw=Math.min(wait,1.2);if(tw>0.05)S.typeWait=setTimeout(()=>type(pg.text),tw*1000);else type(pg.text);
 }
 function type(t){S.full=t;S.shown=0;S.tx.textContent='';S.next.classList.remove('on');clearInterval(S.typing);
  const cps=40*S.speed,step=Math.max(1,Math.round(cps/60));
@@ -135,6 +166,6 @@ function onKey(e){if(!root)return;const k=e.key;
  else if(k==='a'||k==='A'){S.bAuto.click()}else if(k==='l'||k==='L'){openLog()}else if(k==='f'||k==='F'){fullscreen()}}
 function close(silent){clearInterval(S.typing);clearTimeout(S.timer);S.typing=null;document.removeEventListener('keydown',onKey);removeEventListener('resize',fit);
  if(document.fullscreenElement&&root&&root.contains(document.fullscreenElement))document.exitFullscreen?.();
- if(root){root.remove();root=null;document.body.classList.remove('avg-open')}S.chars=[];S.bgKey=null}
+ if(root){root.remove();root=null;document.body.classList.remove('avg-open')}clearTw();clearTimeout(S.typeWait);S.imgs=new Map();S.bgKey=null}
 window.avgOpen=open;
 })();

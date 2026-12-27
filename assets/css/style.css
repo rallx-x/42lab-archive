@@ -2942,3 +2942,12 @@ body.avg-open{overflow:hidden}
 .avg-sum-cast img{width:120px;height:120px;object-fit:cover;object-position:top;border-radius:16px;background:#ffffff10}
 .avg{display:block}
 .avg-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k))}
+/* v1.9.37 연출 재현 2단계: 그림마다 보임 · 자리 · 어둡게 · 크기 · 위치 · 뒤집기 · 흔들림 */
+.avg-bgw{position:absolute;inset:0;transition-property:opacity,transform;transition-timing-function:ease;transform:var(--tf,none);transform-origin:center}
+.avg-bgw .avg-bgimg{opacity:1;transition:none}
+.avg-bgw.miss{display:none}
+.avg-char{transition-property:opacity,filter,left,transform;transition-timing-function:ease;transform:var(--tf,none);transform-origin:50% 40%}
+.avg-bgw.shake,.avg-char.shake{animation:avgShake var(--shd,.4s) linear}
+@keyframes avgShake{0%,100%{translate:0 0}20%{translate:calc(var(--shk,12px)*-1) calc(var(--shk,12px)*.5)}40%{translate:var(--shk,12px) calc(var(--shk,12px)*-.5)}60%{translate:calc(var(--shk,12px)*-.6) 0}80%{translate:calc(var(--shk,12px)*.6) calc(var(--shk,12px)*.3)}}
+.avg-bg{z-index:1;isolation:isolate}.avg-chars{z-index:2;isolation:isolate}
+.avg-box{z-index:5}.avg-choices{z-index:6}.avg-bar{z-index:7}.avg-panel{z-index:8}
