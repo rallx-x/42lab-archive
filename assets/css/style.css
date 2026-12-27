@@ -2959,3 +2959,5 @@ body.avg-open{overflow:hidden}
 .avg-char .avg-solo{position:absolute;left:50%;top:300px;width:360px;height:360px;margin-left:-180px;border-radius:50%;object-fit:cover;z-index:1;box-shadow:0 0 0 4px #ffffff40}
 .avg-char.miss:has(.avg-solo)::after{content:attr(data-name);display:flex;align-items:flex-end;justify-content:center;padding-bottom:60px;box-sizing:border-box}
 .avg-char.miss img.avg-solo{display:block}
+/* v1.9.38 자리 · 크기를 게임 값으로 (avg.js 가 top · width · height 를 직접 줌) */
+.avg-char{transition-property:opacity,filter,left,top,transform}

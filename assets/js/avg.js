@@ -15,9 +15,15 @@ const BODY_ALIAS={octogen_avg:'octogen_p2'};
 const charURL=p=>{p=charName(p);p=BODY_ALIAS[p]||p;return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
 // v1.9.38 표정: data/avg_face.json = 이름 → [x, y, 크기, 몸 그림 가로, 세로] (몸 그림 안 얼굴 자리, 그림 맞춰 찾은 값)
 let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data/avg_face.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>FACE=j);
-const BOX=1700;
-function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const k=Math.min(BOX/W,BOX/H);
- o.fit.style.width=W*k+'px';o.fit.style.height=H*k+'px';o.fit.style.left=(BOX-W*k)/2+'px';
+// v1.9.38 자리 · 크기: 게임 그림 프리팹 CommonPicController.posData.AvgHero1~5 (tools/illust_pos_all.json → data/avg_pos.json)
+//  = 이름 → 자리 1~5 마다 [x, y, 가로, 세로, 배율(−면 좌우 반전)]. 기준점(무대 가운데 위 몇 px)과 배율은 게임 화면 보고 맞춤 → AVG_Y0 · AVG_S
+let POS=null;const posLoad=()=>POS?Promise.resolve(POS):fetch(new URL('/data/avg_pos.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>POS=j);
+const AVG_S=1.5,AVG_Y0=240;
+// 프리팹 값이 없는 그림(일반 스탠딩으로 대신한 인형 등) → 교수 그림 값
+const posOf=(o,id)=>{const t=(POS&&(POS[o.avgName]||POS[o.name]||POS.prof_f_avg))||null;const r=t?t[(id||3)-1]||t[2]:[0,-400,1024,1024,1];return r};
+function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const r=posOf(o,3);const BOX=Math.abs(r[2])*AVG_S;const k=Math.min(BOX/W,BOX/H);
+ o.box=BOX;o.w.style.width=o.w.style.height=BOX+'px';o.w.style.marginLeft=(-BOX/2)+'px';
+ o.fit.style.width=W*k+'px';o.fit.style.height=H*k+'px';o.fit.style.left=(BOX-W*k)/2+'px';o.fit.style.top=(BOX-H*k)/2+'px';
  if(f){const kk=W/f[3];Object.assign(o.face.style,{left:f[0]*kk*k+'px',top:f[1]*kk*k+'px',width:f[2]*kk*k+'px',height:f[2]*kk*k+'px'})}}
 function setFace(o,id){if(!o||o.isBg)return;if(o.w.classList.contains('miss')){if(id&&o.faceId!==+id){o.faceId=+id;soloFace(o)}return}const f=FACE&&FACE[o.name];id=f&&id?+id:0;if(o.faceId===id)return;o.faceId=id;
  if(!id){o.face.removeAttribute('src');o.face.hidden=true;return}
@@ -49,7 +55,7 @@ function open(id){
  close(true);
  Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,faceMem:null,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
  if(!SPEEDS.includes(S.speed))S.speed=1;
- build();expand();if(FACE)show();else faceLoad().then(()=>{if(S.id===id&&root)show()});
+ build();expand();if(FACE&&POS)show();else Promise.all([faceLoad(),posLoad()]).then(()=>{if(S.id===id&&root)show()});
  const cue=d.meta?.bgm||(d.timeline||[]).find(n=>n.bgm)?.bgm;if(cue&&typeof bgmPlay==='function'&&get('avgBgm',true))bgmPlay(cue);
  document.addEventListener('keydown',onKey);addEventListener('resize',fit);
 }
@@ -91,12 +97,12 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
   w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'');soloFace(S.imgs.get(id))};w.style.zIndex=String(100+(id%100))}
  let fit=null,face=null;if(isBg)w.append(im);else{fit=el('div','avg-fit');face=new Image();face.className='avg-face';face.alt='';face.hidden=true;fit.append(im,face);w.append(fit)}
  (isBg?S.bg:S.cl).append(w);
- o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
+ o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
 function apply(o,dur){const w=o.w;w.style.transitionDuration=(dur||0)+'s';
  w.style.opacity=String(o.alpha);
- if(!o.isBg)w.style.setProperty('--x',(POS_X[o.posId]||960)+'px');
+ if(!o.isBg){const r=posOf(o,o.posId);const B=o.box||Math.abs(r[2])*AVG_S;w.style.setProperty('--x',(960+r[0]*AVG_S)+'px');w.style.top=(AVG_Y0-r[1]*AVG_S-B/2)+'px';o.pflip=r[4]<0}
  w.classList.toggle('dark',!!o.dark);
- w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+(o.flip?-o.scale:o.scale)+','+o.scale+')')}
+ w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+((!!o.flip!==!!o.pflip)?-o.scale:o.scale)+','+o.scale+')')}
 // 바로 맞추기 (되감기 · 로그 · 이어 보기): timeline 의 그 줄 상태
 function syncTo(st){st=st||{backgrounds:[],characters:[]};
  const pathId=new Map([...defs()].filter(([,d])=>d.imgType===2).map(([id,d])=>[d.imgPath,id]));
