@@ -9,7 +9,21 @@ const ART='https://42lab-res-art.pages.dev/res/';
 const SPEEDS=[1,2,3,5,10];
 const POS_X={1:230,2:560,3:960,4:1360,5:1690};
 const bgURL=p=>ART+'images/avg/'+p+'.webp';
-const charURL=p=>{if(/^prof_[fm]_avg$/.test(p))p=(typeof profGender==='function'&&profGender()==='m')?'prof_m_avg':'prof_f_avg';return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
+const charName=p=>/^prof_[fm]_avg$/.test(p)?(profGender()==='m'?'prof_m_avg':'prof_f_avg'):p;
+const charURL=p=>{p=charName(p);return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
+// v1.9.38 표정: data/avg_face.json = 이름 → [x, y, 크기, 몸 그림 가로, 세로] (몸 그림 안 얼굴 자리, 그림 맞춰 찾은 값)
+let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data/avg_face.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>FACE=j);
+const BOX=1700;
+function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const k=Math.min(BOX/W,BOX/H);
+ o.fit.style.width=W*k+'px';o.fit.style.height=H*k+'px';o.fit.style.left=(BOX-W*k)/2+'px';
+ if(f){const kk=W/f[3];Object.assign(o.face.style,{left:f[0]*kk*k+'px',top:f[1]*kk*k+'px',width:f[2]*kk*k+'px',height:f[2]*kk*k+'px'})}}
+function setFace(o,id){if(!o||o.isBg)return;if(o.w.classList.contains('miss')){if(id&&o.faceId!==+id){o.faceId=+id;soloFace(o)}return}const f=FACE&&FACE[o.name];id=f&&id?+id:0;if(o.faceId===id)return;o.faceId=id;
+ if(!id){o.face.removeAttribute('src');o.face.hidden=true;return}
+ o.face.hidden=true;o.face.onload=()=>{if(o.faceId===id)o.face.hidden=false};o.face.onerror=()=>{o.face.hidden=true};o.face.src=ART+'character/'+o.name+'/face/'+o.name+'_face_'+id+'.webp'}
+// 몸 그림 없이 얼굴만 있는 인형(솔 · 윌로우 등): 점선 상자 안에 얼굴 그림
+function soloFace(o){if(!o||!o.w.classList.contains('miss'))return;let im=o.w.querySelector('.avg-solo');if(!im){im=new Image();im.className='avg-solo';im.alt='';im.onerror=()=>im.remove();o.w.append(im)}
+ const id=o.faceId||1;const u=ART+'character/'+o.name+'/face/'+o.name+'_face_'+id+'.webp';if(im.src!==u)im.src=u}
+function facesFrom(pg){const m=pg.faces||{};for(const c of (pg.stage&&pg.stage.characters)||[]){const o=S.imgs.get(c.imgId);if(o)setFace(o,m[c.imgId])}}
 const S={};// 지금 상태
 let root=null;
 function plain(unit){unit=typeof gz==='function'?gz(unit):unit;const arr=unit.spans||[{text:unit.displayText||''}];return arr.map(p=>p.professorName?nick():(p.text||'')).join('')}
@@ -20,18 +34,20 @@ const goodSummary=t=>!!t&&t.trim().length>=8&&!/해금$|解放$|unlock/i.test(t.
 function expand(){
  while(S.q.length&&!S.pages[S.i]){
   const n=S.q.shift();
-  if(n.choice){S.pages.push({choice:n,stage:S.lastStage});break}
-  if(n.ref){const b=S.d.blocks[n.ref];if(n.stage)S.lastStage=n.stage;if(n.bgm)S.pendingBgm=n.bgm;
-   if(b)for(const u of b.units||[]){const t=plain(u);if(!t.trim())continue;S.pages.push({b,u,text:t,name:whoName(b),stage:n.stage||S.lastStage,bgm:n.bgm||null,kind:b.kind})}}
+  if(n.choice){S.pages.push({choice:n,stage:S.lastStage,faces:S.faceMem||{}});break}
+  if(n.ref){const b=S.d.blocks[n.ref];if(n.stage){S.lastStage=n.stage;
+    // 표정은 바뀔 때만 적혀 있음 → 무대에 있는 동안 이어 감, 나가면 지움
+    const mem={},old=S.faceMem||{};for(const c of n.stage.characters||[])mem[c.imgId]=c.faceId||old[c.imgId]||0;S.faceMem=mem}if(n.bgm)S.pendingBgm=n.bgm;
+   if(b)for(const u of b.units||[]){const t=plain(u);if(!t.trim())continue;S.pages.push({b,u,text:t,name:whoName(b),stage:n.stage||S.lastStage,faces:S.faceMem||{},bgm:n.bgm||null,kind:b.kind})}}
  }
 }
 function open(id){
  const d=(A.data&&A.current===id)?A.data:null;
  if(!d){toast('회차를 먼저 열어 주세요');return}
  close(true);
- Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
+ Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,faceMem:null,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
  if(!SPEEDS.includes(S.speed))S.speed=1;
- build();expand();show();
+ build();expand();if(FACE)show();else faceLoad().then(()=>{if(S.id===id&&root)show()});
  const cue=d.meta?.bgm||(d.timeline||[]).find(n=>n.bgm)?.bgm;if(cue&&typeof bgmPlay==='function'&&get('avgBgm',true))bgmPlay(cue);
  document.addEventListener('keydown',onKey);addEventListener('resize',fit);
 }
@@ -67,9 +83,10 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  const def=defs().get(id)||hint||{};const isBg=def.imgType===2||(!!hint&&hint._bg);const path=def.imgPath||hint?.path;if(!path)return null;
  const w=el('div',isBg?'avg-bgw':'avg-char');const im=new Image();im.alt='';im.decoding='async';
  if(isBg){im.className='avg-bgimg';im.src=bgURL(path);im.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90))}
- else{im.src=charURL(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path);im.onerror=()=>{w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'')};w.style.zIndex=String(100+(id%100))}
- w.append(im);(isBg?S.bg:S.cl).append(w);
- o={id,isBg,w,path,alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);apply(o,0);void w.offsetWidth;return o}
+ else{const cp=def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path;im.src=charURL(cp);im.onerror=()=>{w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'');soloFace(S.imgs.get(id))};w.style.zIndex=String(100+(id%100))}
+ let fit=null,face=null;if(isBg)w.append(im);else{fit=el('div','avg-fit');face=new Image();face.className='avg-face';face.alt='';face.hidden=true;fit.append(im,face);w.append(fit)}
+ (isBg?S.bg:S.cl).append(w);
+ o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
 function apply(o,dur){const w=o.w;w.style.transitionDuration=(dur||0)+'s';
  w.style.opacity=String(o.alpha);
  if(!o.isBg)w.style.setProperty('--x',(POS_X[o.posId]||960)+'px');
@@ -106,6 +123,7 @@ function show(){
  let wait=0;
  if(step&&first&&sr&&(sr.imgTween||sr.bgColor!=null)){if(sr.bgColor!=null)bgColor(sr.bgColor);wait=tween(sr.imgTween)}
  else if(!(step&&!first))syncTo(pg.stage);
+ facesFrom(pg);
  if(pg.choice){showChoice(pg);return}
  if(pg.bgm&&typeof bgmPlay==='function'&&get('avgBgm',true)&&A.bgmPlaying!==pg.bgm)bgmPlay(pg.bgm);
  S.box.classList.toggle('narr',!pg.name);S.box.classList.toggle('action',pg.kind==='action');S.nm.textContent=pg.name;
