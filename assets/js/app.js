@@ -741,18 +741,9 @@ function nextBirthday(T){
  for(const x of list){const m=+x.birthday.slice(0,2),d=+x.birthday.slice(2);let t=Date.UTC(T.y,m-1,d);if(t<=base)t=Date.UTC(T.y+1,m-1,d);const n=Math.round((t-base)/864e5);if(!best||n<best.n)best={n,key:x.birthday,who:[]};}
  best.who=list.filter(x=>x.birthday===best.key);return best}
 function renderBirthday(card){
- const T=gameToday(),todayKey=String(T.m).padStart(2,'0')+String(T.d).padStart(2,'0');
- const cards=el('div','bday-list');
- if(!dolls)cards.append(el('p','bm-empty','생일 정보를 불러오는 중…'));
- else{
-  const who=(dolls.dolls||[]).filter(x=>x.birthday===todayKey);
-  who.forEach(x=>cards.append(bdayCard(x,true)));
-  if(!who.length){cards.append(el('p','bm-empty','오늘 생일인 인형이 없어요.'));
-   const nx=nextBirthday(T);
-   if(nx){const r=el('div','bday-next');r.append(el('span','bday-next-label','다음 생일'),el('span','bday-next-date',nx.key.slice(0,2)+'.'+nx.key.slice(2)),el('span','bday-next-d','D-'+nx.n));cards.append(r);nx.who.forEach(x=>cards.append(bdayCard(x,false)))}}
- }
- const btn=el('button','bday-open');btn.type='button';btn.append(ic('expand'),el('span','','달력 펼치기'));btn.onclick=openBirthdayCalendar;
- card.append(cards,btn);
+ // v1.9.35 달력을 기본으로 (펼치기 창 없이)
+ if(!dolls){card.append(el('p','bm-empty','생일 정보를 불러오는 중…'));return}
+ card.append(bdayCalendar());
 }
 // v1.7.5 픽업(지정검색) 로테이션 — data/gacha.json (tools/client_extract/gacha.py). 기준일부터 days 일마다 다음 칸, 끝나면 처음으로
 let gachaData=null,gachaLoading=false;
@@ -824,9 +815,13 @@ function openGachaSchedule(){
  };
  si.oninput=draw;draw();
 }
-function openBirthdayCalendar(){
- openInfo({title:'생일 달력',items:[]});
- const host=el('div','bday-pop');$('#infoBody').append(host);
+function openBirthdayCalendar(){openInfo({title:'생일 달력',items:[]});$('#infoBody').append(bdayCalendar())}
+// v1.9.35 생일 달력 (첫 화면에 기본으로 펼침). 날짜 아래 점 = 그날 생일인 인형(직군 색). 누르면 아래에 누구인지 · 인형 카드를 누르면 인형 정보로
+const ROLE_DOT=['#5B8DEF','#E5534B','#F0A23B','#A274F0','#3FBF7F'];// 수위 · 전사 · 사수 · 해결사 · 치료사
+const roleDot=r=>{for(const row of ROLE_ORDER){const i=row.indexOf(r);if(i>=0)return ROLE_DOT[i]}return 'var(--sub)'};
+function bdayGo(x){const go=()=>{const d=(dollIndex?.dolls||[]).find(v=>+v.heroId===+x.heroId);if(d)showDoll(d.voiceKey)};if(dollIndex)go();else loadDollIndex().then(go).catch(()=>{})}
+function bdayCalendar(){
+ const host=el('div','bday-pop');
  const T=gameToday(),todayKey=String(T.m).padStart(2,'0')+String(T.d).padStart(2,'0');
  const box=el('div','cal-box');const cards=el('div','bday-list');
  let picked=null; // 달력에서 누른 날 (MMDD). 없으면 오늘
@@ -836,7 +831,8 @@ function openBirthdayCalendar(){
   if(!dolls){cards.append(el('p','bm-empty','생일 정보를 불러오는 중…'));return}
   if(!isToday){const h=el('div','bday-pick-head');const back=el('button','bday-back','오늘로');back.type='button';back.onclick=()=>{picked=null;draw();showCards()};h.append(el('span','',key.slice(0,2)+'.'+key.slice(2)+' 생일'),back);cards.append(h)}
   if(!who.length)cards.append(el('p','bm-empty',isToday?'오늘 생일인 인형이 없어요.':'이날 생일인 인형이 없어요.'));
-  for(const x of who)cards.append(bdayCard(x,isToday));
+  if(!who.length&&isToday){const nx=nextBirthday(T);if(nx){const r=el('div','bday-next');r.append(el('span','bday-next-label','다음 생일'),el('span','bday-next-date',nx.key.slice(0,2)+'.'+nx.key.slice(2)),el('span','bday-next-d','D-'+nx.n));cards.append(r);who.push(...nx.who)}}
+  for(const x of who){const c=bdayCard(x,isToday);c.classList.add('bday-link');c.tabIndex=0;c.setAttribute('role','button');c.title=x.name+' 인형 정보';c.onclick=()=>bdayGo(x);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bdayGo(x)}};cards.append(c)}
  };
  const draw=()=>{
   const v=new Date(Date.UTC(T.y,T.m-1+calShift,1)),Y=v.getUTCFullYear(),M=v.getUTCMonth()+1,mm=String(M).padStart(2,'0');
@@ -852,7 +848,8 @@ function openBirthdayCalendar(){
   for(let i=0;i<first;i++)grid.append(el('span','cal-d blank',''));
   for(let d=1;d<=last;d++){
    const key=mm+String(d).padStart(2,'0'),cls='cal-d'+(days.has(d)?' bday':'')+(calShift===0&&d===T.d?' today':'')+(picked===key?' picked':'');
-   const c=days.has(d)?el('button',cls,String(d)):el('span',cls,String(d));
+   const c=days.has(d)?el('button',cls):el('span',cls,String(d));
+   if(days.has(d)){c.append(el('span','cal-n',String(d)));const dots=el('span','cal-dots');list.filter(x=>+x.birthday.slice(2)===d).slice(0,4).forEach(x=>{const i=el('i','');i.style.background=roleDot(x.role);dots.append(i)});c.append(dots)}
    if(days.has(d)){const names=list.filter(x=>+x.birthday.slice(2)===d).map(x=>x.name).join(', ');c.type='button';c.title=names;c.setAttribute('aria-label',M+'월 '+d+'일 생일: '+names);c.setAttribute('aria-pressed',String(picked===key));
     c.onclick=()=>{picked=(picked===key||key===todayKey)?null:key;draw();showCards()}}
    grid.append(c);
@@ -860,8 +857,9 @@ function openBirthdayCalendar(){
   box.replaceChildren(head,grid);
  };
  draw();showCards();
- host.append(box,cards,el('p','cal-note','동그라미를 누르면 그날 생일인 인형을 볼 수 있어요.'));
-}
+ const leg=el('div','cal-legend');(ROLE_ORDER[0]||[]).forEach((r,i)=>{const s=el('span','');const d=el('i','');d.style.background=ROLE_DOT[i];s.append(d,document.createTextNode(r));leg.append(s)});
+ host.append(box,leg,cards,el('p','cal-note','점이 있는 날을 누르면 그날 생일인 인형을 볼 수 있어요. 인형을 누르면 인형 정보로 가요.'));
+ return host}
 // Hierarchical navigation: category label navigates, chevron expands chapter links.
 function closeArchiveMenu(){const menu=$('#archiveMenu');menu.classList.remove('open');menu.setAttribute('aria-hidden','true');$('#menuBtn').setAttribute('aria-expanded','false');$('#menuBtn').classList.remove('is-open')}
 function renderArchiveMenu(){
