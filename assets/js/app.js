@@ -652,6 +652,10 @@ function feedbackURL({code}={}){
 }
 function landingCard(cls,title,icon){const card=el('section','home-card '+cls);const head=el('div','home-card-head');if(icon){const s=el('span','home-card-icon');s.append(ic(icon));head.append(s)}head.append(el('h2','',title));card.append(head);return card}
 function noticeDate(n){return n.date?String(n.date).replaceAll('-','.'):''}
+// v1.9.35 홈 「외부 링크」 단추: 다른 사이트 목록 창
+function openExtLinks(){openInfo({title:'외부 링크',items:[]});const b=$('#infoBody');const list=el('div','ext-links');
+ for(const x of siteInfo?.home?.otherSites||[]){const a=el(x.url?'a':'span','ext-link'+(x.url?'':' disabled'));if(x.url){a.href=x.url;a.target='_blank';a.rel='noopener'}a.append(el('strong','',x.name),el('small','',x.url?(x.desc||x.url.replace(/^https?:\/\//,'').replace(/\/$/,'')):'준비 중'));list.append(a)}
+ if(!list.childNodes.length)list.append(el('p','load-note','아직 연결된 사이트가 없어요.'));b.append(list)}
 function renderLanding(host){
  const home=siteInfo?.home||{},wrap=el('div','home-grid'),fb=home.feedback||{};
  // 모바일: 「외부 링크」 단추 줄(옆으로 밀기) — PC에서는 숨김
@@ -1231,9 +1235,11 @@ function renderFooter(info){
  // v1.9.23 바닥글 이메일 줄은 뺌 (문의 · 이메일은 왼쪽 아래 벌레 단추 창에)
  f.append(top);
 }
+// v1.9.35 공지 글의 **굵게** (안전하게 글자 조각으로만 만듦)
+function richLine(t){const p=el('p','');String(t).split(/\*\*/).forEach((x,i)=>{if(!x)return;p.append(i%2?el('strong','',x):document.createTextNode(x))});return p}
 function openInfo(pg){
  const body=$('#infoBody');body.replaceChildren();$('#infoTitle').textContent=pg.title;
- for(const item of pg.items||[]){const box=el('section','info-item');if(item.title)box.append(el('h3','',item.title));(item.lines||[]).forEach(t=>box.append(el('p','',t)));body.append(box)}
+ for(const item of pg.items||[]){const box=el('section','info-item');if(item.title)box.append(el('h3','',item.title));(item.lines||[]).forEach(t=>box.append(richLine(t)));body.append(box)}
  $('#infoDialog').showModal();
 }
 window.siteReady=fetchJSON(dataPath('site_info.json')).then(info=>{siteInfo=info;fillHeroTags();renderSettingsFeedback();(window.introDone||Promise.resolve()).then(()=>{maybeWelcome();maybePopup()});if(Array.isArray(info.languages)&&info.languages.length)readyLangs=info.languages;renderFooter(info);if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{});
@@ -1283,7 +1289,7 @@ function maybeWelcome(){
  body.append(langs);
  // 2) 공지
  const n=sortedNotices()[0];
- if(n){body.append(el('div','setting-label','NOTICE'));const box=el('div','welcome-notice');box.append(el('h3','welcome-notice-title',n.title||''));(n.lines||[]).forEach(t=>box.append(el('p','welcome-line',t)));body.append(box)}
+ if(n){body.append(el('div','setting-label','NOTICE'));const box=el('div','welcome-notice');box.append(el('h3','welcome-notice-title',n.title||''));(n.lines||[]).forEach(t=>{const p=richLine(t);p.className='welcome-line';box.append(p)});body.append(box)}
  // 3) 교수 이름 · 모습 (안 고르면 기본 이름 · 무작위 모습)
  body.append(el('div','setting-label','PROFESSOR'));
  const nm=el('input','welcome-name');nm.type='text';nm.maxLength=16;nm.placeholder=L('교수');nm.value=get('nickname','')||'';nm.setAttribute('aria-label','교수 이름');body.append(nm);
@@ -3287,10 +3293,12 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  si.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();hsComp=false;hsGo()}});
  addEventListener('keydown',e=>{if(e.key==='/'&&document.body.classList.contains('is-landing')&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();si.focus()}});
  const chips=el('nav','home-hero-chips');chips.setAttribute('aria-label',L('바로가기'));
- const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name));/* 영문 작은 글씨 없이 그 언어로만 */c.onclick=()=>{$('#search').value='';go()};chips.append(c)};
+ const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name));/* 영문 작은 글씨 없이 그 언어로만 */
+  // v1.9.35 물방울 단추: 누르면 톡 터지고(짧게) 넘어감. 움직임 줄이기 설정이면 바로
+  c.onclick=()=>{if(c.classList.contains('pop'))return;$('#search').value='';if(matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}c.classList.add('pop');setTimeout(()=>{c.classList.remove('pop');go()},260)};chips.append(c)};
  chip('스토리','STORY',()=>showHome('all'));chip('인형 자료','DOLLS',()=>showDolls());chip('세계관','WORLD',()=>showRecords({cat:'0'}));chip('아이템','ITEMS',()=>showItems());
  chips.append(el('span','home-hero-sep'));
- chip('육성 · 계산기','GROWTH',()=>showGrowth());chip('기믹','GIMMICKS',()=>showAlgos());chip('업적 · 이정표','PROGRESS',()=>showProgress('achieve'));
+ chip('게임','GAME',()=>showGame());chip('문의 · 피드백','CONTACT',()=>openContact());chip('외부 링크','LINKS',()=>openExtLinks());
  box.append(logo,sub,sw,chips);hero.append(box);
  const down=el('button','home-hero-down');down.type='button';down.setAttribute('aria-label',L('아래로'));down.append(el('span','',L('픽업 일정 · 생일')),el('b','','▼'));
  down.onclick=()=>{const g=document.querySelector('.home-grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})};hero.append(down);
