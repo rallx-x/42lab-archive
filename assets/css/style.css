@@ -2967,3 +2967,7 @@ body.avg-open{overflow:hidden}
 .main-part-no{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent,#5E7FC5);border:1px solid currentColor;border-radius:999px;padding:2px 9px}
 .main-part-head h4{margin:0;font-size:17px;font-weight:800}
 .main-part-count{margin-left:auto;font-size:12px;color:var(--muted,#9aa3ad)}
+/* v1.9.39 연출 보기 화면 효과: 번쩍임은 검정 (광과민성) */
+.avg-fxl{position:absolute;inset:-40px;background:#000;opacity:0;transition-property:opacity;pointer-events:none}
+.avg-flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}
+.avg-chars.shake{animation:avgShake var(--shd,.3s) linear}

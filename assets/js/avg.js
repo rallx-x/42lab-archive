@@ -35,6 +35,7 @@ function soloFace(o){if(!o||!o.w.classList.contains('miss'))return;let im=o.w.qu
 function facesFrom(pg){const m=pg.faces||{};for(const c of (pg.stage&&pg.stage.characters)||[]){const o=S.imgs.get(c.imgId);if(o)setFace(o,m[c.imgId])}}
 const S={};// 지금 상태
 window.avgJump=i=>{if(!root)return;while(S.pages.length<=i&&S.q.length){S.i=S.pages.length;expand();if(S.pages.length<=S.i)break}S.i=Math.min(i,S.pages.length-1);S.prevI=-9;show()};// 확인용: n번째 줄로
+window.avgFindBlock=id=>{const b=S.d&&S.d.blocks[id];for(let i=0;i<3000;i++){if(S.pages.length<=i){S.i=S.pages.length;expand();if(S.pages.length<=i)return -1}if(S.pages[i].b===b)return i}return -1};
 window.avgFind=t=>{for(let i=0;i<3000;i++){if(S.pages.length<=i){S.i=S.pages.length;expand();if(S.pages.length<=i)return -1}if((S.pages[i].text||"").includes(t))return i}return -1};
 let root=null;
 function plain(unit){unit=typeof gz==='function'?gz(unit):unit;const arr=unit.spans||[{text:unit.displayText||''}];return arr.map(p=>p.professorName?nick():(p.text||'')).join('')}
@@ -49,14 +50,15 @@ function expand(){
   if(n.ref){const b=S.d.blocks[n.ref];if(n.stage){S.lastStage=n.stage;
     // 표정은 바뀔 때만 적혀 있음 → 무대에 있는 동안 이어 감, 나가면 지움
     const mem={},old=S.faceMem||{};for(const c of n.stage.characters||[])mem[c.imgId]=c.faceId||old[c.imgId]||0;S.faceMem=mem}if(n.bgm)S.pendingBgm=n.bgm;
-   if(b)for(const u of b.units||[]){const t=plain(u);if(!t.trim())continue;S.pages.push({b,u,text:t,name:whoName(b),stage:n.stage||S.lastStage,faces:S.faceMem||{},bgm:n.bgm||null,kind:b.kind})}}
+   {const pv=b&&b.stageRaw&&b.stageRaw.ppv;const f=Object.assign({sat:0,rgb:0},S.fxMem);if(pv&&pv.cg&&pv.cg.saturation!=null)f.sat=pv.cg.saturation;if(pv&&pv.rRgbSTween)f.rgb=pv.rRgbSTween.isShow?(pv.rRgbSTween.blurRadius||0):0;S.fxMem=f}
+   if(b)for(const u of b.units||[]){const t=plain(u);if(!t.trim())continue;S.pages.push({b,u,text:t,name:whoName(b),stage:n.stage||S.lastStage,faces:S.faceMem||{},fx:S.fxMem,bgm:n.bgm||null,kind:b.kind})}}
  }
 }
 function open(id){
  const d=(A.data&&A.current===id)?A.data:null;
  if(!d){toast('회차를 먼저 열어 주세요');return}
  close(true);
- Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,faceMem:null,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
+ Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,faceMem:null,fxMem:null,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
  if(!SPEEDS.includes(S.speed))S.speed=1;
  build();expand();if(FACE&&POS)show();else Promise.all([faceLoad(),posLoad()]).then(()=>{if(S.id===id&&root)show()});
  const cue=d.meta?.bgm||(d.timeline||[]).find(n=>n.bgm)?.bgm;if(cue&&typeof bgmPlay==='function'&&get('avgBgm',true))bgmPlay(cue);
@@ -64,7 +66,7 @@ function open(id){
 }
 function build(){
  root=el('div','avg');root.setAttribute('role','dialog');root.setAttribute('aria-label',L('연출 보기'));
- const stage=el('div','avg-stage');S.stage=stage;
+ const stage=el('div','avg-stage');S.stage=stage;S.flash=el('div','avg-flash');
  S.bg=el('div','avg-bg');S.cl=el('div','avg-chars');
  const box=el('div','avg-box');S.nm=el('div','avg-name');S.tx=el('div','avg-text');S.next=el('span','avg-next','▼');box.append(S.nm,S.tx,S.next);S.box=box;
  const bar=el('div','avg-bar');
@@ -79,7 +81,7 @@ function build(){
  btn('x','닫기',()=>close(),'✕');
  S.choiceBox=el('div','avg-choices');
  S.panel=el('div','avg-panel hidden');
- stage.append(S.bg,S.cl,box,S.choiceBox,bar,S.panel);
+ stage.append(S.bg,S.cl,S.flash,box,S.choiceBox,bar,S.panel);
  stage.onclick=()=>advance();
  root.append(stage);document.body.append(root);document.body.classList.add('avg-open');fit();syncBar();
 }
@@ -91,7 +93,11 @@ function defs(){if(S.defs)return S.defs;const m=new Map();
  for(const b of Object.values(S.d.blocks||{})){let ims=b.stageRaw?.images;if(!ims)continue;if(!Array.isArray(ims))ims=Object.values(ims);for(const im of ims)if(im&&im.imgId!=null&&!m.has(im.imgId))m.set(im.imgId,im)}
  return S.defs=m}
 function node(id,hint){let o=S.imgs.get(id);if(o)return o;
- const def=defs().get(id)||hint||{};const isBg=def.imgType===2||(!!hint&&hint._bg);const path=def.imgPath||hint?.path;if(!path)return null;
+ const def=defs().get(id)||hint||{};const path=def.imgPath||hint?.path;if(!path)return null;
+ // 종류: 2 배경 · 1 · 4 전체 화면 배경(콜라보 · 특수) · 3 인물 · 5 영상 효과(번개 등)
+ if(def.imgType===5){const w=el('div','avg-fxl');const fl=/lightning/.test(path);if(!fl)w.hidden=true;w.style.zIndex=String(300+(def.order||0));S.cl.append(w);
+  o={id,isBg:true,isFx:true,w,path,alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);apply(o,0);return o}
+ const isBg=def.imgType===2||def.imgType===1||def.imgType===4||(!!hint&&hint._bg);
  const w=el('div',isBg?'avg-bgw':'avg-char');const im=new Image();im.alt='';im.decoding='async';
  if(isBg){im.className='avg-bgimg';im.src=bgURL(path);im.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90))}
  else{const cp=def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path;im.src=charURL(cp);im.onerror=()=>{
@@ -101,14 +107,18 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  let fit=null,face=null;if(isBg)w.append(im);else{fit=el('div','avg-fit');face=new Image();face.className='avg-face';face.alt='';face.hidden=true;fit.append(im,face);w.append(fit)}
  (isBg?S.bg:S.cl).append(w);
  o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
-function apply(o,dur){const w=o.w;w.style.transitionDuration=(dur||0)+'s';
+function apply(o,dur){const w=o.w;
+ // 번쩍임(번개)은 광과민성 때문에 검정으로 · 최대 70% · 0.25초보다 빠르게 안 바뀜 (움직임 줄이기 켜면 30%)
+ // 게임 번개 영상은 켜져 있는 동안 가끔 번쩍이는 영상 → 켜질 때 한 번만 검정으로 어두워졌다 돌아옴(화면을 계속 덮지 않음)
+ if(o.isFx){w.style.opacity='0';const on=o.alpha>0.05;if(on&&!o.lit&&dur!==0)pulse(RM()?.2:.55,1.1);o.lit=on;return}
+ w.style.transitionDuration=(dur||0)+'s';
  w.style.opacity=String(o.alpha);
  if(!o.isBg){const r=posOf(o,o.posId);const B=o.box||Math.abs(r[2])*AVG_S;w.style.setProperty('--x',(960+r[0])+'px');w.style.top=(AVG_Y0-r[1]-B/2)+'px';o.pflip=r[4]<0}
  w.classList.toggle('dark',!!o.dark);
  w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+((!!o.flip!==!!o.pflip)?-o.scale:o.scale)+','+o.scale+')')}
 // 바로 맞추기 (되감기 · 로그 · 이어 보기): timeline 의 그 줄 상태
 function syncTo(st){st=st||{backgrounds:[],characters:[]};
- const pathId=new Map([...defs()].filter(([,d])=>d.imgType===2).map(([id,d])=>[d.imgPath,id]));
+ const pathId=new Map([...defs()].filter(([,d])=>d.imgType===2||d.imgType===1||d.imgType===4).map(([id,d])=>[d.imgPath,id]));
  const on=new Map();
  (st.backgrounds||[]).forEach((p,i)=>{const id=pathId.get(p)??('bg:'+p);const o=node(id,{path:p,_bg:true,imgType:2});if(o){o.w.style.zIndex=String(i+1);on.set(id,{})}});
  for(const c of st.characters||[]){const o=node(c.imgId,{path:c.path,imgType:3});if(o)on.set(c.imgId,c)}
@@ -127,7 +137,17 @@ function tween(list){let end=0;const k=1/S.speed;
   if(delay>0)S.tw.push(setTimeout(run,delay*1000));else run()}
  return end}
 function clearTw(){(S.tw||[]).forEach(clearTimeout);S.tw=[]}
-function bgColor(c){S.stage.style.background={1:'#ffffff',2:'#000000',3:'#000000'}[c]||'#0b0c10'}
+// 흰 바탕(1)도 검정으로 (번쩍임 방지)
+function bgColor(c){S.stage.style.background={1:'#000000',2:'#000000',3:'#000000'}[c]||'#0b0c10'}
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 화면 효과 (ppv): 채도(cg.saturation) · 방사 흐림(rRgbSTween) 은 이어지는 상태, 초점 흐림(dofTween) 은 한 번
+function fxApply(f,dur){const sat=Math.max(0,(100+(f&&f.sat||0))/100),bl=Math.min(6,(f&&f.rgb||0)*6);
+ for(const L2 of [S.bg,S.cl]){L2.style.transition='filter '+(dur||0)+'s';L2.style.filter=(sat!==1?'saturate('+sat+') ':'')+(bl?'blur('+bl+'px)':'')||'none'}}
+function dof(t){if(RM())return;const d=Math.max(.3,(t.duration||1)/S.speed),f=S.pages[S.i]&&S.pages[S.i].fx,sat=Math.max(0,(100+(f&&f.sat||0))/100);S.bg.style.transition='none';S.bg.style.filter='saturate('+sat+') blur('+(t.startValue||1)*8+'px)';void S.bg.offsetWidth;fxApply(f,d)}
+// 타격 효과(FXP_AVG_Hit…): 하얀 번쩍임 대신 검정으로 살짝 어두워졌다 돌아옴 + 작은 흔들림
+function pulse(op,d){if(!S.flash)return;const f=S.flash;f.style.transition='opacity .12s';f.style.opacity=String(op);clearTimeout(S.pt);S.pt=setTimeout(()=>{f.style.transition='opacity '+(d/Math.min(S.speed,2))+'s';f.style.opacity='0'},140)}
+function hit(){pulse(RM()?.15:.4,.45);
+ if(!RM()){S.cl.classList.remove('shake');S.cl.style.setProperty('--shk','8px');S.cl.style.setProperty('--shd','.3s');void S.cl.offsetWidth;S.cl.classList.add('shake')}}
 function show(){
  clearTimeout(S.timer);clearTimeout(S.typeWait);clearTw();expand();const pg=S.pages[S.i];
  S.choiceBox.replaceChildren();S.choiceBox.classList.remove('on');
@@ -137,6 +157,9 @@ function show(){
  let wait=0;
  if(step&&first&&sr&&(sr.imgTween||sr.bgColor!=null)){if(sr.bgColor!=null)bgColor(sr.bgColor);wait=tween(sr.imgTween)}
  else if(!(step&&!first))syncTo(pg.stage);
+ if(step&&first&&sr){fxApply(pg.fx,sr.ppv&&sr.ppv.rRgbSTween?(sr.ppv.rRgbSTween.duration||.6)/S.speed:.4);if(sr.ppv&&sr.ppv.dofTween)dof(sr.ppv.dofTween);
+  if(sr.effect&&JSON.stringify(sr.effect).includes('Hit'))hit()}
+ else if(!(step&&!first))fxApply(pg.fx,0);
  facesFrom(pg);
  if(pg.choice){showChoice(pg);return}
  if(pg.bgm&&typeof bgmPlay==='function'&&get('avgBgm',true)&&A.bgmPlaying!==pg.bgm)bgmPlay(pg.bgm);
