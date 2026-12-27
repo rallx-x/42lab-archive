@@ -1,0 +1,46 @@
+# 스토리 연출 재현 (AVG 뷰어) — 구조 (2026-12-27)
+
+사용자 방향: 루아 스크립트 뷰어 → 인게임 UI 와 같거나 비슷하게. 구조 먼저, 그림 주소는 그다음.
+
+## 1. 화면
+- 기준 무대 **1920 × 1080 (16:9 가로)** = 전체화면일 때 1:1. 그보다 작으면 무대 전체를 같은 비율로 줄임(transform: scale), 남는 곳은 검은 띠
+- 좌표는 전부 기준 무대 px 로 적고 CSS 변수 하나(--avg-scale)로 맞춤 → 창 크기가 바뀌어도 배치 그대로
+- 전체화면 단추 (Fullscreen API). 폰은 가로로 돌리라는 안내 + 가로일 때 전체화면
+- 레이어 (아래 → 위): 배경색(bgColor) → 배경 · CG(imgType 2, fullScreen) → 스탠딩(imgType 3, posId 자리) → 화면 효과(ppv · 흔들림 · 페이드) → 대화창 · 이름표 → 위쪽 단추줄 → 창(로그 · 요약 · 설정)
+
+## 2. 대본 (이미 있는 데이터: data/<언어>/episodes/<회차>.json)
+- blocks[id] = 한 줄. kind(dialogue · …), speaker{name, isProfessor, professorVariant, faces[]}, units[].displayText/spans, next, end
+- stageRaw (그 줄에서 바뀌는 연출 — 게임 루아 그대로)
+  - images[]: 이 회차에 쓰는 그림 선언 {imgId, imgType 2=배경/CG 3=스탠딩, imgPath, imgPathBoy(남교수), fullScreen, order, alpha}
+  - imgTween[]: {imgId, delay, duration, alpha, posId, isDark, shake, scale[x,y,z]} → 시간표대로 움직임
+  - heroFace[]: {imgId, faceId} 표정 바꾸기
+  - bgColor, ppv(화면 효과)
+- timeline[] = 줄마다 계산해 둔 무대 상태(배경 · 인물 · 자리 · 어둡게 · 표정) + bgm + 선택지(choice/options/continueAt)
+  → **되감기 · 로그에서 그 줄로 가기 · 건너뛰기** 는 timeline 의 상태로 바로 그림 (tween 다시 안 돌림)
+  → **보통 재생** 은 stageRaw.imgTween 을 시간표대로 재생
+
+## 3. 재생
+- 글자 찍기: 기본 속도 × 배속(1 · 2 · 3 · 5 · 10배). 누르면 그 줄 바로 다 보임 → 한 번 더 누르면 다음 줄
+- 자동 재생: 줄이 다 찍히고 (글자 수 비례 시간 ÷ 배속, 최소 0.6초) 뒤 다음 줄. 보이스는 없음 (있으면 끝날 때까지)
+- 연출 tween 시간도 배속을 따름 (10배면 1/10). 선택지에서는 자동 재생 멈춤
+- 건너뛰기: 회차 끝까지 → **회차 요약** 창 → 다음 회차로
+- 키보드: Space/Enter/클릭 다음 · ← 이전 줄 · A 자동 · L 로그 · F 전체화면 · Esc 닫기
+
+## 4. UI (인게임과 비슷하게)
+- 위쪽 오른쪽: 자동 · 배속 · 로그 · 건너뛰기 · 메뉴(설정 · 나가기)
+- 대화창: 아래쪽 가로 띠, 이름표 왼쪽 위. 교수 대사는 교수 이름(nick)으로
+- 로그 창: 지금까지 줄(이름 + 대사), 누르면 그 줄로 돌아가기
+- 요약 창: 회차 제목 · 요약 글 · 등장 인물 얼굴 · 「다음 회차」
+- 설정: 글자 속도 · 자동 대기 · BGM 크기 · 대화창 투명도 (localStorage 42lab.avg*)
+
+## 5. 그림 주소 (모름 → tools/avg_list.ps1 로 확인)
+- 배경 · CG: imgPath 'cpt00/cpt00_e_bg038' → 42lab-res-art …/res/images/… 어딘가
+- 스탠딩: 'florence_avg' → res/character/florence_avg/lpic_florence_avg (+ Face/ 표정)
+- 표정은 2단계: 얼굴 자리 값(avgFacePos · avgFaceSize, tools/PORTRAITS.md) 필요
+
+## 6. 순서
+1. 무대 · 재생 엔진 (임시 회색 상자로 인물 자리 · 대화창 · 배속 · 자동 · 로그) ← 그림 없이 먼저
+2. 그림 주소 연결 (배경 · 스탠딩)
+3. imgTween 연출 (페이드 · 흔들림 · 확대)
+4. 표정 · 화면 효과(ppv) · 선택지
+5. 회차 요약 (요약 글 출처 정하기)
