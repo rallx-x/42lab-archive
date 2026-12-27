@@ -34,10 +34,15 @@
 - 요약 창: 회차 제목 · 요약 글 · 등장 인물 얼굴 · 「다음 회차」
 - 설정: 글자 속도 · 자동 대기 · BGM 크기 · 대화창 투명도 (localStorage 42lab.avg*)
 
-## 5. 그림 주소 (모름 → tools/avg_list.ps1 로 확인)
-- 배경 · CG: imgPath 'cpt00/cpt00_e_bg038' → 42lab-res-art …/res/images/… 어딘가
-- 스탠딩: 'florence_avg' → res/character/florence_avg/lpic_florence_avg (+ Face/ 표정)
-- 표정은 2단계: 얼굴 자리 값(avgFacePos · avgFaceSize, tools/PORTRAITS.md) 필요
+## 5. 그림 주소 (2026-12-27 avg_list.txt 로 확인 · 실제 주소 200 확인)
+- 저장소: https://42lab-res-art.pages.dev/
+- 배경 · CG: imgPath 'cpt00/cpt00_e_bg038' → res/images/avg/cpt00/cpt00_e_bg038.webp — 회차에 쓰는 637개 중 631개 있음
+  - 없는 6개 중 4개는 영상 배경: avg/lightning · avg/cpt00_broken · avg/sum23_blackhole_loop · avg/cpt00_field → videos/avg 의 .usm (PV 때 목록에 있음) → 나중에 webm 으로
+- 스탠딩: 'persicaria_avg' → res/character/persicaria_avg/lpic_persicaria_avg/lpic_persicaria_avg.webp (2048×2048, 기본 얼굴 포함 전신)
+  - 한국어 글자가 들어간 판: …/lpic_<이름>_KO_KR.webp 가 따로 있는 것도 있음 (fool_florence_avg 등)
+  - 회차에 쓰는 501개 중 479개 있음. **몸 그림이 없는 20개** (얼굴만 있음): sol 230회 · willow 66 · nora 53 · chelsea 48 · florence 44 · vee 40 · dusevnyj 37 · imhotep 36 · ksenia 34 · bonee 33 · abigail 33 · zion 30 · octogen 30 · betty 28 · sakuya 23 · panakeia 21 · max 21 · groove 13 · camellia 7 · shale 1 → 사용자 PC 원본 폴더 확인 필요
+- 표정: res/character/<이름>_avg/face/<이름>_avg_face_<faceId>.webp (256×256 얼굴 부분) — 몸 위 어디에 겹칠지 위치 값 필요 (tools/PORTRAITS.md avgFacePos) → 2단계. 1단계는 몸 그림(기본 얼굴)만
+- 교수: prof_f_avg / prof_m_avg (imgPathBoy = 남교수)
 
 ## 6. 순서
 1. 무대 · 재생 엔진 (임시 회색 상자로 인물 자리 · 대화창 · 배속 · 자동 · 로그) ← 그림 없이 먼저
