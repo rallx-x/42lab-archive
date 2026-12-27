@@ -2878,3 +2878,21 @@ body.cs-group :is(.reader,.chat-sample) .entry.cont{margin-top:-8px}
 .pv-zoom video{max-width:min(92vw,1280px);max-height:80vh}
 .pv-zoom-title{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000}
 @media(max-width:750px){.pv-row{grid-auto-columns:72%}}
+/* v1.9.36 영상 자료 (PV / 궁극기) */
+.vid-tabs{margin:4px 0 14px}
+.vid-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+.vid-q{flex:0 1 220px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-size:13px}
+.vid-cnt{color:var(--sub);margin-left:auto}
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vid-ult{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.vid-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9}
+.vid-card video{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;transition:opacity .2s,transform .3s}
+.vid-card:hover video{opacity:1;transform:scale(1.03)}
+.vid-card:hover,.vid-card:focus-visible{border-color:var(--accent)}
+.vid-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;background:linear-gradient(transparent,rgb(0 0 0 / .85));color:#fff;display:flex;flex-direction:column;gap:1px}
+.vid-cap strong{font-size:13px}
+.vid-cap small{font-size:11px;color:#cfd6df}
+.vid-doll{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;border:1px solid rgb(255 255 255 / .4);background:rgb(0 0 0 / .45);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s}
+.vid-card:hover .vid-doll,.vid-doll:focus-visible{opacity:1}
+@media(max-width:750px){.vid-ult{grid-template-columns:repeat(2,minmax(0,1fr))}.vid-grid:not(.vid-ult){grid-template-columns:1fr}.vid-doll{opacity:1}.vid-q{flex:1 1 100%}}
+@media(max-width:750px){.vid-card .pv-play{width:30px;height:30px;top:36%}.vid-cap strong{font-size:12px}.vid-doll{width:24px;height:24px}}
