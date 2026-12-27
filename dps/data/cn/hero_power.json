@@ -1,0 +1,3474 @@
+{
+ "heroes": {
+  "1024": {
+   "name_en": "Earhart",
+   "range": 5,
+   "career": 2,
+   "skills": [
+    {
+     "id": 102400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1025": {
+   "name_en": "Chanzhi",
+   "range": 3,
+   "career": 2,
+   "skills": [
+    {
+     "id": 102500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "102504": "(45*lv*lv+55*lv)*0.31",
+    "102505": "(45*lv*lv+55*lv)*0.37",
+    "102506": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1026": {
+   "name_en": "Nanaka",
+   "range": 3,
+   "career": 5,
+   "skills": [
+    {
+     "id": 102600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 102601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1027": {
+   "name_en": "Zion",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 102700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1028": {
+   "name_en": "Vee",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 102800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.1*power"
+    },
+    {
+     "id": 102801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "102804": "(45*lv*lv+55*lv)*0.31",
+    "102805": "(45*lv*lv+55*lv)*0.31",
+    "102806": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1029": {
+   "name_en": "Willow",
+   "range": 2,
+   "career": 4,
+   "skills": [
+    {
+     "id": 102900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "102904": "(45*lv*lv+55*lv)*0.31",
+    "102905": "(45*lv*lv+55*lv)*0.31",
+    "102906": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1030": {
+   "name_en": "Ksenia",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 103000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1031": {
+   "name_en": "Imhotep",
+   "range": 3,
+   "career": 5,
+   "skills": [
+    {
+     "id": 103100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.05*power+30"
+    },
+    {
+     "id": 103101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "103104": "(45*lv*lv+55*lv)*0.31",
+    "103105": "(45*lv*lv+55*lv)*0.31",
+    "103106": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1032": {
+   "name_en": "Octogen",
+   "range": 5,
+   "career": 2,
+   "skills": [
+    {
+     "id": 103200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1033": {
+   "name_en": "Rise",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 103300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1034": {
+   "name_en": "Abigail",
+   "range": 2,
+   "career": 4,
+   "skills": [
+    {
+     "id": 103400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "103404": "(45*lv*lv+55*lv)*0.31",
+    "103405": "(45*lv*lv+55*lv)*0.31",
+    "103406": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1035": {
+   "name_en": "Jessie",
+   "range": 3,
+   "career": 5,
+   "skills": [
+    {
+     "id": 103500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 103501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1036": {
+   "name_en": "Lam",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 103600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "103604": "(45*lv*lv+55*lv)*0.31",
+    "103605": "(45*lv*lv+55*lv)*0.37",
+    "103606": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1037": {
+   "name_en": "Hubble",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 103700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "103704": "(45*lv*lv+55*lv)*0.31",
+    "103705": "(45*lv*lv+55*lv)*0.37",
+    "103706": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1038": {
+   "name_en": "Sakuya",
+   "range": 2,
+   "career": 4,
+   "skills": [
+    {
+     "id": 103800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1039": {
+   "name_en": "Centaureissi",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 103900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 103901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 103903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "103904": "(45*lv*lv+55*lv)*0.31",
+    "103905": "(45*lv*lv+55*lv)*0.37",
+    "103906": "(45*lv*lv+55*lv)*0.43"
+   }
+  },
+  "1040": {
+   "name_en": "Dushevnaya",
+   "range": 2,
+   "career": 4,
+   "skills": [
+    {
+     "id": 104000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "104004": "(45*lv*lv+55*lv)*0.31",
+    "104005": "(45*lv*lv+55*lv)*0.37",
+    "104006": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1041": {
+   "name_en": "DeLacey",
+   "range": 3,
+   "career": 5,
+   "skills": [
+    {
+     "id": 104100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.08*power+30"
+    },
+    {
+     "id": 104101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "104104": "(45*lv*lv+55*lv)*0.31",
+    "104105": "(45*lv*lv+55*lv)*0.37",
+    "104106": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1042": {
+   "name_en": "Hatsuchiri",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 104200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "104204": "(45*lv*lv+55*lv)*0.31",
+    "104205": "(45*lv*lv+55*lv)*0.37",
+    "104206": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1043": {
+   "name_en": "Python",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 104300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1044": {
+   "name_en": "Kuro",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 104400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "104404": "(45*lv*lv+55*lv)*0.31",
+    "104405": "(45*lv*lv+55*lv)*0.31",
+    "104406": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1045": {
+   "name_en": "Sueyoi",
+   "range": 4,
+   "career": 4,
+   "skills": [
+    {
+     "id": 104500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1046": {
+   "name_en": "Daiyan",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 104600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "104604": "(45*lv*lv+55*lv)*0.31",
+    "104605": "(45*lv*lv+55*lv)*0.31",
+    "104606": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1047": {
+   "name_en": "Sockdolager",
+   "range": 5,
+   "career": 2,
+   "skills": [
+    {
+     "id": 104700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1048": {
+   "name_en": "Nora",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 104800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "104804": "(45*lv*lv+55*lv)*0.31",
+    "104805": "(45*lv*lv+55*lv)*0.31",
+    "104806": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1049": {
+   "name_en": "Magnhilda",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 104900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 104901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 104903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1050": {
+   "name_en": "Puzzle",
+   "range": 2,
+   "career": 4,
+   "skills": [
+    {
+     "id": 105000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105004": "(45*lv*lv+55*lv)*0.31",
+    "105005": "(45*lv*lv+55*lv)*0.31",
+    "105006": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1051": {
+   "name_en": "Nascita",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 105100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105104": "(45*lv*lv+55*lv)*0.31",
+    "105105": "(45*lv*lv+55*lv)*0.31",
+    "105106": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1052": {
+   "name_en": "Helix",
+   "range": 4,
+   "career": 5,
+   "skills": [
+    {
+     "id": 105200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1053": {
+   "name_en": "Zangyin",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 105300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.04*power+30"
+    },
+    {
+     "id": 105301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1054": {
+   "name_en": "Millau",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 105400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105404": "(45*lv*lv+55*lv)*0.31",
+    "105405": "(45*lv*lv+55*lv)*0.37",
+    "105406": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1055": {
+   "name_en": "Hannah",
+   "range": 4,
+   "career": 4,
+   "skills": [
+    {
+     "id": 105500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105504": "(45*lv*lv+55*lv)*0.31",
+    "105505": "(45*lv*lv+55*lv)*0.31",
+    "105506": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1056": {
+   "name_en": "Uranus",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 105600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1057": {
+   "name_en": "Turing",
+   "range": 4,
+   "career": 4,
+   "skills": [
+    {
+     "id": 105700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105705": "(45*lv*lv+55*lv)*0.31",
+    "105706": "(45*lv*lv+55*lv)*0.31",
+    "105707": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1058": {
+   "name_en": "Clukay",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 105800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105804": "(45*lv*lv+55*lv)*0.31",
+    "105805": "(45*lv*lv+55*lv)*0.33",
+    "105806": "(45*lv*lv+55*lv)*0.4"
+   }
+  },
+  "1059": {
+   "name_en": "Clotho",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 105900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 105901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 105903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "105904": "(45*lv*lv+55*lv)*0.31",
+    "105905": "(45*lv*lv+55*lv)*0.31",
+    "105906": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1060": {
+   "name_en": "Dupin",
+   "range": 1,
+   "career": 4,
+   "skills": [
+    {
+     "id": 106000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.1*power+30"
+    },
+    {
+     "id": 106001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "106004": "(45*lv*lv+55*lv)*0.31",
+    "106005": "(45*lv*lv+55*lv)*0.31",
+    "106006": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1061": {
+   "name_en": "Undine",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 106100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "106104": "(45*lv*lv+55*lv)*0.31",
+    "106105": "(45*lv*lv+55*lv)*0.31",
+    "106106": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1062": {
+   "name_en": "Jiangyu",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 106200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "106204": "(45*lv*lv+55*lv)*0.31",
+    "106205": "(45*lv*lv+55*lv)*0.31",
+    "106206": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1063": {
+   "name_en": "Yelena",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 106300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1064": {
+   "name_en": "Horizon",
+   "range": 1,
+   "career": 4,
+   "skills": [
+    {
+     "id": 106400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1065": {
+   "name_en": "Lind",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 106500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "106504": "(45*lv*lv+55*lv)*0.31",
+    "106505": "(45*lv*lv+55*lv)*0.31",
+    "106506": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1066": {
+   "name_en": "Erika",
+   "range": 3,
+   "career": 2,
+   "skills": [
+    {
+     "id": 106600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1067": {
+   "name_en": "Cascadia",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 106700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1068": {
+   "name_en": "Eos",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 106800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 106801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1069": {
+   "name_en": "Taisch",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 106900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 106903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1070": {
+   "name_en": "Luna",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 107000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ],
+   "armaSkills": {
+    "107004": "(45*lv*lv+55*lv)*0.31",
+    "107005": "(45*lv*lv+55*lv)*0.31",
+    "107006": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1071": {
+   "name_en": "Persicaria - Shining Edge",
+   "range": 3,
+   "career": 3,
+   "skills": [
+    {
+     "id": 107100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "107104": "(45*lv*lv+55*lv)*0.31",
+    "107105": "(45*lv*lv+55*lv)*0.31",
+    "107106": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1072": {
+   "name_en": "Xinghuan",
+   "range": 2,
+   "career": 3,
+   "skills": [
+    {
+     "id": 107200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ],
+   "armaSkills": {
+    "107204": "(45*lv*lv+55*lv)*0.31",
+    "107205": "(45*lv*lv+55*lv)*0.31",
+    "107206": "(45*lv*lv+55*lv)*0.34"
+   }
+  },
+  "1073": {
+   "name_en": "Yuwang",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 107300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1074": {
+   "name_en": "Darkstar Hubble",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 107400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "107404": "(45*lv*lv+55*lv)*0.31",
+    "107405": "(45*lv*lv+55*lv)*0.31",
+    "107406": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1075": {
+   "name_en": "Kimie",
+   "range": 3,
+   "career": 5,
+   "skills": [
+    {
+     "id": 107500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1076": {
+   "name_en": "Rintaro Okabe",
+   "range": 3,
+   "career": 5,
+   "skills": [
+    {
+     "id": 107600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1077": {
+   "name_en": "Mayuri Shiina",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 107700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1078": {
+   "name_en": "Kurisu Makise",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 107800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1079": {
+   "name_en": "Penumbra",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 107900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 107901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 107903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1080": {
+   "name_en": "Centaureissi - Unbound Wings",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 108000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1081": {
+   "name_en": "Tony",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 108100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1082": {
+   "name_en": "Bonneville",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 108200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1083": {
+   "name_en": "Shale",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 108300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1084": {
+   "name_en": "Sangoma",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 108400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1085": {
+   "name_en": "Belladonna",
+   "range": 4,
+   "career": 5,
+   "skills": [
+    {
+     "id": 108500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1086": {
+   "name_en": "Lewis",
+   "range": 1,
+   "career": 4,
+   "skills": [
+    {
+     "id": 108600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1087": {
+   "name_en": "Olivia",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 108700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1088": {
+   "name_en": "Angelus",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 108800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1089": {
+   "name_en": "Salmon",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 108900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 108901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 108903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1090": {
+   "name_en": "Inferno Sol",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 109000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 109001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1091": {
+   "name_en": "Havoc",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 109100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 109101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1092": {
+   "name_en": "Inola",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 109200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 109201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1093": {
+   "name_en": "Eniac",
+   "range": 4,
+   "career": 5,
+   "skills": [
+    {
+     "id": 109300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 109301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 109303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": "(45*lv*lv+55*lv)/4"
+    }
+   ]
+  },
+  "1001": {
+   "name_en": "Persicaria",
+   "range": 4,
+   "career": 5,
+   "skills": [
+    {
+     "id": 100100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 100101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1002": {
+   "name_en": "Antonina",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 100200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "100204": "(45*lv*lv+55*lv)*0.31",
+    "100205": "(45*lv*lv+55*lv)*0.31",
+    "100206": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1003": {
+   "name_en": "Sol",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 100300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1004": {
+   "name_en": "Simo",
+   "range": 3,
+   "career": 2,
+   "skills": [
+    {
+     "id": 100400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1005": {
+   "name_en": "Croque",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 100500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "100504": "(45*lv*lv+55*lv)*0.31",
+    "100505": "(45*lv*lv+55*lv)*0.31",
+    "100506": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1006": {
+   "name_en": "Fresnel",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 100600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "100604": "(45*lv*lv+55*lv)*0.31",
+    "100605": "(45*lv*lv+55*lv)*0.31",
+    "100606": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1007": {
+   "name_en": "Chelsea",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 100700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "100704": "(45*lv*lv+55*lv)*0.31",
+    "100705": "(45*lv*lv+55*lv)*0.31",
+    "100706": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1008": {
+   "name_en": "Gin",
+   "range": 6,
+   "career": 5,
+   "skills": [
+    {
+     "id": 100800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 100801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "100804": "(45*lv*lv+55*lv)*0.31",
+    "100805": "(45*lv*lv+55*lv)*0.37",
+    "100806": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1009": {
+   "name_en": "Mai",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 100900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 100901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 100903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "100904": "(45*lv*lv+55*lv)*0.31",
+    "100905": "(45*lv*lv+55*lv)*0.31",
+    "100906": "(45*lv*lv+55*lv)*0.31"
+   }
+  },
+  "1010": {
+   "name_en": "Evelyn",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 101000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "101004": "(45*lv*lv+55*lv)*0.31",
+    "101005": "(45*lv*lv+55*lv)*0.31",
+    "101006": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1011": {
+   "name_en": "Souchun",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 101100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "101104": "(45*lv*lv+55*lv)*0.31",
+    "101105": "(45*lv*lv+55*lv)*0.37",
+    "101106": "(45*lv*lv+55*lv)*0.43"
+   }
+  },
+  "1012": {
+   "name_en": "Max",
+   "range": 4,
+   "career": 2,
+   "skills": [
+    {
+     "id": 101200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1013": {
+   "name_en": "Betty",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 101300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1014": {
+   "name_en": "Choco",
+   "range": 2,
+   "career": 5,
+   "skills": [
+    {
+     "id": 101400,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 101401,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101402,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101403,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "101404": "(45*lv*lv+55*lv)*0.31",
+    "101405": "(45*lv*lv+55*lv)*0.31",
+    "101406": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1015": {
+   "name_en": "Panakeia",
+   "range": 4,
+   "career": 5,
+   "skills": [
+    {
+     "id": 101500,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 101501,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101502,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101503,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1016": {
+   "name_en": "Banxsy",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 101600,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101601,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101602,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101603,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "101604": "(45*lv*lv+55*lv)*0.31",
+    "101605": "(45*lv*lv+55*lv)*0.31",
+    "101606": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1017": {
+   "name_en": "Angela",
+   "range": 3,
+   "career": 4,
+   "skills": [
+    {
+     "id": 101700,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101701,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101702,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101703,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1018": {
+   "name_en": "Florence",
+   "range": 4,
+   "career": 5,
+   "skills": [
+    {
+     "id": 101800,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": "0.15*power+30"
+    },
+    {
+     "id": 101801,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101802,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101803,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "101804": "(45*lv*lv+55*lv)*0.31",
+    "101805": "(45*lv*lv+55*lv)*0.31",
+    "101806": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1019": {
+   "name_en": "Fern",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 101900,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 101901,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101902,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 101903,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "101904": "(45*lv*lv+55*lv)*0.31",
+    "101905": "(45*lv*lv+55*lv)*0.37",
+    "101906": "(45*lv*lv+55*lv)*0.43"
+   }
+  },
+  "1020": {
+   "name_en": "Yanny",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 102000,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102001,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102002,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102003,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  },
+  "1021": {
+   "name_en": "Groove",
+   "range": 2,
+   "career": 4,
+   "skills": [
+    {
+     "id": 102100,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102101,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102102,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102103,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "102104": "(45*lv*lv+55*lv)*0.31",
+    "102105": "(45*lv*lv+55*lv)*0.31",
+    "102106": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1022": {
+   "name_en": "Aki",
+   "range": 1,
+   "career": 3,
+   "skills": [
+    {
+     "id": 102200,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102201,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102202,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102203,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ],
+   "armaSkills": {
+    "102204": "(45*lv*lv+55*lv)*0.31",
+    "102205": "(45*lv*lv+55*lv)*0.31",
+    "102206": "(45*lv*lv+55*lv)*0.37"
+   }
+  },
+  "1023": {
+   "name_en": "Bonee",
+   "range": 1,
+   "career": 1,
+   "skills": [
+    {
+     "id": 102300,
+     "type": 1,
+     "maxLv": 1,
+     "openStar": 1,
+     "comat": ""
+    },
+    {
+     "id": 102301,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102302,
+     "type": 1,
+     "maxLv": 10,
+     "openStar": 1,
+     "comat": "(45*lv*lv+55*lv)/4"
+    },
+    {
+     "id": 102303,
+     "type": 3,
+     "maxLv": 5,
+     "openStar": 6,
+     "comat": ""
+    }
+   ]
+  }
+ }
+}

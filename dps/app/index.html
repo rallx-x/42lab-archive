@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("pnc-dps.theme")||"night"}catch(e){}</script>
+<title>뉴럴 클라우드 계산기 — 육성 · 작전능력 · 최대 성능</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Oswald:wght@300;400&family=Mohave:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>//:_ 인형 계산기</h1>
+  <nav class="tabs" id="tabs">
+    <button data-tab="codex">알고리즘</button>
+    <button data-tab="growth">육성</button>
+    <button data-tab="power" class="on">작전 능력</button>
+    <button data-tab="max">최대 성능</button>
+    <button data-tab="build">추천 빌드</button>
+  </nav>
+  <div class="top-right">
+    <button class="btn" id="btnCode">빌드 코드</button>
+    <span class="stage-bar" id="stageBar"><button class="btn" id="btnIll">일러스트 위치</button><button class="btn" id="btnCustom">커스텀</button><button class="btn primary" id="btnSheet">이미지로 저장</button></span>
+    <span class="theme-seg" id="theme"><button data-t="day">데이</button><button data-t="middle">미들</button><button data-t="night">나이트</button></span>
+    <select id="lang" aria-label="Language"></select>
+    <label>데이터 <select id="region"><option value="all">KR+CN</option><option value="kr">KR</option><option value="cn">CN</option></select></label>
+  </div>
+</header>
+<section class="codex" id="codex" hidden></section>
+<main class="layout" id="layout">
+  <aside class="form" id="form"></aside>
+  <section class="stage">
+    <div class="canvas-wrap"><canvas id="cv" width="1920" height="1080"></canvas></div>
+    <div class="stage-foot" id="stageFoot"></div>
+    <div class="custom-panel" id="customPanel" hidden></div>
+  </section>
+  <aside class="side" id="side"></aside>
+</main>
+<footer class="site-footer">© Sunborn Network Technology Co., Ltd. / MICA Team · 제작 <a href="https://x.com/Sueyoiwife" target="_blank" rel="noopener">@Sueyoiwife</a> · 팬 제작, 비공식</footer>
+<script src="js/i18n.js"></script>
+<script src="vendor/chara/layout.js"></script>
+<script src="vendor/chara/render.js"></script>
+<script src="vendor/html-to-image/html-to-image.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

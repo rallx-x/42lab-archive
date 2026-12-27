@@ -1,0 +1,15 @@
+{
+ "note": "assets/ui/ 에 넣은 공식 UI 그림 이름(확장자 .png 빼고). docs/ASSETS.md 참고",
+ "slots": [
+  "arma_1",
+  "arma_2",
+  "arma_3",
+  "combat_icon",
+  "heart",
+  "mind_icon",
+  "plus",
+  "search",
+  "star",
+  "star_half"
+ ]
+}

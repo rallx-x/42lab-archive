@@ -1,0 +1,2 @@
+60e00e0 2026-11-21
+출처: rallx-x/pnc-chara (js/layout.js · js/render.js · assets/ui · bg · company · data). render.js 는 공식 일러스트 겹(src: 'official')도 그리도록 한 줄 수정.
