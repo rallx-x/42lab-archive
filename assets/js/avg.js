@@ -97,8 +97,12 @@ function defs(){if(S.defs)return S.defs;const m=new Map();
 function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  const def=defs().get(id)||hint||{};const path=def.imgPath||hint?.path;if(!path)return null;
  // 종류: 2 배경 · 1 · 4 전체 화면 배경(콜라보 · 특수) · 3 인물 · 5 영상 효과(번개 등)
- if(def.imgType===5){const w=el('div','avg-fxl');const fl=/lightning/.test(path);if(!fl)w.hidden=true;w.style.zIndex=String(300+(def.order||0));S.cl.append(w);
+ // 번개(lightning)는 영상 대신 검정 번쩍임 · 나머지 영상(유리 깨짐 · 들판 · 블랙홀)은 사이트 안 webm 을 배경으로 반복 재생
+ if(def.imgType===5&&/lightning/.test(path)){const w=el('div','avg-fxl');w.style.zIndex=String(300+(def.order||0));S.cl.append(w);
   o={id,isBg:true,isFx:true,w,path,alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);apply(o,0);return o}
+ if(def.imgType===5){const w=el('div','avg-bgw avg-vidw');const v=document.createElement('video');v.className='avg-bgimg';v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('muted','');v.setAttribute('playsinline','');
+  v.src=new URL('/assets/video/'+path+'.webm',location.origin).href;v.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90));w.append(v);S.bg.append(w);
+  o={id,isBg:true,isVid:true,w,v,path,alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);apply(o,0);return o}
  const isBg=def.imgType===2||def.imgType===1||def.imgType===4||(!!hint&&hint._bg);
  const w=el('div',isBg?'avg-bgw':'avg-char');const im=new Image();im.alt='';im.decoding='async';
  if(isBg){im.className='avg-bgimg';im.src=bgURL(path);im.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90))}
@@ -110,6 +114,7 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  (isBg?S.bg:S.cl).append(w);
  o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
 function apply(o,dur){const w=o.w;
+ if(o.isVid){if(o.alpha>0.01){if(o.v.paused)o.v.play().catch(()=>{})}else if(!dur)o.v.pause()}
  // 번쩍임(번개)은 광과민성 때문에 검정으로 · 최대 70% · 0.25초보다 빠르게 안 바뀜 (움직임 줄이기 켜면 30%)
  // 게임 번개 영상은 켜져 있는 동안 가끔 번쩍이는 영상 → 켜질 때 한 번만 검정으로 어두워졌다 돌아옴(화면을 계속 덮지 않음)
  if(o.isFx){w.style.opacity='0';const on=o.alpha>0.05;if(on&&!o.lit&&dur!==0)pulse(RM()?.2:.55,1.1);o.lit=on;return}
