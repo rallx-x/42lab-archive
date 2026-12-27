@@ -460,3 +460,4 @@
 - 2026-12-27 PV 음악 짝 확정 (사용자 확인): 22ca_op←Mus_PV_EV3_Carnival · sum22_pv←Mus_PV_EV22Summer_Recrisis · cptWin21_pv←Mus_PV_EV2_Winter · carnival23_op←Mus_PV_EV23Carnival · sum23_pv←Mus_PV_23Summer · anniversary24_pv←Mus_PV_24Ani · music_live(춤)←Mus_EV_23Dance · 23steinsgate_pv←Mus_EV_23SG_PV · cpt00_nc_op←Mus_OP · cpt06_op←Mus_PV_Summer
   - cpt00_pv: 곡(하나, 유메, 피에로) 게임 파일에 없음 → 영상만. 남는 곡: GF_YT_PV 95.9초, Mus_PV_23Anniversary 52초(Activity/anniversary23 짝?)
   - 결과: 사용자 PC D:\pnc-ref\pv\final (KO_KR + 기본판 21개) → 다음: 영상 전용 Pages 프로젝트에 올리기
+  - 사용자 결정: 새 Pages 프로젝트 42lab-pv 에 final 폴더 올리기 · 한국어=KO_KR / 다른 언어=기본판 (music_live 는 기본판만)
