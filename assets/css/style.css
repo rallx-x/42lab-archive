@@ -2961,3 +2961,9 @@ body.avg-open{overflow:hidden}
 .avg-char.miss img.avg-solo{display:block}
 /* v1.9.38 자리 · 크기를 게임 값으로 (avg.js 가 top · width · height 를 직접 줌) */
 .avg-char{transition-property:opacity,filter,left,top,transform}
+/* v1.9.38 메인 스토리 1부 · 2부 */
+.main-parts{display:flex;flex-direction:column;gap:26px}
+.main-part-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 12px;padding-bottom:8px;border-bottom:1px solid var(--line,#ffffff22)}
+.main-part-no{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent,#5E7FC5);border:1px solid currentColor;border-radius:999px;padding:2px 9px}
+.main-part-head h4{margin:0;font-size:17px;font-weight:800}
+.main-part-count{margin-left:auto;font-size:12px;color:var(--muted,#9aa3ad)}
