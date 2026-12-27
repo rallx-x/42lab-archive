@@ -462,3 +462,8 @@
   - 결과: 사용자 PC D:\pnc-ref\pv\final (KO_KR + 기본판 21개) → 다음: 영상 전용 Pages 프로젝트에 올리기
   - 사용자 결정: 새 Pages 프로젝트 42lab-pv 에 final 폴더 올리기 · 한국어=KO_KR / 다른 언어=기본판 (music_live 는 기본판만)
   - 2026-12-27 42lab-pv.pages.dev 올림 확인: 21개 전부 열림 · cpt00_pv(2개)만 소리 없음(곡 없음, 정상) · 나머지 소리 있음 · 모두 25MB 이하
+
+## 스토리 연출 재현 (2026-12-27 사용자 선택: 루아 스크립트 → 「스토리 연출 재현」)
+- 회차 데이터에 이미 timeline[].stage = {backgrounds[], characters[{path:'florence_avg',posId,dark,faceId}]} · bgm 있음 (루아에서 뽑아 둔 것)
+- 필요한 그림: 42lab-res-art 의 res/character/<이름>_avg/… (스탠딩 · Face) · 배경 · CG — 주소 규칙을 모름 → tools/avg_list.ps1 로 목록 받기
+- 1단계 계획: 회차 화면에 「연출 보기」 → 배경 + 스탠딩(posId 자리 · dark 는 어둡게) + 대화창 · 누르면 다음 줄 · BGM 기존 그대로. 표정(faceId)은 2단계(얼굴 위치 값 필요)

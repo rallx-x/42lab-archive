@@ -1184,6 +1184,7 @@ async function openEpisode(id,{push=true}={}){
   document.querySelectorAll('.reader-head .fan-tl').forEach(x=>x.remove());if(d.meta?.fanTL)$('#epDesc').after(fanNote());
   $('#epId').textContent=context.breadcrumb;$('#crumb').textContent=context.breadcrumb;
   $('#stream').replaceChildren();$('#ending').classList.add('hidden');
+  {let ab=$('#avgBtn');if(!ab){ab=el('button','avg-open-btn');ab.id='avgBtn';ab.type='button';ab.append(ic('play'),document.createTextNode(' '+L('연출 보기')));$('.reader-actions').prepend(ab)}ab.onclick=()=>window.avgOpen&&window.avgOpen(current)}
   updateEpisodeNav();set('lastEpisode',id);updateBookmarkToggle();flowNodes=d.timeline||[];cursor=0;lastCG=null;lastMark=null;bgmMarkStarted=false;setEpisodeBgm(d.meta?.bgm||null);pump();
   if(push)saveRoute({type:'episode',id});
   window.scrollTo(0,0);observe();
@@ -3481,6 +3482,8 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
   if(document.body.classList.contains('is-landing')){const g=document.querySelector('.home-grid');y=g?h-(g.getBoundingClientRect().top+parseFloat(getComputedStyle(g).paddingTop)):0}
   document.body.classList.toggle('page-scrolled',y>8)};addEventListener('scroll',f,{passive:true});addEventListener('hashchange',()=>setTimeout(f,50));setTimeout(f,300)})();
 (function topSolid(){const f=()=>{const h=document.querySelector('#library .hero');const on=document.body.classList.contains('is-landing')&&h&&(h.getBoundingClientRect().bottom<90||(matchMedia('(max-width:750px)').matches&&scrollY>8));/* v1.9.24 폰: 조금만 내려도 머리줄 불투명 */document.body.classList.toggle('top-solid',!!on)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
+// v1.9.37 연출 재현 뷰어(avg.js)가 쓰는 통로
+window.AVG_API={get data(){return data},get current(){return current},el,ic,nick,gz,profGender,toast,cleanTags,episodeNeighbors,openEpisode,episodeDisplayContext,bgmPlay,get bgmPlaying(){return bgmPlaying},get,set};
 })();
 
 // v1.9.16 화면 전환 부드럽게: 보이는 화면이 바뀌면 살짝 페이드
