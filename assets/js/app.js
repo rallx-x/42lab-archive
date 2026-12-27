@@ -898,8 +898,7 @@ function renderArchiveMenu(){
   for(const [n,f] of list){const link=el('button','archive-menu-chapter',n);link.type='button';link.onclick=go(f);inner.append(link)}
   line.append(label,arrow);row.append(line,children);host.append(row)};
  fold('기록',()=>showLore(),[['스토리',()=>showHome('all')],['인형 자료',()=>showDolls()],['세계관',()=>showRecords({cat:'0'})]]);
- fold('자료',()=>showArchive(),[['아이템',()=>showItems()],['숙소',()=>showItems({cat:String(DORM)})],['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()]]);
- fold('게임',()=>showGame(),[['육성 · 계산기',()=>showGrowth()],['오아시스 건축',()=>showOasis()],['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
+ fold('자료',()=>showArchive(),[['아이템',()=>showItems()],['숙소',()=>showItems({cat:String(DORM)})],['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()],['육성 · 계산기',()=>showGrowth()],['오아시스 건축',()=>showOasis()],['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
  const cl=el('button','archive-menu-link archive-menu-home archive-menu-notice','공지');cl.type='button';cl.onclick=go(()=>showChangelog());host.append(cl);
 }
 $('#menuBtn').onclick=()=>{const menu=$('#archiveMenu');if(!menu.classList.contains('open')){renderArchiveMenu();menu.classList.add('open');menu.removeAttribute('aria-hidden');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuBtn').classList.add('is-open')}else closeArchiveMenu()};
@@ -1749,7 +1748,7 @@ async function showChangelog({push=true,date=null}={}){
  const older=dates[i+1],newer=dates[i-1];prev.disabled=!older;nx.disabled=!newer||i<0;if(older)prev.onclick=()=>showChangelog({date:older.date});if(newer)nx.onclick=()=>showChangelog({date:newer.date});
  nav.append(prev,el('strong','',fmtDate(date)),nx);wrap.append(nav);
 }
-async function showArchive({push=true}={}){
+async function showArchive({push=true,focus=null}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='자료';
  if(push)saveRoute({type:'archive'});
  const host=$('#dollView');host.replaceChildren();window.scrollTo(0,0);
@@ -1767,6 +1766,15 @@ async function showArchive({push=true}={}){
 
   chipRow(gim,[['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()]]);
   chipRow(itm,ITEM_PAGES.filter(([pg])=>pg&&pg!==DORM).map(([pg,n])=>[n,()=>showItems({cat:String(pg)})]))}).catch(()=>{});
+ // v1.9.42 게임 탭을 자료 안으로 (사용자 결정): 아래 「게임」 묶음
+ const gh=el('div','arc-sec');gh.id='arcGame';gh.append(el('span','eyebrow','DATABASE / GAME'),el('h3','',L('게임')));host.append(gh);
+ const g2=el('div','arc-grid');host.append(g2);
+ const gcard=(eyebrow,name,desc,go,chips)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
+  const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));b.append(tx,el('span','arc-n'),ic('right','tri'));c.append(b);
+  if(chips){const sub=el('div','arc-sub');for(const [n,g] of chips){const x=el('button','arc-chip',n);x.type='button';x.onclick=g;sub.append(x)}c.append(sub)}g2.append(c);return c};
+ gcard('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령 / 오아시스 건축',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})],['오아시스 건축',()=>showOasis()]]);
+ gcard('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
+ if(focus==='game')requestAnimationFrame(()=>gh.scrollIntoView({block:'start'}));
 }
 // v1.6.6 능력치 아이콘 (게임 attri_*, assets/img/attri)
 const attrIc=name=>{const i=el('span','attr-ic');if(name)i.style.setProperty('--ai','url(/assets/img/attri/'+name+'.webp)');else i.classList.add('none');return i};
@@ -2006,18 +2014,8 @@ async function showLore({push=true}={}){
  loadDollIndex().then(d=>cnt(dl,(d.dolls||[]).length)).catch(()=>{});
  loadRecords().then(()=>cnt(wr,(wrData.records||[]).length)).catch(()=>{});
 }
-async function showGame({push=true}={}){
- const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='게임';
- if(push)saveRoute({type:'game'});
- const host=$('#dollView');host.replaceChildren();window.scrollTo(0,0);
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','DATABASE / GAME'),el('h2','','게임'));head.append(t);host.append(head);
- const grid=el('div','arc-grid');host.append(grid);
- const card=(eyebrow,name,desc,go,chips)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
-  const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));b.append(tx,el('span','arc-n'),ic('right','tri'));c.append(b);
-  if(chips){const sub=el('div','arc-sub');for(const [n,g] of chips){const x=el('button','arc-chip',n);x.type='button';x.onclick=g;sub.append(x)}c.append(sub)}grid.append(c);return c};
- card('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령 / 오아시스 건축',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})],['오아시스 건축',()=>showOasis()]]);
- card('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
-}
+// v1.9.42 게임은 자료 화면 아래 묶음으로 옮김 — 예전 #game 주소는 자료의 게임 묶음으로
+async function showGame({push=true}={}){if(push)saveRoute({type:'game'});return showArchive({push:false,focus:'game'})}
 let growTab=get('growTab','doll'),growDoll=get('growDoll','');
 let growRole=get('growRole','')||'',growMode=get('growMode','simple')==='detail'?'detail':'simple';
 async function showGrowth({push=true,cat=null}={}){
@@ -3450,9 +3448,9 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
 (function topNav(){const top=document.querySelector('.top');if(!top)return;
  const GROUP={home:'home',lore:'lore',chapter:'lore',episode:'lore',dolls:'lore',doll:'lore',records:'lore',record:'lore',tips:'lore',
   archive:'archive',dorm:'archive',items:'archive',item:'archive',algos:'archive',functions:'archive',effects:'archive',commander:'archive',tech:'archive',videos:'lore',
-  game:'game',grow:'game',oasis:'game',achieve:'game',mile:'game',fairy:'game'};
+  game:'archive',grow:'archive',oasis:'archive',achieve:'archive',mile:'archive',fairy:'archive'};
  const nav=el('nav','top-nav');nav.setAttribute('aria-label',L('바로가기'));
- const items=[['home','홈',()=>showHome(null)],['lore','기록',()=>showLore()],['archive','자료',()=>showArchive()],['game','게임',()=>showGame()]];
+ const items=[['home','홈',()=>showHome(null)],['lore','기록',()=>showLore()],['archive','자료',()=>showArchive()]];
  const pill=el('span','top-nav-pill');pill.setAttribute('aria-hidden','true');nav.append(pill);
  const btns={};for(const [k,n,go] of items){const b=el('button','top-nav-btn',n);b.type='button';b.onclick=()=>{$('#search').value='';go();setTimeout(upd,0)};btns[k]=b;nav.append(b)}
  const tools=top.querySelector('.tools');top.insertBefore(nav,tools);
