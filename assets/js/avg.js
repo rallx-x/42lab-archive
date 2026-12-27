@@ -62,7 +62,7 @@ function open(id){
  close(true);
  Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,faceMem:null,fxMem:null,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
  if(!SPEEDS.includes(S.speed))S.speed=1;
- build();expand();if(FACE&&POS)show();else Promise.all([faceLoad(),posLoad()]).then(()=>{if(S.id===id&&root)show()});
+ build();expand();const go=()=>{if(S.id!==id||!root)return;if(!get('avgSetup',0)){openSetup(true);return}S.started=1;show()};if(FACE&&POS)go();else Promise.all([faceLoad(),posLoad()]).then(go);
  const cue=d.meta?.bgm||(d.timeline||[]).find(n=>n.bgm)?.bgm;if(cue&&typeof bgmPlay==='function'&&get('avgBgm',true))bgmPlay(cue);
  document.addEventListener('keydown',onKey);addEventListener('resize',fit);
 }
@@ -79,6 +79,7 @@ function build(){
  btn('log','로그',openLog);
  btn('skip','스킵',skip);
  S.bNext=btn('next','다음편',()=>goEp(1),'▶▶');
+ btn('set','설정',()=>openSetup(false),'⚙');
  btn('fs','전체화면',fullscreen,'⛶');
  btn('x','닫기',()=>close(),'✕');
  S.choiceBox=el('div','avg-choices');
@@ -140,19 +141,21 @@ function tween(list){let end=0;const k=1/S.speed;
    if(Array.isArray(t.scale))o.scale=+t.scale[0]||1;if(Array.isArray(t.pos))o.pos=[+t.pos[0]||0,+t.pos[1]||0];if(Array.isArray(t.rot))o.flip=Math.abs(+t.rot[1]||0)>=90;
    // 자리 이동은 순간이동 대신 미끄러지게, 처음 나타날 때 자리는 바로
    apply(o,dur);
-   if(t.shake){o.w.style.setProperty('--shk',(t.shakeIntensity||t.shakeIntesity||2)*6+'px');o.w.style.setProperty('--shd',Math.max(.15,dur||.4)+'s');o.w.classList.remove('shake');void o.w.offsetWidth;o.w.classList.add('shake')}};
+   if(t.shake&&!RM()){o.w.style.setProperty('--shk',(t.shakeIntensity||t.shakeIntesity||2)*6+'px');o.w.style.setProperty('--shd',Math.max(.15,dur||.4)+'s');o.w.classList.remove('shake');void o.w.offsetWidth;o.w.classList.add('shake')}};
   if(delay>0)S.tw.push(setTimeout(run,delay*1000));else run()}
  return end}
 function clearTw(){(S.tw||[]).forEach(clearTimeout);S.tw=[]}
 // 흰 바탕(1)도 검정으로 (번쩍임 방지)
 function bgColor(c){S.stage.style.background={1:'#000000',2:'#000000',3:'#000000'}[c]||'#0b0c10'}
-const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 화면 효과 단계 (처음 들어올 때 고름): on 기본 · low 약하게 · off 끄기. 기기에서 「움직임 줄이기」를 켜 두면 최소 low
+const FXV=()=>{const v=get('avgFx','on');return v==='off'?0:(v==='low'||matchMedia('(prefers-reduced-motion: reduce)').matches)?1:2};
+const RM=()=>FXV()<2;
 // 화면 효과 (ppv): 채도(cg.saturation) · 방사 흐림(rRgbSTween) 은 이어지는 상태, 초점 흐림(dofTween) 은 한 번
-function fxApply(f,dur){const sat=Math.max(0,(100+(f&&f.sat||0))/100),bl=Math.min(6,(f&&f.rgb||0)*6);
+function fxApply(f,dur){const sat=Math.max(0,(100+(f&&f.sat||0))/100),bl=FXV()?Math.min(6,(f&&f.rgb||0)*6):0;
  for(const L2 of [S.bg,S.cl]){L2.style.transition='filter '+(dur||0)+'s';L2.style.filter=(sat!==1?'saturate('+sat+') ':'')+(bl?'blur('+bl+'px)':'')||'none'}}
 function dof(t){if(RM())return;const d=Math.max(.3,(t.duration||1)/S.speed),f=S.pages[S.i]&&S.pages[S.i].fx,sat=Math.max(0,(100+(f&&f.sat||0))/100);S.bg.style.transition='none';S.bg.style.filter='saturate('+sat+') blur('+(t.startValue||1)*8+'px)';void S.bg.offsetWidth;fxApply(f,d)}
 // 타격 효과(FXP_AVG_Hit…): 하얀 번쩍임 대신 검정으로 살짝 어두워졌다 돌아옴 + 작은 흔들림
-function pulse(op,d){if(!S.flash)return;const f=S.flash;f.style.transition='opacity .12s';f.style.opacity=String(op);clearTimeout(S.pt);S.pt=setTimeout(()=>{f.style.transition='opacity '+(d/Math.min(S.speed,2))+'s';f.style.opacity='0'},140)}
+function pulse(op,d){if(!S.flash||!FXV())return;const f=S.flash;f.style.transition='opacity .12s';f.style.opacity=String(op);clearTimeout(S.pt);S.pt=setTimeout(()=>{f.style.transition='opacity '+(d/Math.min(S.speed,2))+'s';f.style.opacity='0'},140)}
 function hit(){pulse(RM()?.15:.4,.45);
  if(!RM()){S.cl.classList.remove('shake');S.cl.style.setProperty('--shk','8px');S.cl.style.setProperty('--shd','.3s');void S.cl.offsetWidth;S.cl.classList.add('shake')}}
 function show(){
@@ -213,8 +216,19 @@ function openSummary(t){const p=panel(L('회차 요약'));const ctx=typeof episo
 function goEp(dir,fromSkip){const n=episodeNeighbors(S.id);const id=dir>0?n.next:n.prev;if(!id){if(fromSkip){S.i=S.pages.length;S.q=[];end()}return}
  const keep={auto:S.auto};close(true);Promise.resolve(openEpisode(id)).then(()=>{if(A.current===id)open(id)})}
 function panel(title){closePanel();S.panelOpen=true;S.panel.replaceChildren();S.panel.classList.remove('hidden');clearTimeout(S.timer);
- const h=el('div','avg-panel-head');h.append(el('strong','',title));const x=el('button','avg-btn','✕');x.type='button';x.onclick=e=>{e.stopPropagation();closePanel()};h.append(x);
+ const h=el('div','avg-panel-head');h.append(el('strong','',title));const x=el('button','avg-btn','✕');x.type='button';x.onclick=e=>{e.stopPropagation();closePanel()};if(!S.panelLock)h.append(x);
  const body=el('div','avg-panel-body');S.panel.append(h,body);S.panel.onclick=e=>e.stopPropagation();return body}
+// 처음 들어올 때: 교수 · 화면 효과(광과민성)를 꼭 골라야 닫힘. 막대의 ⚙ 로 다시 열기
+function openSetup(first){S.panelLock=!!first;root.classList.toggle('locked',!!first);const body=panel(L('연출 보기 설정'));const pick={g:first?null:get('profGender',null),fx:first?null:get('avgFx',null)};
+ const row=(title,note,key,opts)=>{const sec=el('div','avg-set');sec.append(el('h4','',L(title)));if(note)sec.append(el('p','avg-set-note',L(note)));const r=el('div','avg-set-opts');
+  for(const [v,lab,sub] of opts){const b=el('button','avg-set-opt'+(pick[key]===v?' on':''));b.type='button';b.append(el('strong','',L(lab)));if(sub)b.append(el('small','',L(sub)));b.onclick=e=>{e.stopPropagation();pick[key]=v;r.querySelectorAll('.avg-set-opt').forEach(x=>x.classList.toggle('on',x===b));sync()};r.append(b)}
+  sec.append(r);body.append(sec)};
+ row('교수','대사 속 교수 모습과 호칭','g',[['f','교수 (여)'],['m','교수 (남)']]);
+ row('화면 효과','광과민성 발작 주의: 번쩍이는 연출은 모두 검정으로 바꿔 두었어요. 불편하면 줄이거나 꺼 주세요.','fx',[['on','기본','검정 번쩍임 · 흔들림 · 흐림'],['low','약하게','번쩍임을 더 옅게 · 흔들림 없음'],['off','끄기','번쩍임 · 흔들림 · 흐림 모두 없음']]);
+ const ok=el('button','avg-set-ok',L('확인'));ok.type='button';body.append(ok);
+ function sync(){ok.disabled=!(pick.g&&pick.fx)}sync();
+ ok.onclick=e=>{e.stopPropagation();if(ok.disabled)return;const gChanged=pick.g!==get('profGender','f');set('profGender',pick.g);set('avgFx',pick.fx);set('avgSetup',1);S.panelLock=false;root.classList.remove('locked');closePanel();
+  if(gChanged&&S.id){const i=S.i;open(S.id);if(i)window.avgJump(i)}else{fxApply(S.pages[S.i]&&S.pages[S.i].fx,0);if(!S.started){S.started=1;show()}}}}
 function closePanel(){S.panelOpen=false;if(S.panel)S.panel.classList.add('hidden');if(S.auto&&!S.typing)schedule()}
 function openLog(){const p=panel(L('로그'));
  for(let k=0;k<=Math.min(S.i,S.pages.length-1);k++){const pg=S.pages[k];if(pg.choice)continue;const r=el('button','avg-log-row');r.type='button';if(pg.name)r.append(el('b','',pg.name));r.append(el('span','',pg.text));if(k===S.i)r.classList.add('now');
@@ -222,7 +236,7 @@ function openLog(){const p=panel(L('로그'));
  requestAnimationFrame(()=>{const now=p.querySelector('.now');if(now)now.scrollIntoView({block:'center'})})}
 function fullscreen(){const f=document.fullscreenElement;if(f)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{})}
 function onKey(e){if(!root)return;const k=e.key;
- if(k==='Escape'){if(S.panelOpen)closePanel();else if(!document.fullscreenElement)close();return}
+ if(k==='Escape'){if(S.panelLock)return;if(S.panelOpen)closePanel();else if(!document.fullscreenElement)close();return}
  if(S.panelOpen)return;
  if(k===' '||k==='Enter'){e.preventDefault();advance()}else if(k==='ArrowLeft'){e.preventDefault();back()}else if(k==='ArrowRight'){e.preventDefault();advance()}
  else if(k==='a'||k==='A'){S.bAuto.click()}else if(k==='l'||k==='L'){openLog()}else if(k==='f'||k==='F'){fullscreen()}}
