@@ -457,3 +457,6 @@
 - 2단계: PV 고르고 convert (궁극기 키 0x00BF323EBFE0BA 재사용, 소리 있으면 같이) → 영상 전용 Pages 프로젝트에 올리기
 - 3D 는 그다음: 사용자 선택 = 「PC에 있는 것 전부」 변환해서 올리고 PC 에서 지우기 · 파일 상태 「잘 모르겠음」
 - 2026-12-27 사용자: 춤 추는 영상(아이돌 이벤트) 찾음! → 음악만 찾으면 됨. tools/pv/sound_list.py 로 소리 폴더 전체 목록 뽑기
+- 2026-12-27 PV 음악 짝 확정 (사용자 확인): 22ca_op←Mus_PV_EV3_Carnival · sum22_pv←Mus_PV_EV22Summer_Recrisis · cptWin21_pv←Mus_PV_EV2_Winter · carnival23_op←Mus_PV_EV23Carnival · sum23_pv←Mus_PV_23Summer · anniversary24_pv←Mus_PV_24Ani · music_live(춤)←Mus_EV_23Dance · 23steinsgate_pv←Mus_EV_23SG_PV · cpt00_nc_op←Mus_OP · cpt06_op←Mus_PV_Summer
+  - cpt00_pv: 곡(하나, 유메, 피에로) 게임 파일에 없음 → 영상만. 남는 곡: GF_YT_PV 95.9초, Mus_PV_23Anniversary 52초(Activity/anniversary23 짝?)
+  - 결과: 사용자 PC D:\pnc-ref\pv\final (KO_KR + 기본판 21개) → 다음: 영상 전용 Pages 프로젝트에 올리기
