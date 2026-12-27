@@ -2122,15 +2122,16 @@ async function showOasis({push=true,cat=null}={}){
     if(b.levels.length>1){const ib=el('button','oa-info-btn','i');ib.type='button';ib.title=L('레벨별 시설 효과');ib.setAttribute('aria-label',L('레벨별 시설 효과'));ib.onclick=()=>openOasisLevels(b);lab.append(ib)}tx.append(lab);const w=el('div','oa-fx oa-fx-big');for(const [a,v] of last.fx||[]){const r=el('div','oa-fx-row');r.append(el('span','',a),el('b','',v));w.append(r)}for(const e of last.effect||[]){const r=el('div','oa-fx-row');r.append(el('span','',cleanTags(e)));w.append(r)}tx.append(w)}
    if(b.long||b.intro)tx.append(el('p','oa-long',cleanTags(b.long||b.intro)));
    top.append(art,tx);c.append(top);
-   if(copies.length>1){const box=el('div','oa-copies');box.append(el('strong','oa-copies-n',L('N개 건설 가능').replace('N',copies.length)));const ol=el('ol','oa-copy-list');
-    for(const x of copies){const li=el('li','');const nd=x.levels[0]?.need||[];li.append(nd.length?el('span','',nd.join(' · ')):el('span','oa-copy-free',L('조건 없음')));ol.append(li)}box.append(ol);c.append(box)}
+   /* v1.9.34 건설 조건은 아래 접기 줄로 (레벨 · 재료 · 효과 위) */const foot=el('div','oa-foot');c.append(foot);
+   if(copies.length>1){const box=el('details','oa-copies oa-levels');box.append(el('summary','',L('건설 조건')+' · '+L('N개 건설 가능').replace('N',copies.length)));const ol=el('ol','oa-copy-list');
+    for(const x of copies){const li=el('li','');const nd=x.levels[0]?.need||[];li.append(nd.length?el('span','',nd.join(' · ')):el('span','oa-copy-free',L('조건 없음')));ol.append(li)}box.append(ol);foot.append(box)}
    if(b.levels.length){const det=el('details','oa-levels');det.append(el('summary','','레벨 '+b.levels.length+'단계 · 재료 · 효과'));
     const tb=el('table','algo-table fy-table oa-table');const hr=el('tr');['레벨','강화 재료','효과 · 조건'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
     for(const l of b.levels){const tr=el('tr');tr.append(el('td','','Lv.'+l.lv));const c1=el('td','');c1.append(chips(l.cost));
      const c2=el('td','');if(l.fx?.length){const w=el('div','oa-fx');for(const [a,b] of l.fx){const r=el('div','oa-fx-row');r.append(el('span','',a),el('b','',b));w.append(r)}c2.append(w)}for(const e of l.effect)c2.append(el('div','oa-eff',cleanTags(e)));
      const li=b.levels.indexOf(l);const need=copies.length>1?l.need.filter(x=>copies.every(cp=>(cp.levels[li]?.need||[]).includes(x))):l.need;/* 여러 개면 모두 같은 조건만 (건물마다 다른 스토리 조건은 위 목록에) */
      if(need.length){const nw=el('div','oa-needs');for(const x of need)nw.append(el('span','oa-need',x));c2.append(nw)}tr.append(c1,c2);tb.append(tr)}
-    const tw=el('div','algo-table-wrap');tw.append(tb);det.append(tw);c.append(det)}
+    const tw=el('div','algo-table-wrap');tw.append(tb);det.append(tw);foot.append(det)}
    g.append(c)}
   list.append(g);
  };
