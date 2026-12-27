@@ -27,7 +27,7 @@ for w in sorted(glob.glob(os.path.join(a.audio,'*.wav'))):
 os.makedirs(a.out,exist_ok=True);used=set();rows=[]
 for v in sorted(glob.glob(os.path.join(a.webm,'*.webm'))):
     vn=os.path.splitext(os.path.basename(v))[0];key=vn.replace('_KO_KR','');vd=dur(v)
-    cands=[c for c in MAP.get(key,[]) if c in aud] or [c for c in aud if abs(aud[c][1]-vd)<2]
+    cands=[c for c in MAP.get(key,[]) if c in aud]  # 길이로 맞추기는 빼기 (cpt00 에 다른 곡이 들어감 · 사용자 확인)
     if not cands:rows.append((vn,vd,'-','-','음악 없음 (영상만 복사)'));shutil.copy(v,os.path.join(a.out,vn+'.webm'));continue
     c=min(cands,key=lambda c:abs(aud[c][1]-vd));used.add(c);w,ad=aud[c];dst=os.path.join(a.out,vn+'.webm')
     r=subprocess.run([FF,'-v','error','-y','-i',v,'-i',w,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','libopus','-b:a','128k','-t',f'{vd:.3f}',dst],capture_output=True,text=True,errors='ignore')
