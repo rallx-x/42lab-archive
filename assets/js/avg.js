@@ -22,7 +22,9 @@ let POS=null;const posLoad=()=>POS?Promise.resolve(POS):fetch(new URL('/data/avg
 const AVG_S=1,AVG_Y0=540;
 // 프리팹 값이 없는 그림(일반 스탠딩으로 대신한 인형 등) → 교수 그림 값
 const posOf=(o,id)=>{const t=(POS&&(POS[o.avgName]||POS[o.name]||POS.prof_f_avg))||null;const r=t?t[(id||3)-1]||t[2]:[0,-400,1024,1024,1];return r};
-function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const r=posOf(o,3);const BOX=Math.abs(r[2])*AVG_S;const k=Math.min(BOX/W,BOX/H);
+// 그림 파일이 가로로 눌려 저장된 인형: 게임에선 옆으로 늘려서 그림 (에오스: 게임 캡처로 1.525배 확인)
+const STRETCH={eos_avg:1.525,eos_shadow_avg:1.525};
+function layoutChar(o){const f=FACE&&FACE[o.name];const W=(o.im.naturalWidth||(f&&f[3]/(STRETCH[o.name]||1))||2048)*(STRETCH[o.name]||1),H=o.im.naturalHeight||(f&&f[4])||2048;const r=posOf(o,3);const BOX=Math.abs(r[2])*AVG_S;const k=Math.min(BOX/W,BOX/H);
  o.box=BOX;o.w.style.width=o.w.style.height=BOX+'px';o.w.style.marginLeft=(-BOX/2)+'px';
  o.fit.style.width=W*k+'px';o.fit.style.height=H*k+'px';o.fit.style.left=(BOX-W*k)/2+'px';o.fit.style.top=(BOX-H*k)/2+'px';
  if(f){const kk=W/f[3];Object.assign(o.face.style,{left:f[0]*kk*k+'px',top:f[1]*kk*k+'px',width:f[2]*kk*k+'px',height:f[2]*kk*k+'px'})}}
