@@ -230,6 +230,16 @@ async function restoreRoute(){
 function shelfFor(g){const v=g.shelf;return typeof v==='string'&&v.trim()?v.trim():null}
 // v0.9.15 전체 기록: 메인 · 전속 · 이벤트 · 그 외 4칸 (제목 옆 ▶ 로 접고 펼침, 이 창에서만 기억)
 const allFold=new Set();
+// v1.9.38 메인 스토리 1부 · 2부 (사용자 정리): 1부 점진회절 00~06 · 2부 부정 본격전 07~15
+const MAIN_PARTS=[['1부','점진회절',n=>n<7],['2부','부정 본격전',n=>n>=7]];
+function mainPartGrid(list,makeCard){
+ const wrap=el('div','main-parts');let i=0;
+ for(const [no,name,test] of MAIN_PARTS){
+  const part=list.filter(x=>{const n=parseFloat(x.g.chapterNo);return isFinite(n)?test(n):no==='2부'});if(!part.length)continue;
+  const sec=el('section','main-part');const h=el('div','main-part-head');h.append(el('span','main-part-no',L(no)),el('h4','',L(name)),el('span','main-part-count',part.length+L('개 챕터')));
+  const grid=el('div',viewMode==='folder'?'drive-grid':viewMode==='list'?'chapter-list':'folder-grid');
+  part.forEach(item=>grid.append(makeCard(item,i++)));sec.append(h,grid);wrap.append(sec)}
+ return wrap}
 function renderCategorySections(items,makeCard){
  const frag=el('div','allcat-wrap');
  for(const [id,name] of storyCategories.filter(([id])=>id!=='all')){
@@ -239,7 +249,7 @@ function renderCategorySections(items,makeCard){
   head.append(el('h3','',name),el('span','allcat-count',list.length+'개'),ic('right','tri'));
   const body=el('div','allcat-body');const inner=el('div','allcat-inner');
   const grid=el('div',viewMode==='folder'?'drive-grid':viewMode==='list'?'chapter-list':'folder-grid');
-  list.forEach((item,i)=>grid.append(makeCard(item,i)));inner.append(grid);body.append(inner);
+  if(id==='main')inner.append(mainPartGrid(list,makeCard));else{list.forEach((item,i)=>grid.append(makeCard(item,i)));inner.append(grid)}body.append(inner);
   head.onclick=()=>{const ex=sec.classList.toggle('expanded');head.setAttribute('aria-expanded',String(ex));if(ex)allFold.delete(id);else allFold.add(id)};
   sec.append(head,body);frag.append(sec);
  }
@@ -601,6 +611,8 @@ function drawLibrary(){
    host.append(renderCategorySections(items,makeCard));
   }else if(!openShelf&&items.some(x=>shelfFor(x.g))){
    host.append(renderShelfSections(items,makeCard));
+  }else if(category==='main'&&!openShelf){
+   host.append(mainPartGrid(items,makeCard));
   }else{
    const grid=el('div',viewMode==='folder'?'drive-grid':viewMode==='list'?'chapter-list':'folder-grid');
    items.forEach((item,i)=>grid.append(makeCard(item,i)));

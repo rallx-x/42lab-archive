@@ -9,8 +9,33 @@ const ART='https://42lab-res-art.pages.dev/res/';
 const SPEEDS=[1,2,3,5,10];
 const POS_X={1:230,2:560,3:960,4:1360,5:1690};
 const bgURL=p=>ART+'images/avg/'+p+'.webp';
-const charURL=p=>{if(/^prof_[fm]_avg$/.test(p))p=(typeof profGender==='function'&&profGender()==='m')?'prof_m_avg':'prof_f_avg';return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
+const charName=p=>/^prof_[fm]_avg$/.test(p)?(profGender()==='m'?'prof_m_avg':'prof_f_avg'):p;
+// 스토리 몸 그림이 빈 껍데기(다른 그림을 가리킴)인 인형: 실제로 얹히는 그림 (그림 맞추기로 확인)
+const BODY_ALIAS={octogen_avg:'octogen_p2'};
+const charURL=p=>{p=charName(p);p=BODY_ALIAS[p]||p;return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
+// v1.9.38 표정: data/avg_face.json = 이름 → [x, y, 크기, 몸 그림 가로, 세로] (몸 그림 안 얼굴 자리, 그림 맞춰 찾은 값)
+let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data/avg_face.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>FACE=j);
+// v1.9.38 자리 · 크기: 게임 그림 프리팹 CommonPicController.posData.AvgHero1~5 (tools/illust_pos_all.json → data/avg_pos.json)
+//  = 이름 → 자리 1~5 마다 [x, y, 가로, 세로, 배율(−면 좌우 반전)]. 기준점(무대 가운데 위 몇 px)과 배율은 게임 화면 보고 맞춤 → AVG_Y0 · AVG_S
+let POS=null;const posLoad=()=>POS?Promise.resolve(POS):fetch(new URL('/data/avg_pos.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>POS=j);
+// 게임 캡처 5장으로 맞춤 (2026-12-27): 가운데 = (960+x, 540−y) 그대로, 크기 = 그 그림의 HeroList 크기 (AvgHero 크기 ×1.9 보다 잘 맞음, 오차 ±4%)
+const AVG_S=1,AVG_Y0=540;
+// 프리팹 값이 없는 그림(일반 스탠딩으로 대신한 인형 등) → 교수 그림 값
+const posOf=(o,id)=>{const t=(POS&&(POS[o.avgName]||POS[o.name]||POS.prof_f_avg))||null;const r=t?t[(id||3)-1]||t[2]:[0,-400,1024,1024,1];return r};
+function layoutChar(o){const f=FACE&&FACE[o.name];const W=o.im.naturalWidth||(f&&f[3])||2048,H=o.im.naturalHeight||(f&&f[4])||2048;const r=posOf(o,3);const BOX=Math.abs(r[2])*AVG_S;const k=Math.min(BOX/W,BOX/H);
+ o.box=BOX;o.w.style.width=o.w.style.height=BOX+'px';o.w.style.marginLeft=(-BOX/2)+'px';
+ o.fit.style.width=W*k+'px';o.fit.style.height=H*k+'px';o.fit.style.left=(BOX-W*k)/2+'px';o.fit.style.top=(BOX-H*k)/2+'px';
+ if(f){const kk=W/f[3];Object.assign(o.face.style,{left:f[0]*kk*k+'px',top:f[1]*kk*k+'px',width:f[2]*kk*k+'px',height:f[2]*kk*k+'px'})}}
+function setFace(o,id){if(!o||o.isBg)return;if(o.w.classList.contains('miss')){if(id&&o.faceId!==+id){o.faceId=+id;soloFace(o)}return}const f=FACE&&FACE[o.name];id=f&&id?+id:0;if(o.faceId===id)return;o.faceId=id;
+ if(!id){o.face.removeAttribute('src');o.face.hidden=true;return}
+ o.face.hidden=true;o.face.onload=()=>{if(o.faceId===id)o.face.hidden=false};o.face.onerror=()=>{o.face.hidden=true};o.face.src=ART+'character/'+o.name+'/face/'+o.name+'_face_'+id+'.webp'}
+// 몸 그림 없이 얼굴만 있는 인형(솔 · 윌로우 등): 점선 상자 안에 얼굴 그림
+function soloFace(o){if(!o||!o.w.classList.contains('miss'))return;let im=o.w.querySelector('.avg-solo');if(!im){im=new Image();im.className='avg-solo';im.alt='';im.onerror=()=>im.remove();o.w.append(im)}
+ const id=o.faceId||1;const u=ART+'character/'+o.name+'/face/'+o.name+'_face_'+id+'.webp';if(im.src!==u)im.src=u}
+function facesFrom(pg){const m=pg.faces||{};for(const c of (pg.stage&&pg.stage.characters)||[]){const o=S.imgs.get(c.imgId);if(o)setFace(o,m[c.imgId])}}
 const S={};// 지금 상태
+window.avgJump=i=>{if(!root)return;while(S.pages.length<=i&&S.q.length){S.i=S.pages.length;expand();if(S.pages.length<=S.i)break}S.i=Math.min(i,S.pages.length-1);S.prevI=-9;show()};// 확인용: n번째 줄로
+window.avgFind=t=>{for(let i=0;i<3000;i++){if(S.pages.length<=i){S.i=S.pages.length;expand();if(S.pages.length<=i)return -1}if((S.pages[i].text||"").includes(t))return i}return -1};
 let root=null;
 function plain(unit){unit=typeof gz==='function'?gz(unit):unit;const arr=unit.spans||[{text:unit.displayText||''}];return arr.map(p=>p.professorName?nick():(p.text||'')).join('')}
 function whoName(b){const w=b.speaker||{};if(b.kind!=='dialogue')return '';if(w.nameSpans)return w.nameSpans.map(x=>x.professorName?nick():x.text||'').join('');if(w.isProfessor&&w.professorVariant!=='role'&&w.professorVariant!=='joint')return nick();return w.name||nick()}
@@ -20,18 +45,20 @@ const goodSummary=t=>!!t&&t.trim().length>=8&&!/해금$|解放$|unlock/i.test(t.
 function expand(){
  while(S.q.length&&!S.pages[S.i]){
   const n=S.q.shift();
-  if(n.choice){S.pages.push({choice:n,stage:S.lastStage});break}
-  if(n.ref){const b=S.d.blocks[n.ref];if(n.stage)S.lastStage=n.stage;if(n.bgm)S.pendingBgm=n.bgm;
-   if(b)for(const u of b.units||[]){const t=plain(u);if(!t.trim())continue;S.pages.push({b,u,text:t,name:whoName(b),stage:n.stage||S.lastStage,bgm:n.bgm||null,kind:b.kind})}}
+  if(n.choice){S.pages.push({choice:n,stage:S.lastStage,faces:S.faceMem||{}});break}
+  if(n.ref){const b=S.d.blocks[n.ref];if(n.stage){S.lastStage=n.stage;
+    // 표정은 바뀔 때만 적혀 있음 → 무대에 있는 동안 이어 감, 나가면 지움
+    const mem={},old=S.faceMem||{};for(const c of n.stage.characters||[])mem[c.imgId]=c.faceId||old[c.imgId]||0;S.faceMem=mem}if(n.bgm)S.pendingBgm=n.bgm;
+   if(b)for(const u of b.units||[]){const t=plain(u);if(!t.trim())continue;S.pages.push({b,u,text:t,name:whoName(b),stage:n.stage||S.lastStage,faces:S.faceMem||{},bgm:n.bgm||null,kind:b.kind})}}
  }
 }
 function open(id){
  const d=(A.data&&A.current===id)?A.data:null;
  if(!d){toast('회차를 먼저 열어 주세요');return}
  close(true);
- Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
+ Object.assign(S,{defs:null,imgs:new Map(),tw:[],prevI:-1,faceMem:null,id,d,q:[...(d.timeline||[])],pages:[],i:0,lastStage:null,typing:null,auto:get('avgAuto',false),speed:+get('avgSpeed',1)||1,timer:0,shown:0,chars:[]});
  if(!SPEEDS.includes(S.speed))S.speed=1;
- build();expand();show();
+ build();expand();if(FACE&&POS)show();else Promise.all([faceLoad(),posLoad()]).then(()=>{if(S.id===id&&root)show()});
  const cue=d.meta?.bgm||(d.timeline||[]).find(n=>n.bgm)?.bgm;if(cue&&typeof bgmPlay==='function'&&get('avgBgm',true))bgmPlay(cue);
  document.addEventListener('keydown',onKey);addEventListener('resize',fit);
 }
@@ -67,14 +94,18 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  const def=defs().get(id)||hint||{};const isBg=def.imgType===2||(!!hint&&hint._bg);const path=def.imgPath||hint?.path;if(!path)return null;
  const w=el('div',isBg?'avg-bgw':'avg-char');const im=new Image();im.alt='';im.decoding='async';
  if(isBg){im.className='avg-bgimg';im.src=bgURL(path);im.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90))}
- else{im.src=charURL(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path);im.onerror=()=>{w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'')};w.style.zIndex=String(100+(id%100))}
- w.append(im);(isBg?S.bg:S.cl).append(w);
- o={id,isBg,w,path,alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);apply(o,0);void w.offsetWidth;return o}
+ else{const cp=def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path;im.src=charURL(cp);im.onerror=()=>{
+  // 스토리용 몸 그림이 없으면 일반 스탠딩(lpic_<이름>)으로 한 번 더 (솔 · 윌로우 등 20명)
+  const base=charName(cp).replace(/_avg$/,'');if(!im.dataset.std&&base!==charName(cp)){im.dataset.std='1';im.src=ART+'character/'+base+'/lpic_'+base+'/lpic_'+base+'.webp';return}
+  w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'');soloFace(S.imgs.get(id))};w.style.zIndex=String(100+(id%100))}
+ let fit=null,face=null;if(isBg)w.append(im);else{fit=el('div','avg-fit');face=new Image();face.className='avg-face';face.alt='';face.hidden=true;fit.append(im,face);w.append(fit)}
+ (isBg?S.bg:S.cl).append(w);
+ o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
 function apply(o,dur){const w=o.w;w.style.transitionDuration=(dur||0)+'s';
  w.style.opacity=String(o.alpha);
- if(!o.isBg)w.style.setProperty('--x',(POS_X[o.posId]||960)+'px');
+ if(!o.isBg){const r=posOf(o,o.posId);const B=o.box||Math.abs(r[2])*AVG_S;w.style.setProperty('--x',(960+r[0])+'px');w.style.top=(AVG_Y0-r[1]-B/2)+'px';o.pflip=r[4]<0}
  w.classList.toggle('dark',!!o.dark);
- w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+(o.flip?-o.scale:o.scale)+','+o.scale+')')}
+ w.style.setProperty('--tf','translate('+o.pos[0]+'px,'+(-o.pos[1])+'px) scale('+((!!o.flip!==!!o.pflip)?-o.scale:o.scale)+','+o.scale+')')}
 // 바로 맞추기 (되감기 · 로그 · 이어 보기): timeline 의 그 줄 상태
 function syncTo(st){st=st||{backgrounds:[],characters:[]};
  const pathId=new Map([...defs()].filter(([,d])=>d.imgType===2).map(([id,d])=>[d.imgPath,id]));
@@ -106,6 +137,7 @@ function show(){
  let wait=0;
  if(step&&first&&sr&&(sr.imgTween||sr.bgColor!=null)){if(sr.bgColor!=null)bgColor(sr.bgColor);wait=tween(sr.imgTween)}
  else if(!(step&&!first))syncTo(pg.stage);
+ facesFrom(pg);
  if(pg.choice){showChoice(pg);return}
  if(pg.bgm&&typeof bgmPlay==='function'&&get('avgBgm',true)&&A.bgmPlaying!==pg.bgm)bgmPlay(pg.bgm);
  S.box.classList.toggle('narr',!pg.name);S.box.classList.toggle('action',pg.kind==='action');S.nm.textContent=pg.name;
