@@ -2805,3 +2805,9 @@ body.cs-group :is(.reader,.chat-sample) .entry.cont{margin-top:-8px}
 .wr-controls .wr-bar-note{margin:0 0 0 auto}
 @media(max-width:750px){.wr-controls .wr-bar-note{margin:0;width:100%}}
 @media(min-width:751px){.wr-controls:has(.wr-bar-note){flex-direction:row!important;flex-wrap:nowrap}.wr-controls .wr-bar-note{width:auto!important;flex:0 1 auto;margin-left:auto!important}}
+/* v1.9.33 오아시스 건물 칸 높이 맞추기 (PC): 한 줄의 칸을 같은 높이로 · 「레벨 n단계」 줄은 칸 맨 아래에 */
+@media(min-width:751px){
+ .oa-grid{align-items:stretch}
+ .oa-card{height:100%}
+ .oa-card>.oa-levels{margin-top:auto}
+}
