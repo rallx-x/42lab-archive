@@ -592,6 +592,7 @@ function drawLibrary(){
     else items.push(x);
    }
   }
+  if(!openShelf)host.append(pvStrip());
   // Keep main story's chronology as a continuous list; group special stories into shelves.
   if(category==='all'&&!openShelf){
    host.append(renderCategorySections(items,makeCard));
@@ -652,6 +653,10 @@ function feedbackURL({code}={}){
 }
 function landingCard(cls,title,icon){const card=el('section','home-card '+cls);const head=el('div','home-card-head');if(icon){const s=el('span','home-card-icon');s.append(ic(icon));head.append(s)}head.append(el('h2','',title));card.append(head);return card}
 function noticeDate(n){return n.date?String(n.date).replaceAll('-','.'):''}
+// v1.9.35 홈 「외부 링크」 단추: 다른 사이트 목록 창
+function openExtLinks(){openInfo({title:'외부 링크',items:[]});const b=$('#infoBody');const list=el('div','ext-links');
+ for(const x of siteInfo?.home?.otherSites||[]){const a=el(x.url?'a':'span','ext-link'+(x.url?'':' disabled'));if(x.url){a.href=x.url;a.target='_blank';a.rel='noopener'}a.append(el('strong','',x.name),el('small','',x.url?(x.desc||x.url.replace(/^https?:\/\//,'').replace(/\/$/,'')):'준비 중'));list.append(a)}
+ if(!list.childNodes.length)list.append(el('p','load-note','아직 연결된 사이트가 없어요.'));b.append(list)}
 function renderLanding(host){
  const home=siteInfo?.home||{},wrap=el('div','home-grid'),fb=home.feedback||{};
  // 모바일: 「외부 링크」 단추 줄(옆으로 밀기) — PC에서는 숨김
@@ -737,18 +742,9 @@ function nextBirthday(T){
  for(const x of list){const m=+x.birthday.slice(0,2),d=+x.birthday.slice(2);let t=Date.UTC(T.y,m-1,d);if(t<=base)t=Date.UTC(T.y+1,m-1,d);const n=Math.round((t-base)/864e5);if(!best||n<best.n)best={n,key:x.birthday,who:[]};}
  best.who=list.filter(x=>x.birthday===best.key);return best}
 function renderBirthday(card){
- const T=gameToday(),todayKey=String(T.m).padStart(2,'0')+String(T.d).padStart(2,'0');
- const cards=el('div','bday-list');
- if(!dolls)cards.append(el('p','bm-empty','생일 정보를 불러오는 중…'));
- else{
-  const who=(dolls.dolls||[]).filter(x=>x.birthday===todayKey);
-  who.forEach(x=>cards.append(bdayCard(x,true)));
-  if(!who.length){cards.append(el('p','bm-empty','오늘 생일인 인형이 없어요.'));
-   const nx=nextBirthday(T);
-   if(nx){const r=el('div','bday-next');r.append(el('span','bday-next-label','다음 생일'),el('span','bday-next-date',nx.key.slice(0,2)+'.'+nx.key.slice(2)),el('span','bday-next-d','D-'+nx.n));cards.append(r);nx.who.forEach(x=>cards.append(bdayCard(x,false)))}}
- }
- const btn=el('button','bday-open');btn.type='button';btn.append(ic('expand'),el('span','','달력 펼치기'));btn.onclick=openBirthdayCalendar;
- card.append(cards,btn);
+ // v1.9.35 달력을 기본으로 (펼치기 창 없이)
+ if(!dolls){card.append(el('p','bm-empty','생일 정보를 불러오는 중…'));return}
+ card.append(bdayCalendar());
 }
 // v1.7.5 픽업(지정검색) 로테이션 — data/gacha.json (tools/client_extract/gacha.py). 기준일부터 days 일마다 다음 칸, 끝나면 처음으로
 let gachaData=null,gachaLoading=false;
@@ -820,9 +816,13 @@ function openGachaSchedule(){
  };
  si.oninput=draw;draw();
 }
-function openBirthdayCalendar(){
- openInfo({title:'생일 달력',items:[]});
- const host=el('div','bday-pop');$('#infoBody').append(host);
+function openBirthdayCalendar(){openInfo({title:'생일 달력',items:[]});$('#infoBody').append(bdayCalendar())}
+// v1.9.35 생일 달력 (첫 화면에 기본으로 펼침). 날짜 아래 점 = 그날 생일인 인형(직군 색). 누르면 아래에 누구인지 · 인형 카드를 누르면 인형 정보로
+const ROLE_DOT=['#5B8DEF','#E5534B','#F0A23B','#A274F0','#3FBF7F'];// 수위 · 전사 · 사수 · 해결사 · 치료사
+const roleDot=r=>{for(const row of ROLE_ORDER){const i=row.indexOf(r);if(i>=0)return ROLE_DOT[i]}return 'var(--sub)'};
+function bdayGo(x){const go=()=>{const d=(dollIndex?.dolls||[]).find(v=>+v.heroId===+x.heroId);if(d)showDoll(d.voiceKey)};if(dollIndex)go();else loadDollIndex().then(go).catch(()=>{})}
+function bdayCalendar(){
+ const host=el('div','bday-pop');
  const T=gameToday(),todayKey=String(T.m).padStart(2,'0')+String(T.d).padStart(2,'0');
  const box=el('div','cal-box');const cards=el('div','bday-list');
  let picked=null; // 달력에서 누른 날 (MMDD). 없으면 오늘
@@ -832,7 +832,8 @@ function openBirthdayCalendar(){
   if(!dolls){cards.append(el('p','bm-empty','생일 정보를 불러오는 중…'));return}
   if(!isToday){const h=el('div','bday-pick-head');const back=el('button','bday-back','오늘로');back.type='button';back.onclick=()=>{picked=null;draw();showCards()};h.append(el('span','',key.slice(0,2)+'.'+key.slice(2)+' 생일'),back);cards.append(h)}
   if(!who.length)cards.append(el('p','bm-empty',isToday?'오늘 생일인 인형이 없어요.':'이날 생일인 인형이 없어요.'));
-  for(const x of who)cards.append(bdayCard(x,isToday));
+  if(!who.length&&isToday){const nx=nextBirthday(T);if(nx){const r=el('div','bday-next');r.append(el('span','bday-next-label','다음 생일'),el('span','bday-next-date',nx.key.slice(0,2)+'.'+nx.key.slice(2)),el('span','bday-next-d','D-'+nx.n));cards.append(r);who.push(...nx.who)}}
+  for(const x of who){const c=bdayCard(x,x.birthday===todayKey);c.classList.add('bday-link');c.tabIndex=0;c.setAttribute('role','button');c.title=x.name+' 인형 정보';c.onclick=()=>bdayGo(x);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bdayGo(x)}};cards.append(c)}
  };
  const draw=()=>{
   const v=new Date(Date.UTC(T.y,T.m-1+calShift,1)),Y=v.getUTCFullYear(),M=v.getUTCMonth()+1,mm=String(M).padStart(2,'0');
@@ -848,7 +849,8 @@ function openBirthdayCalendar(){
   for(let i=0;i<first;i++)grid.append(el('span','cal-d blank',''));
   for(let d=1;d<=last;d++){
    const key=mm+String(d).padStart(2,'0'),cls='cal-d'+(days.has(d)?' bday':'')+(calShift===0&&d===T.d?' today':'')+(picked===key?' picked':'');
-   const c=days.has(d)?el('button',cls,String(d)):el('span',cls,String(d));
+   const c=days.has(d)?el('button',cls):el('span',cls,String(d));
+   if(days.has(d)){c.append(el('span','cal-n',String(d)));const dots=el('span','cal-dots');list.filter(x=>+x.birthday.slice(2)===d).slice(0,4).forEach(x=>{const i=el('i','');i.style.background=roleDot(x.role);dots.append(i)});c.append(dots)}
    if(days.has(d)){const names=list.filter(x=>+x.birthday.slice(2)===d).map(x=>x.name).join(', ');c.type='button';c.title=names;c.setAttribute('aria-label',M+'월 '+d+'일 생일: '+names);c.setAttribute('aria-pressed',String(picked===key));
     c.onclick=()=>{picked=(picked===key||key===todayKey)?null:key;draw();showCards()}}
    grid.append(c);
@@ -856,8 +858,9 @@ function openBirthdayCalendar(){
   box.replaceChildren(head,grid);
  };
  draw();showCards();
- host.append(box,cards,el('p','cal-note','동그라미를 누르면 그날 생일인 인형을 볼 수 있어요.'));
-}
+ const leg=el('div','cal-legend');(ROLE_ORDER[0]||[]).forEach((r,i)=>{const s=el('span','');const d=el('i','');d.style.background=ROLE_DOT[i];s.append(d,document.createTextNode(r));leg.append(s)});
+ host.append(box,leg,cards,el('p','cal-note','점이 있는 날을 누르면 그날 생일인 인형을 볼 수 있어요. 인형을 누르면 인형 정보로 가요.'));
+ return host}
 // Hierarchical navigation: category label navigates, chevron expands chapter links.
 function closeArchiveMenu(){const menu=$('#archiveMenu');menu.classList.remove('open');menu.setAttribute('aria-hidden','true');$('#menuBtn').setAttribute('aria-expanded','false');$('#menuBtn').classList.remove('is-open')}
 function renderArchiveMenu(){
@@ -1231,9 +1234,11 @@ function renderFooter(info){
  // v1.9.23 바닥글 이메일 줄은 뺌 (문의 · 이메일은 왼쪽 아래 벌레 단추 창에)
  f.append(top);
 }
+// v1.9.35 공지 글의 **굵게** (안전하게 글자 조각으로만 만듦)
+function richLine(t){const p=el('p','');String(t).split(/\*\*/).forEach((x,i)=>{if(!x)return;p.append(i%2?el('strong','',x):document.createTextNode(x))});return p}
 function openInfo(pg){
  const body=$('#infoBody');body.replaceChildren();$('#infoTitle').textContent=pg.title;
- for(const item of pg.items||[]){const box=el('section','info-item');if(item.title)box.append(el('h3','',item.title));(item.lines||[]).forEach(t=>box.append(el('p','',t)));body.append(box)}
+ for(const item of pg.items||[]){const box=el('section','info-item');if(item.title)box.append(el('h3','',item.title));(item.lines||[]).forEach(t=>box.append(richLine(t)));body.append(box)}
  $('#infoDialog').showModal();
 }
 window.siteReady=fetchJSON(dataPath('site_info.json')).then(info=>{siteInfo=info;fillHeroTags();renderSettingsFeedback();(window.introDone||Promise.resolve()).then(()=>{maybeWelcome();maybePopup()});if(Array.isArray(info.languages)&&info.languages.length)readyLangs=info.languages;renderFooter(info);if(index&&category==null&&!openFolderId&&!$('#search').value.trim()&&!$('#library').classList.contains('hidden'))drawLibrary()}).catch(()=>{});
@@ -1283,7 +1288,7 @@ function maybeWelcome(){
  body.append(langs);
  // 2) 공지
  const n=sortedNotices()[0];
- if(n){body.append(el('div','setting-label','NOTICE'));const box=el('div','welcome-notice');box.append(el('h3','welcome-notice-title',n.title||''));(n.lines||[]).forEach(t=>box.append(el('p','welcome-line',t)));body.append(box)}
+ if(n){body.append(el('div','setting-label','NOTICE'));const box=el('div','welcome-notice');box.append(el('h3','welcome-notice-title',n.title||''));(n.lines||[]).forEach(t=>{const p=richLine(t);p.className='welcome-line';box.append(p)});body.append(box)}
  // 3) 교수 이름 · 모습 (안 고르면 기본 이름 · 무작위 모습)
  body.append(el('div','setting-label','PROFESSOR'));
  const nm=el('input','welcome-name');nm.type='text';nm.maxLength=16;nm.placeholder=L('교수');nm.value=get('nickname','')||'';nm.setAttribute('aria-label','교수 이름');body.append(nm);
@@ -2719,6 +2724,25 @@ function giftIcons(w){if(!itemIconBase())return;loadItems().then(d=>{const m=new
 let skillData=null;
 const loadSkills=()=>skillData?Promise.resolve(skillData):fetchJSON(dataPath('skills.json')).then(d=>skillData=d);
 // 궁극기 영상 크게 보기: 어두운 막 위에 화면 가득, 누르거나 Esc 로 닫기
+// v1.9.35 PV · OP (스토리 맨 앞 「PV」 칸). 영상: 42lab-pv.pages.dev — 한국어는 한섭 글자판(_KO_KR), 다른 언어는 기본판
+const PV_BASE='https://42lab-pv.pages.dev/';
+const PV_LIST=[['cpt00_pv','메인 PV',1],['cpt00_nc_op','오프닝',1],['cptWin21_pv','겨울 이벤트 PV',1],['22ca_op','카니발 OP',1],['sum22_pv','2022 여름 PV',1],['carnival23_op','2023 카니발 OP',1],['cpt06_op','6장 OP',1],['sum23_pv','2023 여름 PV',1],['music_live','뮤직 라이브',0],['23steinsgate_pv','슈타인즈 게이트 콜라보 PV',1],['anniversary24_pv','2024 주년 PV',1]];
+const pvSrc=([f,,ko])=>PV_BASE+f+(ko&&uiLang()==='ko'?'_KO_KR':'')+'.webm';
+function pvStrip(){
+ const sec=el('section','pv-strip');const h=el('div','pv-strip-head');h.append(el('h3','','PV'),el('small','',L('누르면 크게 재생돼요')));sec.append(h);
+ const row=el('div','pv-row');
+ for(const it of PV_LIST){const b=el('button','pv-card');b.type='button';b.setAttribute('aria-label',L(it[1])+' '+L('재생'));
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=pvSrc(it)+'#t=12';v.setAttribute('aria-hidden','true');
+  const play=el('span','pv-play');play.append(ic('play'));
+  b.append(v,play,el('span','pv-name',L(it[1])));b.onclick=()=>pvPlay(it);row.append(b)}
+ sec.append(row);return sec}
+function pvPlay(it){const ov=el('div','ult-zoom pv-zoom');ov.setAttribute('role','dialog');ov.setAttribute('aria-label',L(it[1]));
+ const v=document.createElement('video');v.src=pvSrc(it);v.controls=true;v.playsInline=true;v.autoplay=true;
+ const t=el('div','pv-zoom-title',L(it[1]));
+ const x=el('button','ult-zoom-x');x.type='button';x.setAttribute('aria-label',L('닫기'));x.textContent='✕';
+ const close=()=>{v.pause();ov.classList.add('out');document.removeEventListener('keydown',key);setTimeout(()=>ov.remove(),180)};const key=e=>{if(e.key==='Escape')close()};
+ ov.onclick=close;x.onclick=e=>{e.stopPropagation();close()};v.onclick=e=>e.stopPropagation();t.onclick=e=>e.stopPropagation();
+ document.addEventListener('keydown',key);bgmLeave();ov.append(v,t,x);document.body.append(ov);v.play().catch(()=>{})}
 function ultZoom(src){const ov=el('div','ult-zoom');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','궁극기 영상 크게 보기');
  const v=document.createElement('video');v.src=src.currentSrc||src.src;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;try{v.currentTime=src.currentTime}catch(e){}
  const x=el('button','ult-zoom-x');x.type='button';x.setAttribute('aria-label','닫기');x.textContent='✕';
@@ -3287,10 +3311,12 @@ fetchJSON(dataPath('index.json')).then(d=>{initIndex(d);fillHeroTags();restoreRo
  si.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();hsComp=false;hsGo()}});
  addEventListener('keydown',e=>{if(e.key==='/'&&document.body.classList.contains('is-landing')&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();si.focus()}});
  const chips=el('nav','home-hero-chips');chips.setAttribute('aria-label',L('바로가기'));
- const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name));/* 영문 작은 글씨 없이 그 언어로만 */c.onclick=()=>{$('#search').value='';go()};chips.append(c)};
+ const chip=(name,en,go)=>{const c=el('button','home-hero-chip');c.type='button';c.append(el('span','',name));/* 영문 작은 글씨 없이 그 언어로만 */
+  // v1.9.35 물방울 단추: 누르면 톡 터지고(짧게) 넘어감. 움직임 줄이기 설정이면 바로
+  c.onclick=()=>{if(c.classList.contains('pop'))return;$('#search').value='';if(matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}c.classList.add('pop');setTimeout(()=>{c.classList.remove('pop');go()},260)};chips.append(c)};
  chip('스토리','STORY',()=>showHome('all'));chip('인형 자료','DOLLS',()=>showDolls());chip('세계관','WORLD',()=>showRecords({cat:'0'}));chip('아이템','ITEMS',()=>showItems());
  chips.append(el('span','home-hero-sep'));
- chip('육성 · 계산기','GROWTH',()=>showGrowth());chip('기믹','GIMMICKS',()=>showAlgos());chip('업적 · 이정표','PROGRESS',()=>showProgress('achieve'));
+ chip('게임','GAME',()=>showGame());chip('문의 · 피드백','CONTACT',()=>openContact());chip('외부 링크','LINKS',()=>openExtLinks());
  box.append(logo,sub,sw,chips);hero.append(box);
  const down=el('button','home-hero-down');down.type='button';down.setAttribute('aria-label',L('아래로'));down.append(el('span','',L('픽업 일정 · 생일')),el('b','','▼'));
  down.onclick=()=>{const g=document.querySelector('.home-grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})};hero.append(down);

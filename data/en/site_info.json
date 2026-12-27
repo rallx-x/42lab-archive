@@ -280,11 +280,15 @@
     "Story text is taken as-is from the game. Typos in the original may remain.",
     "Read in English · 日本語 · 繁體中文 · 简体中文 · 한국어. Stories that exist only on the CN server are fan translations made with Claude (AI).",
     "",
-    "[Copyright]",
-    "All copyrights to the stories, characters, images and names of Girls' Frontline: Neural Cloud belong to their owners (Sunborn Network Technology Co., Ltd. / MICA Team).",
-    "The 42LAB Record Archive is an unofficial fan site unrelated to the game company and earns nothing.",
-    "Stories here are for reading and record keeping. Please do not copy, redistribute or use them commercially.",
-    "If the rights holders ask, the content will be taken down or the site closed immediately.",
+    "[Copyright & rights notice]",
+    "**All stories, characters, illustrations, voices, videos, names and game data related to Girls' Frontline: Neural Cloud are the copyright and trademarks of their original rights holders (Sunborn Network Technology Co., Ltd. / MICA Team).**",
+    "42LAB DB is an **unofficial personal fan project with no affiliation, sponsorship or endorsement** from the developer or publishers.",
+    "This site **earns no revenue of any kind** and runs no ads, donations or paid features.",
+    "Stories, images, videos and materials on this site are provided for appreciation, record-keeping and reference. **Any commercial use, including unauthorized copying, redistribution or selling modified versions, is prohibited.**",
+    "Tables and notes compiled by this site may be quoted for non-commercial purposes with credit (42LAB DB). The rights to the original works remain with the rights holders above.",
+    "Stories only available on the Chinese server are fan translations made with AI (Claude) and **are not official translations.** Official translations take priority once released.",
+    "**If the rights holders or the developer request it, the content in question will be removed immediately upon confirmation, and the whole site will be made private if necessary.**",
+    "If you find content that may infringe on rights, please let us know via the contact below. We will act promptly.",
     "",
     "[Privacy]",
     "There is no sign-up, and no personal data is collected.",
@@ -292,7 +296,10 @@
     "",
     "[Bug reports]",
     "There are no individual replies. Fixes are announced in the notices on this site.",
-    "Typos in the original game text are kept as they are, so they may not be fixed right away."
+    "Typos in the original game text are kept as they are, so they may not be fixed right away.",
+    "",
+    "[Feedback · Contact]",
+    "Please send site feedback through the **Google Form**. For inquiries and contact, please reach us at **rallentandox.x@gmail.com / @Sueyoiwife**."
    ]
   }
  ],

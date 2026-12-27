@@ -451,3 +451,14 @@
 - 가능 조건: 게임 파일에 춤 동작(애니메이션 클립)과 모델이 남아 있어야 함 → AssetStudio 로 번들에서 찾기 (이벤트 이름 · dance · idol · stage 등)
 - 있으면: 모델 + 동작을 glTF 로 바꿔 3D 뷰에서 재생 (+ 이벤트 음악). PC 전용
 - 없으면: 중섭 · 대만섭 클라이언트나 예전 APK 백업에 남아 있는지 확인
+
+## PV 뽑기 시작 (2026-12-27) — 3D 보다 먼저 (사용자: 제일 빠른 것부터 · PC 용량 정리)
+- 1단계: tools/pv/survey.py 로 게임 영상 폴더(media/videos, UltSkill 제외) 목록 · 크기 · 소리 유무 뽑기 → 사용자가 결과 붙여 줌
+- 2단계: PV 고르고 convert (궁극기 키 0x00BF323EBFE0BA 재사용, 소리 있으면 같이) → 영상 전용 Pages 프로젝트에 올리기
+- 3D 는 그다음: 사용자 선택 = 「PC에 있는 것 전부」 변환해서 올리고 PC 에서 지우기 · 파일 상태 「잘 모르겠음」
+- 2026-12-27 사용자: 춤 추는 영상(아이돌 이벤트) 찾음! → 음악만 찾으면 됨. tools/pv/sound_list.py 로 소리 폴더 전체 목록 뽑기
+- 2026-12-27 PV 음악 짝 확정 (사용자 확인): 22ca_op←Mus_PV_EV3_Carnival · sum22_pv←Mus_PV_EV22Summer_Recrisis · cptWin21_pv←Mus_PV_EV2_Winter · carnival23_op←Mus_PV_EV23Carnival · sum23_pv←Mus_PV_23Summer · anniversary24_pv←Mus_PV_24Ani · music_live(춤)←Mus_EV_23Dance · 23steinsgate_pv←Mus_EV_23SG_PV · cpt00_nc_op←Mus_OP · cpt06_op←Mus_PV_Summer
+  - cpt00_pv: 곡(하나, 유메, 피에로) 게임 파일에 없음 → 영상만. 남는 곡: GF_YT_PV 95.9초, Mus_PV_23Anniversary 52초(Activity/anniversary23 짝?)
+  - 결과: 사용자 PC D:\pnc-ref\pv\final (KO_KR + 기본판 21개) → 다음: 영상 전용 Pages 프로젝트에 올리기
+  - 사용자 결정: 새 Pages 프로젝트 42lab-pv 에 final 폴더 올리기 · 한국어=KO_KR / 다른 언어=기본판 (music_live 는 기본판만)
+  - 2026-12-27 42lab-pv.pages.dev 올림 확인: 21개 전부 열림 · cpt00_pv(2개)만 소리 없음(곡 없음, 정상) · 나머지 소리 있음 · 모두 25MB 이하
