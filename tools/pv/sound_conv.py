@@ -39,7 +39,9 @@ for acb in acbs:
             p=os.path.join(src,n+ext)
             if os.path.isfile(p):shutil.copy(p,tmp)
         open(os.path.join(tmp,'.hcakey'),'wb').write(KEY.to_bytes(8,'big'))
-        r=subprocess.run([cli,'-S','0','-o',os.path.join(a.out,n+'__?s.wav'),os.path.join(tmp,n+'.acb')],capture_output=True,text=True,errors='ignore')
+        # 소리는 .awb 쪽에 들어 있음 (.acb 는 이름표만) → .awb 를 열고, 없으면 .acb
+        tgt=os.path.join(tmp,n+'.awb');tgt=tgt if os.path.isfile(tgt) else os.path.join(tmp,n+'.acb')
+        r=subprocess.run([cli,'-S','0','-o',os.path.join(a.out,n+'__?s.wav'),tgt],capture_output=True,text=True,errors='ignore')
     outs=sorted(glob.glob(os.path.join(a.out,n+'__*.wav')))
     if not outs:print('실패',n,(r.stderr or r.stdout)[-200:]);continue
     for o in outs:
