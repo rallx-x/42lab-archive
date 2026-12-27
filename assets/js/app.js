@@ -2671,6 +2671,18 @@ async function showDormTheme(id,{push=true}={}){
  // 3D 프리셋 뷰 자리: site_info.home.dormPicBase 가 있으면 테마 그림(pics)을 띄움 (그림은 나중에)
  {const big=dormPic(t,'big')||dormPic(t,'plain');if(big){const pv=el('div','dorm-preview');const im=el('img');im.alt=t.name;im.loading='lazy';im.src=big;im.onerror=()=>pv.remove();pv.append(im);host.append(pv)}}
  const sub=el('span','section-sub',t.items.length+'개');host.append(sub);
+ if(t.id===DORM_ETC){
+  // v1.9.33 그 외 가구: 획득처별로 나눔 (sg = 데이터에 미리 넣은 분류)
+  const G=[['basic','기본 가구'],['pass','멀티채널 패스 Plus'],['event','이벤트 보상'],['shop','상점 · 패키지'],['bonus','특전 · 콜라보'],['other','기타']];
+  const by=new Map(G.map(([k])=>[k,[]]));t.items.forEach(o=>(by.get(o.sg)||by.get('other')).push(o));
+  const jump=el('div','dorm-src-jump');host.append(jump);
+  for(const [k,lb] of G){const rows=by.get(k);if(!rows.length)continue;
+   const sec=el('section','dorm-src');sec.id='dorm-src-'+k;
+   const hd=el('h3','dorm-src-head');hd.append(document.createTextNode(lb),el('small','',rows.length+'개'));
+   const grid=el('div','item-list dorm-page-list');rows.forEach(o=>grid.append(furnCard(o,cats.get(o.cat),x=>tn.get(x)||String(x),false)));
+   sec.append(hd,grid);host.append(sec);
+   const b=el('button','dl-chip',lb);b.type='button';b.append(el('small','',' '+rows.length));b.onclick=()=>sec.scrollIntoView({behavior:'smooth',block:'start'});jump.append(b)}
+  return}
  const grid=el('div','item-list dorm-page-list');t.items.forEach(o=>grid.append(furnCard(o,cats.get(o.cat),x=>tn.get(x)||String(x),t.id!==DORM_ETC)));host.append(grid);
 }
 // v1.2 프로필 선물 칸 → 아이템 (누르면 아이템 칸으로). 연결 정보가 있으면 그 순서 · 이름으로 다시 그림
