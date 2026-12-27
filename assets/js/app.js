@@ -1991,6 +1991,7 @@ async function showGame({push=true}={}){
  card('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
 }
 let growTab=get('growTab','doll'),growDoll=get('growDoll','');
+let growRole=get('growRole','')||'',growMode=get('growMode','simple')==='detail'?'detail':'simple';
 async function showGrowth({push=true,cat=null}={}){
  const tok=++routeToken;showOnly('dollView');bgmLeave();voiceStop();closeArchiveMenu();$('#crumb').textContent='육성 · 계산기';
  let sub=null;if(cat){const [a,b]=cat.split('/');if(a==='doll'||a==='sprite'){growTab=a;set('growTab',a)}if(a==='doll'&&b){growDoll=b;set('growDoll',b)}if(a==='sprite'&&(b==='info'||b==='sim'))fairyTab=b}
@@ -2014,7 +2015,7 @@ async function showGrowth({push=true,cat=null}={}){
  const sug=el('div','grow-sug');sug.hidden=true;pw.append(inp,sug);
  const pickDoll=k=>{growDoll=k;set('growDoll',k);inp.value='';sug.hidden=true;history.replaceState(history.state,'',location.pathname+location.search+routeHash({type:'grow',cat:'doll/'+k}));draw()};
  const showSug=()=>{const q=dnorm(inp.value.trim());sug.replaceChildren();
-  const list=(q?dolls.filter(d=>dollMatches(d,q)):dolls).slice(0,q?40:200);
+  const pool=growRole?dolls.filter(d=>d.role===growRole):dolls;const list=(q?pool.filter(d=>dollMatches(d,q)):pool).slice(0,q?40:200);
   if(!list.length){sug.append(el('p','load-note','맞는 인형이 없어요.'))}
   for(const d of list){const b=el('button','grow-sug-item'+(d.voiceKey===growDoll?' on':''));b.type='button';const f=el('span','avatar');const u=dollFace(d);if(u){const im=el('img');im.src=u;im.alt='';im.loading='lazy';f.append(im)}else f.classList.add('fallback');
    b.append(f,el('span','grow-sug-name',d.name),el('span','grow-sug-role',d.role||''));b.onmousedown=e=>e.preventDefault();b.onclick=()=>pickDoll(d.voiceKey);sug.append(b)}
@@ -2022,7 +2023,12 @@ async function showGrowth({push=true,cat=null}={}){
  inp.oninput=showSug;inp.onfocus=showSug;inp.onblur=()=>setTimeout(()=>{sug.hidden=true},150);
  inp.onkeydown=e=>{if(e.key==='Enter'){const first=sug.querySelector('.grow-sug-item');if(first){e.preventDefault();first.click()}}else if(e.key==='Escape'){sug.hidden=true;inp.blur()}};
  const link=el('button','fy-link');link.type='button';link.append(document.createTextNode('인형 페이지 '),ic('right'));link.onclick=()=>showDoll(growDoll);
- pickRow.append(el('span','fy-label','인형'),pw,link);body.append(pickRow);
+ /* v1.9.34 직군 필터 (검색 후보를 좁힘) · 간단 / 상세 */
+ const roles=[...new Set(dolls.map(d=>d.role).filter(Boolean))];const rf=el('div','wr-tabs grow-role');
+ const rb=(k,n)=>{const b=el('button','cat-tab wr-tab'+((growRole||'')===k?' selected':''),n);b.type='button';b.onclick=()=>{growRole=k;set('growRole',k);rf.querySelectorAll('.wr-tab').forEach(x=>x.classList.toggle('selected',x===b));inp.focus();showSug()};rf.append(b)};
+ rb('','전체');roles.forEach(r=>rb(r,r));
+ const md=el('div','wr-tabs grow-mode');for(const [k,n] of [['simple','간단'],['detail','상세']]){const b=el('button','cat-tab wr-tab'+(growMode===k?' selected':''),n);b.type='button';b.onclick=()=>{if(growMode===k)return;growMode=k;set('growMode',k);md.querySelectorAll('.wr-tab').forEach(x=>x.classList.toggle('selected',x===b));draw()};md.append(b)}
+ pickRow.append(el('span','fy-label','인형'),pw,link,md);body.append(pickRow,rf);
  const box=el('div');body.append(box);
  const draw=()=>{const d=dolls.find(x=>x.voiceKey===growDoll);box.replaceChildren();if(!d)return;
   const hd=el('div','grow-who');const face=el('span','avatar');const url=dollFace(d);if(url){const im=el('img');im.src=url;im.alt='';face.append(im)}else face.classList.add('fallback');
@@ -2880,12 +2886,15 @@ function growthPanel(p){
     const line=el('div','stats-bline');line.append(attrLbl(icons[b.attr],names[b.attr]||''),el('b','stats-bval',cur?'+'+(typeof cur.v==='number'?cur.v.toLocaleString(window.UI_LOCALE||'ko-KR'):cur.v):'-'));body.append(line);
     const req=el('div','stats-breq');if(cur)req.append(el('span','skill-chip','인형 Lv.'+cur.hl+' 필요'));if(next)req.append(el('span','skill-chip stats-next','다음: 친밀도 '+next.fl+' · +'+next.v));body.append(req);row.append(body);list.append(row)}
    right.append(list);res.append(right)}
-  wrap.append(res);
+  /* v1.9.34 능력치 칸은 접기 (간단 모드에서는 숨김) */
+  const sd=el('details','grow-stats-det');sd.open=get('growStatsOpen',true)!==false;sd.ontoggle=()=>set('growStatsOpen',sd.open);
+  sd.append(el('summary','grow-h','능력치 · 친밀도 보너스'),res);
+  if(growMode==='detail')wrap.append(sd);
   // 4) 계산기로 이동 (지금 상태를 빌드 코드로 넘김 · 새 탭)
   if(D){const go=el('div','grow-go');const btn=(name,tab)=>{const b=el('button','fy-link');b.type='button';b.append(document.createTextNode(name+' '),ic('right'));
     b.onclick=async()=>{const code=await D.encodeBuild({v:1,h:hid,s:[s.r,s.lv,s.pt,s.s2,s.s1,s.u,s.fl,s.al],e:11,w:growEw==='max'?'x':'n'});
      window.open(DPS+'app/?b='+code+'&tab='+tab+'&lang='+(window.UI_LANG||'ko'),'_blank','noopener')};go.append(b)};
-   btn('인형 화면','power');btn('알고리즘 · 추천 빌드','build');btn('육성 계산기','growth');wrap.append(go)}
+   btn('인형 화면','power');btn('알고리즘 · 추천 빌드','build');btn('육성 계산기','growth');if(growMode==='detail')wrap.append(go)}
   // 5) 목표까지 재료
   wrap.append(growthCost(p,st))};
  loadDps().then(build,()=>build(null));
