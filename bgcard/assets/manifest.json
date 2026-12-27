@@ -1,0 +1,637 @@
+{
+ "canvas": [
+  2600,
+  3600
+ ],
+ "parts": {
+  "frame_deco": {
+   "file": "frame/deco.png",
+   "x": 0,
+   "y": 106,
+   "w": 2600,
+   "h": 3494
+  },
+  "frame_main": {
+   "file": "frame/main.png",
+   "x": 0,
+   "y": 0,
+   "w": 2600,
+   "h": 3600
+  },
+  "title": {
+   "file": "frame/title.png",
+   "x": 0,
+   "y": 266,
+   "w": 839,
+   "h": 3334
+  },
+  "name_bracket_left": {
+   "file": "name/bracket_left.png",
+   "x": 428,
+   "y": 2998,
+   "w": 73,
+   "h": 60
+  },
+  "name_underline": {
+   "file": "name/underline.png",
+   "x": 460,
+   "y": 3267,
+   "w": 372,
+   "h": 70
+  },
+  "name_bracket_right": {
+   "file": "name/bracket_right.png",
+   "x": 987,
+   "y": 3013,
+   "w": 104,
+   "h": 330
+  },
+  "force_ring": {
+   "file": "ability/force/ring.png",
+   "x": 2005,
+   "y": 113,
+   "w": 447,
+   "h": 445
+  },
+  "force_base": {
+   "file": "ability/force/base.png",
+   "x": 2005,
+   "y": 113,
+   "w": 447,
+   "h": 445
+  },
+  "force_icons": {
+   "1": {
+    "file": "ability/force/01_advance.png",
+    "x": 2135,
+    "y": 218,
+    "w": 221,
+    "h": 264,
+    "ko": "전진"
+   },
+   "2": {
+    "file": "ability/force/02_retreat.png",
+    "x": 2106,
+    "y": 218,
+    "w": 221,
+    "h": 264,
+    "ko": "후퇴"
+   },
+   "3": {
+    "file": "ability/force/03_coin_gain.png",
+    "x": 2119,
+    "y": 225,
+    "w": 219,
+    "h": 219,
+    "ko": "코인획득"
+   },
+   "4": {
+    "file": "ability/force/04_coin_pay.png",
+    "x": 2119,
+    "y": 225,
+    "w": 219,
+    "h": 219,
+    "ko": "코인지불"
+   },
+   "5": {
+    "file": "ability/force/05_return.png",
+    "x": 2116,
+    "y": 229,
+    "w": 230,
+    "h": 220,
+    "ko": "회수"
+   },
+   "6": {
+    "file": "ability/force/06_remove.png",
+    "x": 2070,
+    "y": 228,
+    "w": 303,
+    "h": 220,
+    "ko": "제거"
+   },
+   "7": {
+    "file": "ability/force/07_force_discard.png",
+    "x": 2091,
+    "y": 229,
+    "w": 261,
+    "h": 219,
+    "ko": "강제버림"
+   },
+   "8": {
+    "file": "ability/force/08_protect.png",
+    "x": 2136,
+    "y": 228,
+    "w": 185,
+    "h": 220,
+    "ko": "보호"
+   },
+   "9": {
+    "file": "ability/force/09_row_discard.png",
+    "x": 2113,
+    "y": 228,
+    "w": 230,
+    "h": 220,
+    "ko": "카드열버림"
+   },
+   "10": {
+    "file": "ability/force/10_hand_discard.png",
+    "x": 2137,
+    "y": 228,
+    "w": 185,
+    "h": 220,
+    "ko": "손패버림"
+   },
+   "11": {
+    "file": "ability/force/11_draw.png",
+    "x": 2137,
+    "y": 228,
+    "w": 185,
+    "h": 220,
+    "ko": "드로우"
+   }
+  },
+  "combo_left_ring": {
+   "file": "ability/combo_left/ring.png",
+   "x": 404,
+   "y": 1555,
+   "w": 324,
+   "h": 322
+  },
+  "combo_left_base": {
+   "file": "ability/combo_left/base.png",
+   "x": 404,
+   "y": 1555,
+   "w": 324,
+   "h": 322
+  },
+  "combo_left_icons": {
+   "1": {
+    "file": "ability/force/01_advance.png",
+    "w": 160,
+    "h": 191,
+    "x": 498.3,
+    "y": 1631.0,
+    "ko": "전진"
+   },
+   "2": {
+    "file": "ability/force/02_retreat.png",
+    "w": 160,
+    "h": 191,
+    "x": 477.3,
+    "y": 1631.0,
+    "ko": "후퇴"
+   },
+   "3": {
+    "file": "ability/force/03_coin_gain.png",
+    "w": 159,
+    "h": 159,
+    "x": 486.5,
+    "y": 1635.8,
+    "ko": "코인획득"
+   },
+   "4": {
+    "file": "ability/force/04_coin_pay.png",
+    "w": 159,
+    "h": 159,
+    "x": 486.5,
+    "y": 1635.8,
+    "ko": "코인지불"
+   },
+   "5": {
+    "file": "ability/force/05_return.png",
+    "w": 167,
+    "h": 159,
+    "x": 484.3,
+    "y": 1639.0,
+    "ko": "회수"
+   },
+   "6": {
+    "file": "ability/force/06_remove.png",
+    "w": 220,
+    "h": 159,
+    "x": 450.9,
+    "y": 1638.3,
+    "ko": "제거"
+   },
+   "7": {
+    "file": "ability/force/07_force_discard.png",
+    "w": 189,
+    "h": 159,
+    "x": 466.4,
+    "y": 1638.7,
+    "ko": "강제버림"
+   },
+   "8": {
+    "file": "ability/force/08_protect.png",
+    "w": 134,
+    "h": 159,
+    "x": 499.0,
+    "y": 1638.3,
+    "ko": "보호"
+   },
+   "9": {
+    "file": "ability/force/09_row_discard.png",
+    "w": 167,
+    "h": 159,
+    "x": 482.1,
+    "y": 1638.3,
+    "ko": "카드열버림"
+   },
+   "10": {
+    "file": "ability/force/10_hand_discard.png",
+    "w": 134,
+    "h": 159,
+    "x": 499.7,
+    "y": 1638.3,
+    "ko": "손패버림"
+   },
+   "11": {
+    "file": "ability/force/11_draw.png",
+    "w": 134,
+    "h": 159,
+    "x": 499.7,
+    "y": 1638.3,
+    "ko": "드로우"
+   }
+  },
+  "combo_right_ring": {
+   "file": "ability/combo_right/ring.png",
+   "x": 2116,
+   "y": 1555,
+   "w": 324,
+   "h": 322
+  },
+  "combo_right_base": {
+   "file": "ability/combo_right/base.png",
+   "x": 2116,
+   "y": 1555,
+   "w": 324,
+   "h": 322
+  },
+  "combo_right_icons": {
+   "1": {
+    "file": "ability/force/01_advance.png",
+    "w": 160,
+    "h": 191,
+    "x": 2210.3,
+    "y": 1631.0,
+    "ko": "전진"
+   },
+   "2": {
+    "file": "ability/force/02_retreat.png",
+    "w": 160,
+    "h": 191,
+    "x": 2189.3,
+    "y": 1631.0,
+    "ko": "후퇴"
+   },
+   "3": {
+    "file": "ability/force/03_coin_gain.png",
+    "w": 159,
+    "h": 159,
+    "x": 2198.5,
+    "y": 1635.8,
+    "ko": "코인획득"
+   },
+   "4": {
+    "file": "ability/force/04_coin_pay.png",
+    "w": 159,
+    "h": 159,
+    "x": 2198.5,
+    "y": 1635.8,
+    "ko": "코인지불"
+   },
+   "5": {
+    "file": "ability/force/05_return.png",
+    "w": 167,
+    "h": 159,
+    "x": 2196.3,
+    "y": 1639.0,
+    "ko": "회수"
+   },
+   "6": {
+    "file": "ability/force/06_remove.png",
+    "w": 220,
+    "h": 159,
+    "x": 2162.9,
+    "y": 1638.3,
+    "ko": "제거"
+   },
+   "7": {
+    "file": "ability/force/07_force_discard.png",
+    "w": 189,
+    "h": 159,
+    "x": 2178.4,
+    "y": 1638.7,
+    "ko": "강제버림"
+   },
+   "8": {
+    "file": "ability/force/08_protect.png",
+    "w": 134,
+    "h": 159,
+    "x": 2211.0,
+    "y": 1638.3,
+    "ko": "보호"
+   },
+   "9": {
+    "file": "ability/force/09_row_discard.png",
+    "w": 167,
+    "h": 159,
+    "x": 2194.1,
+    "y": 1638.3,
+    "ko": "카드열버림"
+   },
+   "10": {
+    "file": "ability/force/10_hand_discard.png",
+    "w": 134,
+    "h": 159,
+    "x": 2211.7,
+    "y": 1638.3,
+    "ko": "손패버림"
+   },
+   "11": {
+    "file": "ability/force/11_draw.png",
+    "w": 134,
+    "h": 159,
+    "x": 2211.7,
+    "y": 1638.3,
+    "ko": "드로우"
+   }
+  },
+  "class_slots": {
+   "cond_1": {
+    "d": {
+     "file": "class/guard.png",
+     "x": 90,
+     "y": 168,
+     "w": 265,
+     "h": 304
+    },
+    "a": {
+     "file": "class/warrior.png",
+     "x": 90,
+     "y": 168,
+     "w": 265,
+     "h": 304
+    },
+    "s": {
+     "file": "class/sniper.png",
+     "x": 90,
+     "y": 168,
+     "w": 265,
+     "h": 304
+    },
+    "m": {
+     "file": "class/medic.png",
+     "x": 90,
+     "y": 168,
+     "w": 265,
+     "h": 304
+    },
+    "sp": {
+     "file": "class/specialist.png",
+     "x": 90,
+     "y": 168,
+     "w": 265,
+     "h": 304
+    }
+   },
+   "cond_2": {
+    "d": {
+     "file": "class/guard.png",
+     "x": 90,
+     "y": 482,
+     "w": 265,
+     "h": 304
+    },
+    "a": {
+     "file": "class/warrior.png",
+     "x": 90,
+     "y": 482,
+     "w": 265,
+     "h": 304
+    },
+    "s": {
+     "file": "class/sniper.png",
+     "x": 90,
+     "y": 482,
+     "w": 265,
+     "h": 304
+    },
+    "m": {
+     "file": "class/medic.png",
+     "x": 90,
+     "y": 482,
+     "w": 265,
+     "h": 304
+    },
+    "sp": {
+     "file": "class/specialist.png",
+     "x": 90,
+     "y": 482,
+     "w": 265,
+     "h": 304
+    }
+   },
+   "cond_3": {
+    "d": {
+     "file": "class/guard.png",
+     "x": 90,
+     "y": 796,
+     "w": 265,
+     "h": 304
+    },
+    "a": {
+     "file": "class/warrior.png",
+     "x": 90,
+     "y": 796,
+     "w": 265,
+     "h": 304
+    },
+    "s": {
+     "file": "class/sniper.png",
+     "x": 90,
+     "y": 796,
+     "w": 265,
+     "h": 304
+    },
+    "m": {
+     "file": "class/medic.png",
+     "x": 90,
+     "y": 796,
+     "w": 265,
+     "h": 304
+    },
+    "sp": {
+     "file": "class/specialist.png",
+     "x": 90,
+     "y": 796,
+     "w": 265,
+     "h": 304
+    }
+   },
+   "cond_4": {
+    "d": {
+     "file": "class/guard.png",
+     "x": 90,
+     "y": 1109,
+     "w": 265,
+     "h": 305
+    },
+    "a": {
+     "file": "class/warrior.png",
+     "x": 90,
+     "y": 1109,
+     "w": 265,
+     "h": 305
+    },
+    "s": {
+     "file": "class/sniper.png",
+     "x": 90,
+     "y": 1109,
+     "w": 265,
+     "h": 305
+    },
+    "m": {
+     "file": "class/medic.png",
+     "x": 90,
+     "y": 1109,
+     "w": 265,
+     "h": 305
+    },
+    "sp": {
+     "file": "class/specialist.png",
+     "x": 90,
+     "y": 1109,
+     "w": 265,
+     "h": 305
+    }
+   },
+   "give_left": {
+    "d": {
+     "file": "class/guard.png",
+     "x": 1858,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "a": {
+     "file": "class/warrior.png",
+     "x": 1858,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "s": {
+     "file": "class/sniper.png",
+     "x": 1858,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "m": {
+     "file": "class/medic.png",
+     "x": 1858,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "sp": {
+     "file": "class/specialist.png",
+     "x": 1858,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    }
+   },
+   "give_right": {
+    "all": {
+     "file": "class/all.png",
+     "x": 2155,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "d": {
+     "file": "class/guard.png",
+     "x": 2155,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "a": {
+     "file": "class/warrior.png",
+     "x": 2155,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "s": {
+     "file": "class/sniper.png",
+     "x": 2155,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "m": {
+     "file": "class/medic.png",
+     "x": 2155,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    },
+    "sp": {
+     "file": "class/specialist.png",
+     "x": 2155,
+     "y": 3028,
+     "w": 264,
+     "h": 303
+    }
+   }
+  },
+  "window_mask": {
+   "file": "frame/window_mask.png",
+   "x": 392,
+   "y": 146,
+   "w": 2034,
+   "h": 2742
+  }
+ },
+ "class_files": {
+  "class/guard.png": {
+   "ko": "수위"
+  },
+  "class/warrior.png": {
+   "ko": "전사"
+  },
+  "class/sniper.png": {
+   "ko": "사수"
+  },
+  "class/medic.png": {
+   "ko": "치료사"
+  },
+  "class/specialist.png": {
+   "ko": "해결사"
+  },
+  "class/all.png": {
+   "ko": "ALL"
+  }
+ },
+ "back": {
+  "background": "back/background.jpg",
+  "logos": {
+   "kr": "back/logo_kr.png",
+   "cn": "back/logo_cn.png",
+   "tw": "back/logo_tw.png",
+   "jp": "back/logo_jp.png",
+   "en": "back/logo_en.png"
+  },
+  "logo_box": {
+   "center_x": 0.5,
+   "center_y": 0.487,
+   "max_w": 0.74,
+   "max_h": 0.17
+  },
+  "notice_y": 3410
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "canvas": [
+  1600,
+  2800
+ ],
+ "_note": "틀은 js/app.js의 FRAME(코드로 그림). 이름 파츠는 카드에서 가져와 0.915배, 위치는 실물 사진을 틀 선에 맞춰 잰 값",
+ "parts": {
+  "window": {
+   "x": 0,
+   "y": 0,
+   "w": 1484,
+   "h": 2668,
+   "_note": "틀 선 가운데까지 = 캐릭터 그림이 꽉 차는 범위"
+  },
+  "name_bracket_left": {
+   "file": "name/bracket_left.png",
+   "x": 166,
+   "y": 2202,
+   "w": 67,
+   "h": 55
+  },
+  "name_underline": {
+   "file": "name/underline.png",
+   "x": 201,
+   "y": 2453,
+   "w": 372,
+   "h": 48
+  },
+  "name_bracket_right": {
+   "file": "name/bracket_right.png",
+   "x": 1148,
+   "y": 2195,
+   "w": 95,
+   "h": 302
+  }
+ }
+}

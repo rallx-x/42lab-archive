@@ -7,3 +7,33 @@
 
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# v1.9.45 합친 도구 (dps): 원래 사이트 그대로라 인라인 스크립트 · 그림 저장(blob) 허용
+/dps/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; connect-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# v1.9.45 합친 도구 (namecard): 원래 사이트 그대로라 인라인 스크립트 · 그림 저장(blob) 허용
+/namecard/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; connect-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# v1.9.45 합친 도구 (pick): 원래 사이트 그대로라 인라인 스크립트 · 그림 저장(blob) 허용
+/pick/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; connect-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# v1.9.45 합친 도구 (dollcard): 원래 사이트 그대로라 인라인 스크립트 · 그림 저장(blob) 허용
+/dollcard/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; connect-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# v1.9.45 합친 도구 (bgcard): 원래 사이트 그대로라 인라인 스크립트 · 그림 저장(blob) 허용
+/bgcard/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; connect-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# v1.9.45 합친 도구 (bgchess): 원래 사이트 그대로라 인라인 스크립트 · 그림 저장(blob) 허용
+/bgchess/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; connect-src 'self' data: blob: https://42lab-illust.pages.dev https://pnc-item.pages.dev https://42lab-res-ui.pages.dev https://42lab-res-art.pages.dev https://pnc-dps.pages.dev; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'

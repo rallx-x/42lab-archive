@@ -898,7 +898,7 @@ function renderArchiveMenu(){
   for(const [n,f] of list){const link=el('button','archive-menu-chapter',n);link.type='button';link.onclick=go(f);inner.append(link)}
   line.append(label,arrow);row.append(line,children);host.append(row)};
  fold('기록',()=>showLore(),[['스토리',()=>showHome('all')],['인형 자료',()=>showDolls()],['세계관',()=>showRecords({cat:'0'})]]);
- fold('자료',()=>showArchive(),[['아이템',()=>showItems()],['숙소',()=>showItems({cat:String(DORM)})],['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()],['육성 · 계산기',()=>showGrowth()],['오아시스 건축',()=>showOasis()],['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
+ fold('자료',()=>showArchive(),[['아이템',()=>showItems()],['숙소',()=>showItems({cat:String(DORM)})],['알고리즘',()=>showAlgos()],['함수',()=>showFunctions()],['효과 사전',()=>showEffects()],['지휘 스킬',()=>showCommander()],['전략 총괄',()=>showTech()],['육성 · 계산기',()=>showGrowth()],['오아시스 건축',()=>showOasis()],['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')],['도구',()=>showArchive({focus:'tools'})]]);
  const cl=el('button','archive-menu-link archive-menu-home archive-menu-notice','공지');cl.type='button';cl.onclick=go(()=>showChangelog());host.append(cl);
 }
 $('#menuBtn').onclick=()=>{const menu=$('#archiveMenu');if(!menu.classList.contains('open')){renderArchiveMenu();menu.classList.add('open');menu.removeAttribute('aria-hidden');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuBtn').classList.add('is-open')}else closeArchiveMenu()};
@@ -1774,7 +1774,14 @@ async function showArchive({push=true,focus=null}={}){
   if(chips){const sub=el('div','arc-sub');for(const [n,g] of chips){const x=el('button','arc-chip',n);x.type='button';x.onclick=g;sub.append(x)}c.append(sub)}g2.append(c);return c};
  gcard('GROWTH','육성 · 계산기','인형 능력치 · 작전능력 · 육성 재료 / 성령 / 오아시스 건축',()=>showGrowth(),[['인형',()=>showGrowth({cat:'doll'})],['성령',()=>showGrowth({cat:'sprite'})],['오아시스 건축',()=>showOasis()]]);
  gcard('ACHIEVEMENTS · MILESTONES','업적 · 클라우드 이정표','분류별 업적 · 업적 레벨 보상 · 모듈별 할 일 · 단계 보상',()=>showProgress('achieve'),[['업적',()=>showProgress('achieve')],['클라우드 이정표',()=>showProgress('mile')]]);
+ // v1.9.45 사설 사이트를 합친 「도구」 묶음 (각 도구는 /<폴더>/ 의 원래 화면 그대로)
+ const th=el('div','arc-sec');th.id='arcTools';th.append(el('span','eyebrow','DATABASE / TOOLS'),el('h3','',L('도구')));host.append(th);
+ const g3=el('div','arc-grid');host.append(g3);
+ for(const [eb,name,desc,href] of [['CALCULATOR','작전능력 계산기','작전능력 · 최대 성능 · 육성 재화 계산','/dps/app/'],['NAMECARD','명함 메이커','게임 명함 모양 인포 카드 만들기','/namecard/'],['PICK','취향픽','좋아하는 인형 골라 한 장으로','/pick/'],['DOLL CARD','인형증','인형 카드 만들기 · 나열 저장','/dollcard/'],['BOARD GAME · CARD','보드게임 카드 메이커','『云图计划』 · 『函数援护』 카드 PNG · 인쇄용 PDF','/bgcard/'],['BOARD GAME · PIECE','보드게임 말 메이커','플레이어 말(立像) PNG · 나열 저장','/bgchess/']]){
+  const c=el('section','arc-card');const a=el('a','arc-main');a.href=href;
+  const tx=el('span','arc-text');tx.append(el('span','eyebrow',eb),el('strong','arc-name',L(name)),el('span','arc-desc',L(desc)));a.append(tx,el('span','arc-n'),ic('right','tri'));c.append(a);g3.append(c)}
  if(focus==='game')requestAnimationFrame(()=>gh.scrollIntoView({block:'start'}));
+ if(focus==='tools')requestAnimationFrame(()=>th.scrollIntoView({block:'start'}));
 }
 // v1.6.6 능력치 아이콘 (게임 attri_*, assets/img/attri)
 const attrIc=name=>{const i=el('span','attr-ic');if(name)i.style.setProperty('--ai','url(/assets/img/attri/'+name+'.webp)');else i.classList.add('none');return i};

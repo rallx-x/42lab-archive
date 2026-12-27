@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>명함 메이커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Oswald:wght@300;400&family=Mohave:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <section class="preview">
+    <div class="canvas-wrap"><canvas id="cv" width="1920" height="1080"></canvas></div>
+    <div id="dragHint" class="drag-box" hidden></div>
+    <div class="actions">
+      <label>범위
+        <select id="exportMode">
+          <option value="full">전체 화면 (배경 포함)</option>
+          <option value="panel">명함 판만</option>
+        </select>
+      </label>
+      <label>저장 크기
+        <select id="exportScale">
+          <option value="1">원래 크기 1800×834</option>
+          <option value="0.75">75% 1350×626</option>
+          <option value="0.5">50% 900×417</option>
+        </select>
+      </label>
+      <button id="btnSave" class="primary">PNG 저장</button>
+      <span id="animSave" hidden>
+        <button id="btnGif" title="움직이는 아이콘 네 칸을 돌리는 GIF">GIF 저장</button>
+        <button id="btnVideo" title="약 6초 동영상 (크롬은 MP4, 안 되면 WebM)">MP4 저장</button>
+      </span>
+      <button id="btnExportJson">설정 내보내기</button>
+      <label class="file-btn">설정 불러오기<input type="file" id="importJson" accept=".json,application/json" hidden></label>
+      <button id="btnReset">처음으로</button>
+      <span id="status"></span>
+    </div>
+    <details class="overlay-box">
+      <summary>맞추기 모드 (스크린샷 겹쳐 보기 · 저장에는 안 들어감)</summary>
+      <div class="row">
+        <label class="file-btn">스크린샷 고르기<input type="file" id="refFile" accept="image/*" hidden></label>
+        <label>투명도 <input type="range" id="refAlpha" min="0" max="100" value="50"></label>
+        <label><input type="checkbox" id="refFull" checked> 전체 화면 캡처 (16:9)</label>
+        <label><input type="checkbox" id="refDiff"> 차이 보기 (같으면 까맣게)</label>
+        <button id="refClear">지우기</button>
+      </div>
+      <p class="hint">미리보기를 클릭하면 그 자리의 좌표 · 색이 아래에 나옵니다. <span id="pick"></span></p>
+    </details>
+  </section>
+
+  <section class="form" id="form"></section>
+</main>
+<footer class="site-footer">비공식 팬메이드 사이트이며 MICA Team, Sunborn과 무관합니다. 게임 텍스트와 아트의 권리는 원저작자에게 있습니다. | 제작 <a href="https://x.com/Sueyoiwife" target="_blank" rel="noopener">@Sueyoiwife</a></footer>
+<script src="js/layout.js"></script>
+<script src="js/store.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

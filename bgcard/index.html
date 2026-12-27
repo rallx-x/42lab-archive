@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dim">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>보드게임 TCG 카드 메이커 | 소녀전선: 뉴럴 클라우드 비공식 팬메이드</title>
+    <meta name="description" content="소녀전선: 뉴럴 클라우드(Girls' Frontline: Neural Cloud) 보드게임 『云图计划』·『函数援护』 카드를 직접 만드는 비공식 팬메이드 도구. PNG · 인쇄용 PDF · 영상 저장. 한국어 · 日本語 · English · 繁體中文 · 简体中文">
+    <link rel="alternate" hreflang="ko" href="./">
+    <link rel="alternate" hreflang="ja" href="./ja/">
+    <link rel="alternate" hreflang="en" href="./en/">
+    <link rel="alternate" hreflang="zh-Hant" href="./tw/">
+    <link rel="alternate" hreflang="zh-Hans" href="./zh/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===== 머리줄: 42LAB 으로 합칠 때 42LAB 머리줄로 바꿀 부분 (여기부터) ===== -->
+    <header class="top" id="siteHeader">
+        <div class="brand">
+            <div class="brand-eyebrow">GIRLS' FRONTLINE //:_ NEURAL CLOUD</div>
+            <div class="brand-title" data-i18n="subtitle"></div>
+            <div class="brand-accent">TCG boardgame card</div>
+        </div>
+        <div class="top-tools">
+            <div class="seg" id="langSeg" role="group" aria-label="Language"></div>
+            <div class="seg" id="themeSeg" role="group" aria-label="Theme">
+                <button type="button" data-theme-v="light" data-i18n="themeLight"></button>
+                <button type="button" data-theme-v="dim" data-i18n="themeDim"></button>
+                <button type="button" data-theme-v="dark" data-i18n="themeDark"></button>
+            </div>
+            <button id="noticeBtn" class="seg-btn" type="button" data-i18n="notice"></button>
+        </div>
+    </header>
+    <!-- ===== 머리줄 (여기까지) ===== -->
+
+    <main class="app">
+        <!-- 미리보기 -->
+        <section class="preview">
+            <div class="stage" id="stage">
+                <canvas id="card" width="2600" height="3600"></canvas>
+            </div>
+            <p class="hint" data-i18n="dragHint"></p>
+        </section>
+
+        <!-- 입력 -->
+        <section class="panel">
+            <nav class="tabs" role="tablist">
+                <button class="tab on" data-tab="front" data-i18n="tabFront"></button>
+                <button class="tab" data-tab="row" data-i18n="tabRow"></button>
+                <button class="tab" data-tab="save" data-i18n="tabSave"></button>
+            </nav>
+
+            <!-- 앞면 -->
+            <div class="tab-body" data-body="front">
+                <div id="editorHome"></div>
+                <div id="editor">
+                <div class="group random-box" id="randomBox">
+                    <div class="btn-row">
+                        <button id="randomBtn" class="primary" type="button">🎲 <span data-i18n="random"></span></button>
+                        <button id="newBtn" class="sub-btn" type="button" data-i18n="newCard"></button>
+                    </div>
+                    <label class="chk"><input type="checkbox" id="rulesChk"> <span data-i18n="rules"></span></label>
+                    <p class="hint" data-i18n="rulesHint"></p>
+                </div>
+
+
+                <!-- 나열 페이지 (나열 탭에서만) -->
+                <div class="page" data-page="row" hidden>
+                    <div class="group">
+                        <div class="btn-row">
+                            <button id="rowAddBtn" class="primary" type="button">＋ <span data-i18n="rowAdd"></span></button>
+                            <span id="rowCount" class="row-count"></span>
+                        </div>
+                        <p class="hint" data-i18n="rowHint"></p>
+                        <div id="rowList" class="row-list"></div>
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="judge"></h2>
+                        <div id="rowJudge" class="judge"></div>
+                    </div>
+                    <div class="group">
+                        <div class="sub-label" data-i18n="spinBg"></div>
+                        <div class="swatches" id="rowSwatches">
+                            <button type="button" data-bg="#f2f2f4" style="background:#f2f2f4" data-i18n-title="themeLight"></button>
+                            <button type="button" data-bg="#2f3035" style="background:#2f3035" data-i18n-title="themeGray"></button>
+                            <button type="button" data-bg="#111215" style="background:#111215" data-i18n-title="themeDark"></button>
+                            <label class="color-pick"><input type="color" id="rowColor" value="#5a4fcf"><span data-i18n="spinCustom"></span></label>
+                        </div>
+                        <button id="rowSaveBtn" class="primary wide" type="button" data-i18n="rowSave" style="margin-top:12px"></button>
+                    </div>
+                </div>
+
+                <!-- 1쪽: 이미지 · 이름 -->
+                <div class="page" data-page="0">
+                    <div class="group">
+                        <h2 data-i18n="image"></h2>
+                        <label class="sub-btn">
+                            <span data-i18n="upload"></span>
+                            <input id="imgInput" type="file" accept="image/*" hidden>
+                        </label>
+                        <p id="lowRes" class="warn" data-i18n="lowRes" hidden></p>
+                        <div class="row">
+                            <span class="row-label" data-i18n="size"></span>
+                            <input id="imgScale" type="range" min="0.2" max="4" step="0.01" value="1">
+                            <label class="color-pick" data-i18n-title="winColorHint"><input type="color" id="winColor" value="#3a3b42"><span data-i18n="winColor"></span></label>
+                        </div>
+                        <button id="imgReset" class="sub-btn" type="button" data-i18n="reset"></button>
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="name"></h2>
+                        <input id="nameInput" class="text-input" type="text" maxlength="12">
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="owner"></h2>
+                        <input id="ownerInput" class="text-input" type="text" maxlength="40">
+                        <p class="hint" data-i18n="ownerHint"></p>
+                    </div>
+                </div>
+
+                <!-- 2쪽: 요구 조건 · 제공 클래스 -->
+                <div class="page" data-page="1" hidden>
+                    <div class="group">
+                        <h2 data-i18n="req"></h2>
+                        <div id="reqPickers"></div>
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="give"></h2>
+                        <div class="sub-label" data-i18n="left"></div>
+                        <div class="picker" id="giveL"></div>
+                        <div class="sub-label" data-i18n="right"></div>
+                        <div class="picker" id="giveR"></div>
+                    </div>
+                </div>
+
+                <!-- 3쪽: 완전 능력 · 결합 능력 -->
+                <div class="page" data-page="2" hidden>
+                    <div class="group">
+                        <h2 data-i18n="force"></h2>
+                        <div class="picker" id="forcePick"></div>
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="combo"></h2>
+                        <div class="sub-label" data-i18n="left"></div>
+                        <div class="picker" id="comboL"></div>
+                        <div class="sub-label" data-i18n="right"></div>
+                        <div class="picker" id="comboR"></div>
+                    </div>
+                </div>
+
+                <!-- 페이지 이동 -->
+                <div class="pager pager-bottom">
+                    <button id="pagePrev" class="sub-btn" type="button">◀ <span data-i18n="prev"></span></button>
+                    <div class="pager-mid">
+                        <button type="button" class="pager-title" id="pageTitle"></button>
+                        <div class="dots" id="pageDots"></div>
+                    </div>
+                    <button id="pageNext" class="sub-btn" type="button"><span data-i18n="next"></span> ▶</button>
+                </div>
+                </div>
+            </div>
+
+            <!-- 나열 (편집기가 이 안으로 옮겨짐: 1 나열 → 2 이미지·이름 → 3 요구 조건·제공 클래스 → 4 능력) -->
+            <div class="tab-body" data-body="row" hidden>
+                <div id="rowEditTitle" class="row-edit-title" hidden></div>
+                <div id="rowEditorSlot"></div>
+            </div>
+
+            <!-- 저장 -->
+            <div class="tab-body" data-body="save" hidden>
+                <div class="group">
+                    <div class="row">
+                        <span class="row-label" data-i18n="spinSrc"></span>
+                        <div class="seg" id="spinSrc">
+                            <button type="button" data-v="front" class="on" data-i18n="srcFront"></button>
+                            <button type="button" data-v="row" data-i18n="srcRow"></button>
+                        </div>
+                    </div>
+                    <p class="hint" id="saveSrcHint"></p>
+                </div>
+                <div class="group">
+                    <h2 data-i18n="savePng"></h2>
+                    <div class="btn-row">
+                        <button id="pngFront" class="primary" type="button" data-i18n="savePngFront"></button>
+                    </div>
+                    <p class="hint" data-i18n="savePngNote"></p>
+                </div>
+                <div class="group">
+                    <h2 data-i18n="spinTitle"></h2>
+                    <div class="row">
+                        <span class="row-label" data-i18n="motion"></span>
+                        <div class="seg" id="spinMotion">
+                            <button type="button" data-v="spin" class="on" data-i18n="motionSpin"></button>
+                            <button type="button" data-v="fan" data-i18n="motionFan"></button>
+                            <button type="button" data-v="slide" data-i18n="motionSlide"></button>
+                            <button type="button" data-v="shoe" data-i18n="motionShoe"></button>
+                            <button type="button" data-v="cross" data-i18n="motionCross"></button>
+                            <button type="button" data-v="rise" data-i18n="motionRise"></button>
+                            <button type="button" data-v="baccarat" data-i18n="motionBaccarat"></button>
+                        </div>
+                    </div>
+                    <div class="row motion-opt" data-motions="shoe" hidden>
+                        <span class="row-label" data-i18n="optFrom"></span>
+                        <div class="seg" id="spinShoeFrom">
+                            <button type="button" data-v="right" class="on" data-i18n="fromRight"></button>
+                            <button type="button" data-v="left" data-i18n="fromLeft"></button>
+                            <button type="button" data-v="top" data-i18n="fromTop"></button>
+                            <button type="button" data-v="bottom" data-i18n="fromBottom"></button>
+                        </div>
+                    </div>
+                    <div class="row motion-opt" data-motions="rise" hidden>
+                        <span class="row-label" data-i18n="optFrom"></span>
+                        <div class="seg" id="spinRiseFrom">
+                            <button type="button" data-v="bottom" class="on" data-i18n="fromBottom"></button>
+                            <button type="button" data-v="top" data-i18n="fromTop"></button>
+                        </div>
+                    </div>
+                    <div class="row motion-opt" data-motions="cross" hidden>
+                        <span class="row-label" data-i18n="crossFirst"></span>
+                        <div class="seg" id="spinCross">
+                            <button type="button" data-v="top" class="on" data-i18n="crossTop"></button>
+                            <button type="button" data-v="bottom" data-i18n="crossBottom"></button>
+                        </div>
+                    </div>
+                    <div class="row motion-opt" data-motions="shoe cross" hidden>
+                        <span class="row-label" data-i18n="optOrder"></span>
+                        <div class="seg" id="spinOrder">
+                            <button type="button" data-v="lr" class="on" data-i18n="orderLR"></button>
+                            <button type="button" data-v="rl" data-i18n="orderRL"></button>
+                            <button type="button" data-v="center" data-i18n="orderCenter"></button>
+                        </div>
+                    </div>
+                    <div class="row motion-opt" data-motions="shoe cross" hidden>
+                        <span class="row-label" data-i18n="optExit"></span>
+                        <div class="seg" id="spinExit">
+                            <button type="button" data-v="back" data-i18n="exitBack"></button>
+                            <button type="button" data-v="through" data-i18n="exitThrough"></button>
+                        </div>
+                    </div>
+                    <div class="row motion-opt" data-motions="fan slide" hidden>
+                        <span class="row-label" data-i18n="optSpread"></span>
+                        <input id="spinSpread" type="range" min="0" max="1" step="0.05" value="0.5">
+                    </div>
+                    <div class="row motion-opt" data-motions="fan" hidden>
+                        <span class="row-label" data-i18n="optAngle"></span>
+                        <input id="spinFanAngle" type="range" min="0" max="1" step="0.05" value="0.5">
+                        <span id="spinFanAngleVal" class="len-val"></span>
+                    </div>
+                    <div class="row motion-opt" data-motions="baccarat" hidden>
+                        <span class="row-label" data-i18n="optFlip"></span>
+                        <div class="seg" id="spinFlip">
+                            <button type="button" data-v="1" data-i18n="speed1"></button>
+                            <button type="button" data-v="2" class="on" data-i18n="speed2"></button>
+                            <button type="button" data-v="3" data-i18n="speed3"></button>
+                        </div>
+                    </div>
+                    <p class="hint" id="motionHint" hidden></p>
+                    <div class="row spin-only" id="spinModeRow" hidden>
+                        <span class="row-label" data-i18n="spinMode"></span>
+                        <div class="seg" id="spinMode">
+                            <button type="button" data-v="sync" class="on" data-i18n="modeSync"></button>
+                            <button type="button" data-v="wave" data-i18n="modeWave"></button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="spinRatio"></span>
+                        <div class="seg" id="spinRatio">
+                            <button type="button" data-v="auto" class="on" data-i18n="ratioAuto"></button>
+                            <button type="button" data-v="1:1">1:1</button>
+                            <button type="button" data-v="4:3">4:3</button>
+                            <button type="button" data-v="16:9">16:9</button>
+                        </div>
+                    </div>
+                    <canvas id="spinPreview" class="spin-prev" width="360" height="360"></canvas>
+                    <p id="spinNoGL" class="warn" data-i18n="spinNoGL" hidden></p>
+                    <div class="sub-label" data-i18n="spinBg"></div>
+                    <div class="swatches" id="bgSwatches">
+                        <button type="button" data-bg="#f2f2f4" style="background:#f2f2f4" data-i18n-title="themeLight"></button>
+                        <button type="button" data-bg="#2f3035" style="background:#2f3035" data-i18n-title="themeGray"></button>
+                        <button type="button" data-bg="#111215" style="background:#111215" data-i18n-title="themeDark"></button>
+                        <label class="color-pick"><input type="color" id="bgColor" value="#5a4fcf"><span data-i18n="spinCustom"></span></label>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="spinLen"></span>
+                        <input id="spinLen" type="range" min="3" max="6" step="0.5" value="4">
+                        <span id="spinLenVal" class="len-val">4s</span>
+                    </div>
+                    <div class="row spin-only">
+                        <span class="row-label" data-i18n="spinLean"></span>
+                        <input id="spinLeanIn" type="range" min="0" max="35" step="1" value="18">
+                        <span id="spinLeanVal" class="len-val">18°</span>
+                    </div>
+                    <div class="row spin-only">
+                        <span class="row-label" data-i18n="spinDir"></span>
+                        <div class="seg" id="spinDir">
+                            <button type="button" data-dir="1" class="on" data-i18n="dirCW"></button>
+                            <button type="button" data-dir="-1" data-i18n="dirCCW"></button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="spinSpeed"></span>
+                        <div class="seg" id="spinSpeed">
+                            <button type="button" data-turns="1" class="on" data-i18n="speed1"></button>
+                            <button type="button" data-turns="2" data-i18n="speed2"></button>
+                            <button type="button" data-turns="3" data-i18n="speed3"></button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="gifSize"></span>
+                        <div class="seg" id="spinGifSize">
+                            <button type="button" data-v="420" class="on" data-i18n="gifNormal"></button>
+                            <button type="button" data-v="600" data-i18n="gifLarge"></button>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="mp4Btn" class="primary" type="button">MP4</button>
+                        <button id="gifBtn" class="primary" type="button">GIF</button>
+                    </div>
+                    <div class="progress" id="spinProg" hidden><div></div></div>
+                    <p class="hint" id="spinFileSize" hidden></p>
+                    <p class="hint" data-i18n="spinNote"></p>
+                    <p class="warn" data-i18n="gifWarn"></p>
+                </div>
+                <div class="group">
+                    <h2 data-i18n="savePdf"></h2>
+                    <button id="pdfBtn" class="primary wide" type="button" data-i18n="savePdfBtn"></button>
+                    <p class="hint" data-i18n="savePdfNote"></p>
+                </div>
+                <div class="group">
+                    <h2 data-i18n="backup"></h2>
+                    <div class="btn-row">
+                        <button id="exportBtn" class="sub-btn" type="button" data-i18n="exportBtn"></button>
+                        <button id="importBtn" class="sub-btn" type="button" data-i18n="importBtn"></button>
+                        <input id="importFile" type="file" accept=".json,application/json" hidden>
+                    </div>
+                    <p class="hint" data-i18n="backupHint"></p>
+                </div>
+            </div>
+
+            </section>
+    </main>
+
+    <!-- ===== 바닥글: 42LAB 으로 합칠 때 42LAB 바닥글로 바꿀 수 있음 (내용은 app.js applyLang 에서 채움) ===== -->
+    <footer class="foot" id="footCredit"></footer>
+
+    <!-- 공지 창 -->
+    <div class="modal" id="noticeModal" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+            <div class="modal-head">
+                <h2 id="noticeTitle" data-i18n="notice"></h2>
+                <button class="modal-x" id="noticeClose" type="button" aria-label="close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="seg notice-tabs" id="noticeTabs"></div>
+                <div class="notice-card">
+                    <div id="noticeIntro" class="lines"></div>
+                    <hr>
+                    <div id="noticeTips" class="lines tips"></div>
+                    <hr>
+                    <div id="noticeClosing" class="lines"></div>
+                    <hr>
+                    <details class="upd">
+                        <summary>업데이트 / Updates / 更新 <span class="caret">▾</span></summary>
+                        <ul id="updateList" class="updates"></ul>
+                    </details>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <label class="chk"><input type="checkbox" id="dontShow"> <span data-i18n="dontShow"></span></label>
+                <button class="primary" id="noticeOk" type="button" data-i18n="ok"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/pdf.js"></script>
+    <script src="js/zip.js"></script>
+    <script src="js/random.js"></script>
+    <script src="js/spin.js"></script>
+    <script src="js/row.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/backup.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="gray">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIRLS' FRONTLINE //:_ NEURAL CLOUD · Board Game Piece</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Sans+TC:wght@900&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top">
+        <div class="brand">
+            <div class="brand-eyebrow">GIRLS' FRONTLINE //:_ NEURAL CLOUD</div>
+            <div class="brand-title" data-i18n="subtitle"></div>
+            <div class="brand-accent">boardgame piece</div>
+        </div>
+        <div class="top-tools">
+            <div class="seg" id="langSeg" role="group" aria-label="Language"></div>
+            <div class="seg" id="themeSeg" role="group" aria-label="Theme">
+                <button type="button" data-theme-v="light" data-i18n="themeLight"></button>
+                <button type="button" data-theme-v="gray" data-i18n="themeGray"></button>
+                <button type="button" data-theme-v="dark" data-i18n="themeDark"></button>
+            </div>
+            <button id="noticeBtn" class="seg-btn" type="button" data-i18n="notice"></button>
+        </div>
+    </header>
+
+    <main class="app">
+        <!-- 미리보기 -->
+        <section class="preview">
+            <div class="stage" id="stage">
+                <canvas id="card" width="1600" height="2800"></canvas>
+            </div>
+            <p class="hint" data-i18n="dragHint"></p>
+        </section>
+
+        <!-- 입력 -->
+        <section class="panel">
+            <nav class="tabs" role="tablist">
+                <button class="tab on" data-tab="front" data-i18n="tabFront"></button>
+                <button class="tab" data-tab="row" data-i18n="tabRow"></button>
+                <button class="tab" data-tab="save" data-i18n="tabSave"></button>
+            </nav>
+
+            <!-- 낱장 -->
+            <div class="tab-body" data-body="front">
+                <div id="editorHome"></div>
+                <div id="editor">
+                <div class="group" id="newBox">
+                    <button id="newBtn" class="sub-btn" type="button" data-i18n="newPiece"></button>
+                </div>
+
+                <!-- 나열 페이지 (나열 탭에서만) -->
+                <div class="page" data-page="row" hidden>
+                    <div class="group">
+                        <div class="btn-row">
+                            <button id="rowAddBtn" class="primary" type="button">＋ <span data-i18n="rowAdd"></span></button>
+                            <span id="rowCount" class="row-count"></span>
+                        </div>
+                        <p class="hint" id="rowHint"></p>
+                        <div id="rowList" class="row-list"></div>
+                    </div>
+                    <div class="group">
+                        <div class="sub-label" data-i18n="rowBg"></div>
+                        <div class="swatches" id="rowSwatches">
+                            <button type="button" data-bg="#f2f2f4" style="background:#f2f2f4" data-i18n-title="themeLight"></button>
+                            <button type="button" data-bg="#2f3035" style="background:#2f3035" data-i18n-title="themeGray"></button>
+                            <button type="button" data-bg="#111215" style="background:#111215" data-i18n-title="themeDark"></button>
+                            <label class="color-pick"><input type="color" id="rowColor" value="#5a4fcf"><span data-i18n="custom"></span></label>
+                        </div>
+                        <button id="rowSaveBtn" class="primary wide" type="button" data-i18n="rowSave" style="margin-top:12px"></button>
+                        <p class="hint" id="rowFileSize" hidden></p>
+                    </div>
+                </div>
+
+                <!-- 이미지 · 이름 -->
+                <div class="page" data-page="0">
+                    <div class="group">
+                        <h2 data-i18n="image"></h2>
+                        <div class="btn-row up-row">
+                            <label class="sub-btn">
+                                <span data-i18n="upload"></span>
+                                <input id="imgInput" type="file" accept="image/*" hidden>
+                            </label>
+                            <label class="sub-btn">
+                                <span data-i18n="uploadBg"></span>
+                                <input id="bgInput" type="file" accept="image/*" hidden>
+                            </label>
+                            <button id="bgRemove" class="sub-btn" type="button" data-i18n="bgRemove"></button>
+                        </div>
+                        <p class="hint" data-i18n="imgHint"></p>
+                        <p id="lowRes" class="warn" data-i18n="lowRes" hidden></p>
+                        <div class="row">
+                            <span class="row-label" data-i18n="target"></span>
+                            <div class="seg" id="targetSeg">
+                                <button type="button" data-v="char" class="on" data-i18n="targetChar"></button>
+                                <button type="button" data-v="bg" data-i18n="targetBg"></button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span class="row-label" data-i18n="size"></span>
+                            <input id="imgScale" type="range" min="0.2" max="4" step="0.01" value="1">
+                            <label class="color-pick" data-i18n-title="winColorHint"><input type="color" id="winColor" value="#3a3b42"><span data-i18n="winColor"></span></label>
+                        </div>
+                        <button id="imgReset" class="sub-btn" type="button" data-i18n="reset"></button>
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="name"></h2>
+                        <input id="nameInput" class="text-input" type="text" maxlength="12">
+                    </div>
+                    <div class="group">
+                        <h2 data-i18n="owner"></h2>
+                        <input id="ownerInput" class="text-input" type="text" maxlength="40">
+                        <p class="hint" data-i18n="ownerHint"></p>
+                    </div>
+                </div>
+
+                <!-- 페이지 이동 (나열 탭에서만: 1 나열 → 2 이미지·이름) -->
+                <div class="pager pager-bottom" id="pager" hidden>
+                    <button id="pagePrev" class="sub-btn" type="button">◀ <span data-i18n="prev"></span></button>
+                    <div class="pager-mid">
+                        <button type="button" class="pager-title" id="pageTitle"></button>
+                        <div class="dots" id="pageDots"></div>
+                    </div>
+                    <button id="pageNext" class="sub-btn" type="button"><span data-i18n="next"></span> ▶</button>
+                </div>
+                </div>
+            </div>
+
+            <!-- 나열 (편집기가 이 안으로 옮겨짐) -->
+            <div class="tab-body" data-body="row" hidden>
+                <div id="rowEditTitle" class="row-edit-title" hidden></div>
+                <div id="rowEditorSlot"></div>
+            </div>
+
+            <!-- 저장 -->
+            <div class="tab-body" data-body="save" hidden>
+                <div class="group">
+                    <div class="row">
+                        <span class="row-label" data-i18n="saveSrc"></span>
+                        <div class="seg" id="saveSrc">
+                            <button type="button" data-v="front" class="on" data-i18n="srcFront"></button>
+                            <button type="button" data-v="row" data-i18n="srcRow"></button>
+                        </div>
+                    </div>
+                    <p class="hint" id="saveSrcHint" hidden></p>
+                </div>
+                <div class="group">
+                    <h2 data-i18n="savePng"></h2>
+                    <button id="pngBtn" class="primary wide" type="button" data-i18n="savePngBtn"></button>
+                    <p class="hint" id="pngFileSize" hidden></p>
+                    <p class="hint" data-i18n="savePngNote"></p>
+                </div>
+                <div class="group">
+                    <h2 data-i18n="d3Title"></h2>
+                    <div class="row">
+                        <span class="row-label" data-i18n="d3Form"></span>
+                        <div class="seg" id="d3Form">
+                            <button type="button" data-v="block" class="on" data-i18n="formBlock"></button>
+                            <button type="button" data-v="stand" data-i18n="formStand"></button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="d3Thick"></span>
+                        <input id="d3Thick" type="range" min="5" max="25" step="1" value="15">
+                        <span id="d3ThickVal" class="len-val">15mm</span>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="d3Motion"></span>
+                        <div class="seg" id="d3Play">
+                            <button type="button" data-v="spin" class="on" data-i18n="playSpin"></button>
+                            <button type="button" data-v="still" data-i18n="playStill"></button>
+                            <button type="button" data-v="throw" data-i18n="playThrow"></button>
+                        </div>
+                        <button id="d3Reroll" class="sub-btn" type="button" hidden>🎲 <span data-i18n="reroll"></span></button>
+                    </div>
+                    <div class="row" id="d3ModeRow" hidden>
+                        <span class="row-label" data-i18n="d3Mode"></span>
+                        <div class="seg" id="d3Mode">
+                            <button type="button" data-v="sync" class="on" data-i18n="modeSync"></button>
+                            <button type="button" data-v="wave" data-i18n="modeWave"></button>
+                        </div>
+                    </div>
+                    <div class="row" id="d3AngleRow" hidden>
+                        <span class="row-label" data-i18n="d3Angle"></span>
+                        <input id="d3Angle" type="range" min="-180" max="180" step="1" value="25">
+                        <span id="d3AngleVal" class="len-val">25°</span>
+                    </div>
+                    <canvas id="d3View" class="spin-prev" width="720" height="720"></canvas>
+                    <details class="d3-opt">
+                        <summary><span data-i18n="d3Opt"></span> <span class="caret">▾</span></summary>
+                        <div class="row"><span class="row-label" data-i18n="optSheen"></span><input type="range" data-opt="sheen" min="0" max="2" step="0.05"><span class="len-val"></span></div>
+                        <div class="row"><span class="row-label" data-i18n="optGlass"></span><input type="range" data-opt="glass" min="0" max="2" step="0.05"><span class="len-val"></span></div>
+                        <div class="row"><span class="row-label" data-i18n="optShadow"></span><input type="range" data-opt="shadow" min="0" max="2" step="0.05"><span class="len-val"></span></div>
+                        <div class="row"><span class="row-label" data-i18n="optMatte"></span><input type="range" data-opt="matte" min="0" max="2" step="0.05"><span class="len-val"></span></div>
+                        <button id="d3OptReset" class="sub-btn" type="button" data-i18n="optReset"></button>
+                    </details>
+                    <div class="sub-label" data-i18n="d3Bg"></div>
+                    <div class="swatches" id="d3Swatches">
+                        <button type="button" data-bg="#f2f2f4" style="background:#f2f2f4" data-i18n-title="themeLight"></button>
+                        <button type="button" data-bg="#2f3035" style="background:#2f3035" data-i18n-title="themeGray"></button>
+                        <button type="button" data-bg="#111215" style="background:#111215" data-i18n-title="themeDark"></button>
+                        <label class="color-pick"><input type="color" id="d3Color" value="#5a4fcf"><span data-i18n="custom"></span></label>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="d3Ratio"></span>
+                        <div class="seg" id="d3Ratio">
+                            <button type="button" data-v="1:1" class="on">1:1</button>
+                            <button type="button" data-v="4:5">4:5</button>
+                            <button type="button" data-v="9:16">9:16</button>
+                            <button type="button" data-v="16:9">16:9</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="d3Len"></span>
+                        <input id="d3Len" type="range" min="3" max="8" step="0.5" value="5">
+                        <span id="d3LenVal" class="len-val">5s</span>
+                    </div>
+                    <div class="row">
+                        <span class="row-label" data-i18n="gifSize"></span>
+                        <div class="seg" id="d3GifSize">
+                            <button type="button" data-v="420" class="on" data-i18n="gifNormal"></button>
+                            <button type="button" data-v="600" data-i18n="gifLarge"></button>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="d3Mp4" class="primary" type="button">MP4</button>
+                        <button id="d3Gif" class="primary" type="button">GIF</button>
+                        <button id="d3Png" class="primary" type="button">PNG</button>
+                    </div>
+                    <div class="progress" id="d3Prog" hidden><div></div></div>
+                    <p class="hint" id="d3FileSize" hidden></p>
+                    <p class="warn" id="d3Fail" data-i18n="d3Fail" hidden></p>
+                    <p class="hint" data-i18n="d3SaveNote"></p>
+
+                    <p id="d3NoGL" class="warn" data-i18n="d3NoGL" hidden></p>
+                    <p class="hint" data-i18n="d3Hint"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot" id="footCredit"></footer>
+
+    <!-- 공지 창 -->
+    <div class="modal" id="noticeModal" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+            <div class="modal-head">
+                <h2 id="noticeTitle" data-i18n="notice"></h2>
+                <button class="modal-x" id="noticeClose" type="button" aria-label="close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="seg notice-tabs" id="noticeTabs"></div>
+                <div class="notice-card">
+                    <div id="noticeIntro" class="lines"></div>
+                    <hr>
+                    <div id="noticeTips" class="lines tips"></div>
+                    <hr>
+                    <div id="noticeClosing" class="lines"></div>
+                    <hr>
+                    <details class="upd">
+                        <summary>업데이트 / Updates / 更新 <span class="caret">▾</span></summary>
+                        <ul id="updateList" class="updates"></ul>
+                    </details>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <label class="chk"><input type="checkbox" id="dontShow"> <span data-i18n="dontShow"></span></label>
+                <button class="primary" id="noticeOk" type="button" data-i18n="ok"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/row.js"></script>
+    <script src="js/gif.js"></script>
+    <script src="js/acrylic.js"></script>
+    <script src="js/throw.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
