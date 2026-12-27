@@ -10,7 +10,9 @@ const SPEEDS=[1,2,3,5,10];
 const POS_X={1:230,2:560,3:960,4:1360,5:1690};
 const bgURL=p=>ART+'images/avg/'+p+'.webp';
 const charName=p=>/^prof_[fm]_avg$/.test(p)?(profGender()==='m'?'prof_m_avg':'prof_f_avg'):p;
-const charURL=p=>{p=charName(p);return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
+// 스토리 몸 그림이 빈 껍데기(다른 그림을 가리킴)인 인형: 실제로 얹히는 그림 (그림 맞추기로 확인)
+const BODY_ALIAS={octogen_avg:'octogen_p2'};
+const charURL=p=>{p=charName(p);p=BODY_ALIAS[p]||p;return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
 // v1.9.38 표정: data/avg_face.json = 이름 → [x, y, 크기, 몸 그림 가로, 세로] (몸 그림 안 얼굴 자리, 그림 맞춰 찾은 값)
 let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data/avg_face.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>FACE=j);
 const BOX=1700;
