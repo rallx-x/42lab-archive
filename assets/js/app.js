@@ -2796,7 +2796,7 @@ async function showVideos({push=true,tab=null}={}){
   for(const o of list){if(vidRole&&o.d.role!==vidRole)continue;if(s&&!(o.d.name+' '+(o.d.nameEn||'')+' '+o.skill).toLowerCase().includes(s))continue;n++;
    const title=o.d.name+(o.skin?' · '+L('스킨'):'');const c=vidCard(base+o.cut+'.'+ULT_EXT,title,o.skill,()=>vidPlay(base+o.cut+'.'+ULT_EXT,title+' — '+o.skill,{loop:true,muted:true}),true);
    if(o.skin){c.dataset.skin=o.skin;c.dataset.key=o.d.voiceKey}
-   const go=el('button','vid-doll');go.type='button';go.title=L('인형 정보');go.append(ic('right'));go.onclick=e=>{e.stopPropagation();showDoll(o.d.voiceKey)};c.append(go);g.append(c)}
+   const go=el('button','vid-doll');go.type='button';go.title=L('인형 정보');go.setAttribute('aria-label',L('인형 정보'));go.append(ic('user'),el('span','',L('인형 정보')));go.onclick=e=>{e.stopPropagation();showDoll(o.d.voiceKey)};c.append(go);g.append(c)}
   cnt.textContent=n+L('개');if(!n)g.append(el('p','load-note','맞는 영상이 없어요.'));skinNames()};
  for(const r of ['',...roles]){const b=el('button','cat-tab wr-tab'+(vidRole===r?' selected':''),r||L('전체'));b.type='button';b.onclick=()=>{vidRole=r;rt.querySelectorAll('.wr-tab').forEach(x=>x.classList.toggle('selected',x===b));draw()};rt.append(b)}
  q.oninput=draw;bar.append(rt,q,cnt);body.append(bar,g);draw();
