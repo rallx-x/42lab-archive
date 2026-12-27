@@ -461,3 +461,4 @@
   - cpt00_pv: 곡(하나, 유메, 피에로) 게임 파일에 없음 → 영상만. 남는 곡: GF_YT_PV 95.9초, Mus_PV_23Anniversary 52초(Activity/anniversary23 짝?)
   - 결과: 사용자 PC D:\pnc-ref\pv\final (KO_KR + 기본판 21개) → 다음: 영상 전용 Pages 프로젝트에 올리기
   - 사용자 결정: 새 Pages 프로젝트 42lab-pv 에 final 폴더 올리기 · 한국어=KO_KR / 다른 언어=기본판 (music_live 는 기본판만)
+  - 2026-12-27 42lab-pv.pages.dev 올림 확인: 21개 전부 열림 · cpt00_pv(2개)만 소리 없음(곡 없음, 정상) · 나머지 소리 있음 · 모두 25MB 이하
