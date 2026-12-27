@@ -2820,3 +2820,16 @@ body.cs-group :is(.reader,.chat-sample) .entry.cont{margin-top:-8px}
 .fy-line-fig small{font-size:12px;color:var(--sub)}
 @media(max-width:1100px){.fy-line-body .fy-prod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){.fy-line-body{display:block;padding:4px 12px 12px}.fy-line-fig{display:none}.fy-line-body .fy-prod-grid{grid-template-columns:1fr}}
+/* v1.9.34 오아시스: 건설 조건 · 레벨 표를 칸 아래 접기 줄로 묶기 */
+.oa-foot{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.oa-card>.oa-foot .oa-levels{margin-top:0}
+.oa-foot .oa-copies{margin:0;padding:0;border:0;border-radius:0;font-size:inherit}
+.oa-foot .oa-copies[open]{padding-bottom:4px}
+.oa-foot .oa-copy-list{margin:6px 0 0;font-size:12px}
+/* v1.9.34 육성: 직군 필터 · 간단/상세 · 능력치 접기 */
+.grow-pick .grow-mode{margin-left:auto;flex:0 0 auto}
+.grow-role{margin:8px 0 14px;flex-wrap:wrap}
+.grow-stats-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.grow-stats-det>summary::-webkit-details-marker{display:none}
+.grow-stats-det>summary::before{content:'▶';font-size:11px;color:var(--accent);transition:transform .15s}
+.grow-stats-det[open]>summary::before{transform:rotate(90deg)}
