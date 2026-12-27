@@ -83,7 +83,10 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
  const def=defs().get(id)||hint||{};const isBg=def.imgType===2||(!!hint&&hint._bg);const path=def.imgPath||hint?.path;if(!path)return null;
  const w=el('div',isBg?'avg-bgw':'avg-char');const im=new Image();im.alt='';im.decoding='async';
  if(isBg){im.className='avg-bgimg';im.src=bgURL(path);im.onerror=()=>w.classList.add('miss');w.style.zIndex=String(def.order??Math.min(id,90))}
- else{const cp=def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path;im.src=charURL(cp);im.onerror=()=>{w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'');soloFace(S.imgs.get(id))};w.style.zIndex=String(100+(id%100))}
+ else{const cp=def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path;im.src=charURL(cp);im.onerror=()=>{
+  // 스토리용 몸 그림이 없으면 일반 스탠딩(lpic_<이름>)으로 한 번 더 (솔 · 윌로우 등 20명)
+  const base=charName(cp).replace(/_avg$/,'');if(!im.dataset.std&&base!==charName(cp)){im.dataset.std='1';im.src=ART+'character/'+base+'/lpic_'+base+'/lpic_'+base+'.webp';return}
+  w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'');soloFace(S.imgs.get(id))};w.style.zIndex=String(100+(id%100))}
  let fit=null,face=null;if(isBg)w.append(im);else{fit=el('div','avg-fit');face=new Image();face.className='avg-face';face.alt='';face.hidden=true;fit.append(im,face);w.append(fit)}
  (isBg?S.bg:S.cl).append(w);
  o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}

@@ -1,5 +1,5 @@
-# 스토리 표정 위치 찾기 (2026-12-27) — 몸 그림(lpic_<이름>) 안에서 얼굴 그림(face_<n>) 자리를 그림 맞추기로 찾음 → facepos.json (python run.py avg_list.txt)
-# 결과에서 점수 ≥0.75 또는 (≥0.45 이고 크기/가로 ≥0.08) 만 data/avg_face.json 으로
+# 스토리 표정 위치 찾기 — 몸 그림 안 얼굴 그림 자리를 그림 맞추기로 찾음. NOBODY=1 이면 몸 없는 인형을 일반 스탠딩(lpic_<이름>)에 맞춤 (nobody.txt)
+# 채택: 점수 ≥0.75 또는 (≥0.45 이고 크기/가로 ≥0.08) → data/avg_face.json [x,y,크기,가로,세로]
 import cv2,numpy as np,re,json,sys,urllib.request,collections
 from concurrent.futures import ThreadPoolExecutor
 L=open(sys.argv[1]).read().split('\n');B='https://42lab-res-art.pages.dev/'
@@ -37,8 +37,15 @@ def one(n):
             if m2>best[0]:best=(m2,t.shape[1],(x0+l2[0],y0+l2[1]))
         m2,w,(x,y)=best;return n,[int(x),int(y),int(w),fid,round(float(m2),3),b.shape[1],b.shape[0]]
     except Exception as e:return n,str(e)
+import os
+if os.environ.get('NOBODY'):
+    for n in open('nobody.txt').read().split():
+        b=n[:-4]
+        if b not in('max2','sold'):bodies[n]=f'res/character/{b}/lpic_{b}/lpic_{b}.webp'
+    todo=[n for n in open('nobody.txt').read().split() if n in bodies]
+else:todo=[n for n in bodies if n in faces]
 out={}
 with ThreadPoolExecutor(8) as ex:
-    for i,(n,v) in enumerate(ex.map(one,[n for n in bodies if n in faces])):
+    for i,(n,v) in enumerate(ex.map(one,todo)):
         out[n]=v;print(i,n,v,flush=True)
-json.dump(out,open('facepos.json','w'))
+json.dump(out,open(os.environ.get('OUT','facepos.json'),'w'))
