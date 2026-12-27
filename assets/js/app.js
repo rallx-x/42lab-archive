@@ -1731,7 +1731,7 @@ async function showArchive({push=true}={}){
  const card=(eyebrow,name,desc,go)=>{const c=el('section','arc-card');const b=el('button','arc-main');b.type='button';b.onclick=go;
   const tx=el('span','arc-text');tx.append(el('span','eyebrow',eyebrow),el('strong','arc-name',name),el('span','arc-desc',desc));
   const n=el('span','arc-n');b.append(tx,n,ic('right','tri'));c.append(b);grid.append(c);return {c,n}};
- const itm=card('ITEMS','아이템','창고 · 선물 · 이벤트 보상',()=>showItems());
+ const itm=card('ITEMS','아이템','창고 · 선물 · 이벤트 보상',()=>showItems({cat:'0'}));
  const dorm=card('DORM','숙소','숙소 가구 · 테마 세트',()=>showItems({cat:String(DORM)}));
  const gim=card('GIMMICKS','기믹','알고리즘 · 함수 · 효과 사전 · 지휘 스킬 · 전략 총괄',()=>showAlgos());
  const cnt=(o,n)=>{if(tok===routeToken&&n)o.n.textContent=n.toLocaleString(window.UI_LOCALE||'ko-KR')+'개'};
@@ -1998,10 +1998,11 @@ async function showGrowth({push=true,cat=null}={}){
  const host=$('#dollView');host.replaceChildren(el('p','loading-note','불러오는 중…'));window.scrollTo(0,0);
  try{await Promise.all([loadGrowth(),loadDollIndex(),loadFairy(),loadEffects().catch(()=>null),loadStats().catch(()=>null),loadArma().catch(()=>null),window.siteReady?.catch(()=>{})])}catch(e){if(tok===routeToken)host.replaceChildren(error('불러오지 못했어요. ('+e.message+')'));return}
  if(tok!==routeToken)return;host.replaceChildren();
- const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));host.append(techLink('직군별 능력치 보너스(전자대항)는 전략 총괄에서 볼 수 있어요.','ea'));
+ const head=el('div','doll-list-head');const t=el('div');t.append(el('div','eyebrow','GAME / GROWTH'),el('h2','','육성 · 계산기'));head.append(t);host.append(head);host.append(groupSwitch('grow'));
  const bar=el('div','doll-controls wr-controls');const tabs=el('div','wr-tabs');
  for(const [k,n] of [['doll','인형'],['sprite','성령']]){const b=el('button','cat-tab wr-tab'+(k===growTab?' selected':''),n);b.type='button';b.onclick=()=>showGrowth({cat:k});tabs.append(b)}
- bar.append(tabs);host.append(bar);
+ /* v1.9.33 전략 총괄 안내는 인형 · 성령 줄 오른쪽 끝으로 */const tl=techLink('직군별 능력치 보너스(전자대항)는 전략 총괄에서 볼 수 있어요.','ea');tl.classList.add('wr-bar-note');
+ bar.append(tabs,tl);host.append(bar);
  const body=el('div','grow-page');host.append(body);
  if(growTab==='sprite'){fairyHost=body;renderFairy();return}  // 성령 화면 안 단추로 다시 그릴 때도 이 자리에
  // 인형 고르기 (기업 순 · 이름) → 계산기
@@ -2556,14 +2557,22 @@ function renderItems(){
   if(grid.childNodes.length)box.append(grid);
   // v1.7.4 이벤트 폴더는 이벤트 순서(스토리 목록 순서, groups[g].ord)대로
   evs.sort((a,b)=>(groups[a[0]]?.ord??1e9)-(groups[b[0]]?.ord??1e9));
-  if(evs.length){const acc=el('div','wr-long ev-list');
-   for(const [g,ms] of evs){const item=el('section','wr-long-item');const h=el('button','wr-long-btn');h.type='button';
-    const nm=el('span','wr-long-title');nm.append(el('strong','',groups[g]?.title||''));h.append(nm,el('span','wr-long-len',ms.length+'개'),ic('right','tri'));
-    const panel=el('div','wr-long-panel');const fill=()=>{if(panel.childNodes.length)return;const gl=el('div','item-list ev-items');ms.forEach(m=>gl.append(itemCard(m)));panel.append(gl)};
-    const go=on=>{item.classList.toggle('open',on);h.setAttribute('aria-expanded',String(on));if(on)fill()};
-    h.onclick=()=>{const on=!item.classList.contains('open');go(on);if(on)openGroups.add(g);else openGroups.delete(g)};
-    if(openGroups.has(g))go(true);item.append(h,panel);acc.append(item)}
-   box.append(acc)}
+  // v1.9.33 이벤트 폴더 = 스토리 목록 카드 모양 (배너 그림 · 42LAB / 번호). 누르면 그 줄 바로 아래에 아이템이 펼쳐짐
+  if(evs.length){const grid=el('div','folder-grid ev-folder-grid');
+   const chap=t=>(typeof displayGroups!=='undefined'?displayGroups:[]).find(x=>chapterDisplayTitle(x)===t||x.title===t);
+   let open=null;const panel=el('div','ev-folder-panel');
+   const place=b=>{const cards=[...grid.querySelectorAll('.ev-folder')];const top=b.offsetTop;let last=b;for(const c of cards)if(c.offsetTop===top)last=c;last.after(panel)};
+   evs.forEach(([g,ms],i)=>{const t=groups[g]?.title||'';const cg=chap(t);
+    const b=el('button','folder-tile ev-folder');b.type='button';
+    const vis=el('div','folder-tile-visual');if(cg)vis.dataset.gid=cg.id;
+    vis.append(el('span','folder-tile-code','42LAB / '+String(i+1).padStart(2,'0')),(()=>{const d=el('span','folder-tile-symbol');d.append(ic('record'));return d})());
+    const info=el('div','folder-tile-info');info.append(el('strong','',t));if(cg?.subtitle)info.append(el('span','chapter-card-subtitle',cg.subtitle));info.append(el('small','',ms.length+'개'));
+    b.append(vis,info);if(cg)applyFolderArt(vis);
+    const show=()=>{grid.querySelectorAll('.ev-folder.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');panel.replaceChildren();
+     const hd=el('div','ev-folder-panel-head');hd.append(el('strong','',t),el('span','',ms.length+'개'));const gl=el('div','item-list ev-items');ms.forEach(m=>gl.append(itemCard(m)));panel.append(hd,gl);place(b)};
+    b.onclick=()=>{if(open===g){open=null;b.classList.remove('on');panel.remove();openGroups.delete(g);return}open=g;openGroups.clear();openGroups.add(g);show()};
+    grid.append(b);if(openGroups.has(g)&&!open){open=g;requestAnimationFrame(show)}});
+   box.append(grid)}
  };
  const draw=()=>{
   const q=dnorm(itemQuery);
@@ -2583,7 +2592,7 @@ function renderItems(){
 // v1.9.23 아이템 · 가구: 목록은 아이콘 칸만, 누르면 창에 그 카드(그림 · 이름 · 설명 · 펼치기)를 띄움
 // 카드를 창으로 옮겼다가 닫으면 제자리로 (단추 · 펼치기 동작 그대로)
 function itemPop(card){
- if(!card||card.classList.contains('popped'))return;const ph=document.createComment('item');card.replaceWith(ph);card.classList.add('popped');
+ if(!card||card.classList.contains('popped'))return;/* v1.9.33 목록 칸은 그대로 보이게: 진짜 카드는 창으로, 자리에는 똑같이 생긴 복사본 */const ph=card.cloneNode(true);ph.classList.add('item-ghost');ph.setAttribute('aria-hidden','true');ph.removeAttribute('id');card.replaceWith(ph);card.classList.add('popped');
  openInfo({title:card.querySelector('.item-name')?.textContent||'',items:[]});const d=$('#infoDialog');d.classList.add('item-pop-dialog');$('#infoBody').append(card);
  d.addEventListener('close',()=>{d.classList.remove('item-pop-dialog');card.classList.remove('popped');if(ph.isConnected)ph.replaceWith(card);else card.remove()},{once:true})}
 (function itemTiles(){const v=$('#dollView');if(!v)return;
@@ -2661,29 +2670,32 @@ async function showDormTheme(id,{push=true}={}){
  if(tok!==routeToken)return;
  const t=dormThemes().find(x=>x.id===String(id));if(!t){itemCat=DORM;await showItems({push});return}
  if(push)saveRoute({type:'dorm',id:t.id});
- $('#crumb').textContent='숙소 · '+t.name;host.replaceChildren();
+ $('#crumb').textContent='숙소 · '+t.name;host.replaceChildren();const pg=el('div','dorm-page');host.append(pg);
  const d=furnData;const cats=new Map(d.categories.map(c=>[c.id,c.name])),tn=new Map(d.themes.map(x=>[x.id,x.name]));
  const back=el('button','folder-back');back.type='button';back.append(ic('left'),document.createTextNode(' 숙소'));
  back.onclick=()=>{if(navCount>0)history.back();else{itemCat=DORM;showItems()}};
- const head=el('div','record-head');const h=el('div');h.append(el('div','eyebrow','DORM / THEME'),el('h2','',t.name));head.append(h,linkBtn('#dorm/'+t.id,t.name));
- host.append(back,head);
- if(t.info)host.append(el('p','dorm-theme-info dorm-page-info',cleanTags(t.info)));
+ const head=el('div','record-head');const h=el('div');h.append(el('div','eyebrow','DORM / THEME'),el('h2','',t.name));const acts=el('div','dorm-head-acts');
+ // v1.9.33 3D 보기 자리 (PC 전용 · 폰/터치에서는 숨김). 3D 모델은 아직 보류라 누르면 안내만
+ const v3=el('button','dorm-3d-btn');v3.type='button';v3.title='3D 보기';v3.setAttribute('aria-label','3D 보기');v3.append(ic('layers'),el('span','','3D'));v3.onclick=e=>{e.stopPropagation();toast('3D 보기는 준비 중이에요')};
+ acts.append(v3,linkBtn('#dorm/'+t.id,t.name));head.append(h,acts);
+ pg.append(back,head);
+ if(t.info)pg.append(el('p','dorm-theme-info dorm-page-info',cleanTags(t.info)));
  // 3D 프리셋 뷰 자리: site_info.home.dormPicBase 가 있으면 테마 그림(pics)을 띄움 (그림은 나중에)
- {const big=dormPic(t,'big')||dormPic(t,'plain');if(big){const pv=el('div','dorm-preview');const im=el('img');im.alt=t.name;im.loading='lazy';im.src=big;im.onerror=()=>pv.remove();pv.append(im);host.append(pv)}}
- const sub=el('span','section-sub',t.items.length+'개');host.append(sub);
+ {const big=dormPic(t,'big')||dormPic(t,'plain');if(big){const pv=el('div','dorm-preview');const im=el('img');im.alt=t.name;im.loading='lazy';im.src=big;im.onerror=()=>pv.remove();pv.append(im);pg.append(pv)}}
+ const sub=el('span','section-sub',t.items.length+'개');pg.append(sub);
  if(t.id===DORM_ETC){
   // v1.9.33 그 외 가구: 획득처별로 나눔 (sg = 데이터에 미리 넣은 분류)
   const G=[['basic','기본 가구'],['pass','멀티채널 패스 Plus'],['event','이벤트 보상'],['shop','상점 · 패키지'],['bonus','특전 · 콜라보'],['other','기타']];
   const by=new Map(G.map(([k])=>[k,[]]));t.items.forEach(o=>(by.get(o.sg)||by.get('other')).push(o));
-  const jump=el('div','dorm-src-jump');host.append(jump);
+  const jump=el('div','dorm-src-jump');pg.append(jump);
   for(const [k,lb] of G){const rows=by.get(k);if(!rows.length)continue;
    const sec=el('section','dorm-src');sec.id='dorm-src-'+k;
    const hd=el('h3','dorm-src-head');hd.append(document.createTextNode(lb),el('small','',rows.length+'개'));
    const grid=el('div','item-list dorm-page-list');rows.forEach(o=>grid.append(furnCard(o,cats.get(o.cat),x=>tn.get(x)||String(x),false)));
-   sec.append(hd,grid);host.append(sec);
+   sec.append(hd,grid);pg.append(sec);
    const b=el('button','dl-chip',lb);b.type='button';b.append(el('small','',' '+rows.length));b.onclick=()=>sec.scrollIntoView({behavior:'smooth',block:'start'});jump.append(b)}
   return}
- const grid=el('div','item-list dorm-page-list');t.items.forEach(o=>grid.append(furnCard(o,cats.get(o.cat),x=>tn.get(x)||String(x),t.id!==DORM_ETC)));host.append(grid);
+ const grid=el('div','item-list dorm-page-list');t.items.forEach(o=>grid.append(furnCard(o,cats.get(o.cat),x=>tn.get(x)||String(x),t.id!==DORM_ETC)));pg.append(grid);
 }
 // v1.2 프로필 선물 칸 → 아이템 (누르면 아이템 칸으로). 연결 정보가 있으면 그 순서 · 이름으로 다시 그림
 function giftLinks(w,vk,kind){loadItems().then(d=>{

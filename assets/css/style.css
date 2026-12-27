@@ -2783,3 +2783,25 @@ body.cs-group :is(.reader,.chat-sample) .entry.cont{margin-top:-8px}
 .dorm-src{margin:0 0 26px;scroll-margin-top:80px}
 .dorm-src-head{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font-size:17px}
 .dorm-src-head small{font-size:12px;color:var(--sub);font-weight:600}
+/* v1.9.33 숙소 테마 화면: 가운데 정렬 · 그림이 칸 밖으로 안 나가게 · 3D 보기 단추(PC 전용) */
+.dorm-page{max-width:1180px;margin:0 auto}
+.dorm-page .record-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:none}
+.dorm-head-acts{display:flex;align-items:center;gap:8px;flex:none}
+.dorm-page .dorm-page-info{max-width:none}
+.dorm-page .dorm-preview{max-width:none;display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--mono)}
+.dorm-page .dorm-preview img{display:block;width:100%;max-height:min(62vh,560px);object-fit:cover;border:0;border-radius:0}
+.dorm-3d-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
+.dorm-3d-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dorm-3d-btn .ic{width:14px;height:14px}
+@media (max-width:750px),(pointer:coarse){.dorm-3d-btn{display:none}}
+/* v1.9.33 아이템 이벤트 폴더: 스토리 카드 모양 · 펼친 칸은 한 줄 전체 */
+.ev-folder-grid{margin-top:6px}
+.ev-folder.on{outline:2px solid var(--accent);outline-offset:2px}
+.ev-folder-panel{grid-column:1/-1;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ev-folder-panel-head{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.ev-folder-panel-head span{font-size:12px;color:var(--sub)}
+/* v1.9.33 육성: 전략 총괄 안내를 탭 줄 오른쪽 끝에 */
+.wr-controls:has(.wr-bar-note){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wr-controls .wr-bar-note{margin:0 0 0 auto}
+@media(max-width:750px){.wr-controls .wr-bar-note{margin:0;width:100%}}
+@media(min-width:751px){.wr-controls:has(.wr-bar-note){flex-direction:row!important;flex-wrap:nowrap}.wr-controls .wr-bar-note{width:auto!important;flex:0 1 auto;margin-left:auto!important}}
