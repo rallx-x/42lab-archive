@@ -832,7 +832,7 @@ function bdayCalendar(){
   if(!isToday){const h=el('div','bday-pick-head');const back=el('button','bday-back','오늘로');back.type='button';back.onclick=()=>{picked=null;draw();showCards()};h.append(el('span','',key.slice(0,2)+'.'+key.slice(2)+' 생일'),back);cards.append(h)}
   if(!who.length)cards.append(el('p','bm-empty',isToday?'오늘 생일인 인형이 없어요.':'이날 생일인 인형이 없어요.'));
   if(!who.length&&isToday){const nx=nextBirthday(T);if(nx){const r=el('div','bday-next');r.append(el('span','bday-next-label','다음 생일'),el('span','bday-next-date',nx.key.slice(0,2)+'.'+nx.key.slice(2)),el('span','bday-next-d','D-'+nx.n));cards.append(r);who.push(...nx.who)}}
-  for(const x of who){const c=bdayCard(x,isToday);c.classList.add('bday-link');c.tabIndex=0;c.setAttribute('role','button');c.title=x.name+' 인형 정보';c.onclick=()=>bdayGo(x);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bdayGo(x)}};cards.append(c)}
+  for(const x of who){const c=bdayCard(x,x.birthday===todayKey);c.classList.add('bday-link');c.tabIndex=0;c.setAttribute('role','button');c.title=x.name+' 인형 정보';c.onclick=()=>bdayGo(x);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bdayGo(x)}};cards.append(c)}
  };
  const draw=()=>{
   const v=new Date(Date.UTC(T.y,T.m-1+calShift,1)),Y=v.getUTCFullYear(),M=v.getUTCMonth()+1,mm=String(M).padStart(2,'0');
