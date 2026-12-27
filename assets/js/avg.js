@@ -223,11 +223,15 @@ function openSetup(first){S.panelLock=!!first;root.classList.toggle('locked',!!f
  const row=(title,note,key,opts)=>{const sec=el('div','avg-set');sec.append(el('h4','',L(title)));if(note)sec.append(el('p','avg-set-note',L(note)));const r=el('div','avg-set-opts');
   for(const [v,lab,sub] of opts){const b=el('button','avg-set-opt'+(pick[key]===v?' on':''));b.type='button';b.append(el('strong','',L(lab)));if(sub)b.append(el('small','',L(sub)));b.onclick=e=>{e.stopPropagation();pick[key]=v;r.querySelectorAll('.avg-set-opt').forEach(x=>x.classList.toggle('on',x===b));sync()};r.append(b)}
   sec.append(r);body.append(sec)};
- row('교수','대사 속 교수 모습과 호칭','g',[['f','교수 (여)'],['m','교수 (남)']]);
+ // 교수: 사용자 창과 같은 모양 (이름 + 모습 그림 두 장)
+ {const sec=el('div','avg-set');sec.append(el('h4','',L('교수')));const nr=el('label','avg-set-name');nr.append(el('span','',L('교수 이름')));const nm=el('input');nm.type='text';nm.maxLength=16;nm.placeholder=L('교수');nm.value=get('nickname','')||'';nm.onclick=e=>e.stopPropagation();nm.onkeydown=e=>e.stopPropagation();nr.append(nm);sec.append(nr,el('p','avg-set-note',L('대사 속 「교수」 호칭이 이 이름으로 바뀌어 표시됩니다.')));
+  const r=el('div','avg-set-profs');for(const [v,img,lab] of [['f','prof_a','여성 교수'],['m','prof_b','남성 교수']]){const b=el('button','avg-set-prof'+(pick.g===v?' on':''));b.type='button';b.title=L(lab);b.setAttribute('aria-label',L(lab));const im=new Image();im.alt='';im.src=new URL('/assets/img/'+img+'.webp',location.origin).href;b.append(im);
+   b.onclick=e=>{e.stopPropagation();pick.g=v;r.querySelectorAll('.avg-set-prof').forEach(x=>x.classList.toggle('on',x===b));sync()};r.append(b)}
+  sec.append(el('div','avg-set-sub',L('교수 모습')),r);body.append(sec);pick.nm=nm}
  row('화면 효과','광과민성 발작 주의: 번쩍이는 연출은 모두 검정으로 바꿔 두었어요. 불편하면 줄이거나 꺼 주세요.','fx',[['on','기본','검정 번쩍임 · 흔들림 · 흐림'],['low','약하게','번쩍임을 더 옅게 · 흔들림 없음'],['off','끄기','번쩍임 · 흔들림 · 흐림 모두 없음']]);
  const ok=el('button','avg-set-ok',L('확인'));ok.type='button';body.append(ok);
  function sync(){ok.disabled=!(pick.g&&pick.fx)}sync();
- ok.onclick=e=>{e.stopPropagation();if(ok.disabled)return;const gChanged=pick.g!==get('profGender','f');set('profGender',pick.g);set('avgFx',pick.fx);set('avgSetup',1);S.panelLock=false;root.classList.remove('locked');closePanel();
+ ok.onclick=e=>{e.stopPropagation();if(ok.disabled)return;const nv=pick.nm.value.trim(),gChanged=pick.g!==get('profGender','f')||(nv||'')!==(get('nickname','')||'');set('profGender',pick.g);if(nv)set('nickname',nv);set('avgFx',pick.fx);set('avgSetup',1);S.panelLock=false;root.classList.remove('locked');closePanel();
   if(gChanged&&S.id){const i=S.i;open(S.id);if(i)window.avgJump(i)}else{fxApply(S.pages[S.i]&&S.pages[S.i].fx,0);if(!S.started){S.started=1;show()}}}}
 function closePanel(){S.panelOpen=false;if(S.panel)S.panel.classList.add('hidden');if(S.auto&&!S.typing)schedule()}
 function openLog(){const p=panel(L('로그'));
