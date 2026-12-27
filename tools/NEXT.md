@@ -467,3 +467,7 @@
 - 회차 데이터에 이미 timeline[].stage = {backgrounds[], characters[{path:'florence_avg',posId,dark,faceId}]} · bgm 있음 (루아에서 뽑아 둔 것)
 - 필요한 그림: 42lab-res-art 의 res/character/<이름>_avg/… (스탠딩 · Face) · 배경 · CG — 주소 규칙을 모름 → tools/avg_list.ps1 로 목록 받기
 - 1단계 계획: 회차 화면에 「연출 보기」 → 배경 + 스탠딩(posId 자리 · dark 는 어둡게) + 대화창 · 누르면 다음 줄 · BGM 기존 그대로. 표정(faceId)은 2단계(얼굴 위치 값 필요)
+
+## 💾 세이브 (2026-12-27) — 연출 보기 3단계 표정 (브랜치, 미배포 · v1.9.38 후보)
+- 표정 = 스탠딩(몸) 그림 위에 얼굴 그림을 얹는 구조 (사용자 판단도 같음). 위치값 data/avg_face.json (318명)
+- 다음: 몸 그림 없는 20명(솔 · 윌로우 등)은 일반 스탠딩(lpic_<이름>) 에서 몸을 가져와 얼굴 얹기
