@@ -512,3 +512,6 @@
 - 앱 화면: Mobbin (mobbin.com, 기능별 검색 · 일부 유료) · Dribbble · Behance (분위기 참고용)
 - 기준: Apple Human Interface Guidelines (누르는 칸 44pt) · Material Design 3 (m3.material.io)
 - 사용자가 캡처에 「이 부분」 표시해서 보내 주면 가져올 것 정리
+- 2026-12-28 (v1.9.48 후보) 맥스(max2_avg): 얼굴이 흑백뿐 → 기본 스탠딩 1번(lpic_max) 몸을 흑백 · 밝기 85% 로 (BODY_ALIAS · BODY_TINT, avg_face max2_avg [784,558,261]). 22tana_max 에서 확인. 2번 스탠딩도 자리는 맞지만 뒤 소품이 있어 1번
+- 고요한 밤의 선물(페르시카 크리스마스 스킨): 전용 궁극기 없음 (사용자 확인) — v1.9.31 부터 빠져 있음, 끝
+- 안드로이드: 사용자 지인이 주기적으로 확인 중 → 내 할 일 목록에서 뺌
