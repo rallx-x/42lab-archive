@@ -506,3 +506,9 @@
 - 불투명: 위 탭 알약 · 분류 탭 · 홈 검색칸 · 스크롤 때 머리줄의 유리(반투명 + 흐림) 효과 → 판 색 그대로
 - 예외: 홈 물방울 단추(사용자 요청 효과)는 동글 · 유리 유지
 - **모바일(접수만, 나중에)**: 누르는 칸 최소 44px · 오른쪽 위 단추 4개(우체통 · 사용자 · 공유 · 설정)를 「⋯」 하나로 합치기
+
+## 모바일 UI 참고 사이트 (2026-12-28 — 사용자가 저녁에 확인하기로)
+- 게임 UI: Game UI Database (gameuidatabase.com, 도감 · 캐릭터 목록 · 아이템 화면 추천) · Interface In Game (interfaceingame.com, 모바일 게임 많음)
+- 앱 화면: Mobbin (mobbin.com, 기능별 검색 · 일부 유료) · Dribbble · Behance (분위기 참고용)
+- 기준: Apple Human Interface Guidelines (누르는 칸 44pt) · Material Design 3 (m3.material.io)
+- 사용자가 캡처에 「이 부분」 표시해서 보내 주면 가져올 것 정리
