@@ -11,7 +11,9 @@ const POS_X={1:230,2:560,3:960,4:1360,5:1690};
 const bgURL=p=>ART+'images/avg/'+p+'.webp';
 const charName=p=>/^prof_[fm]_avg$/.test(p)?(profGender()==='m'?'prof_m_avg':'prof_f_avg'):p;
 // 스토리 몸 그림이 빈 껍데기(다른 그림을 가리킴)인 인형: 실제로 얹히는 그림 (그림 맞추기로 확인)
-const BODY_ALIAS={octogen_avg:'octogen_p2'};
+const BODY_ALIAS={octogen_avg:'octogen_p2',max2_avg:'max'};
+// v1.9.48 max2 = 흑백 얼굴만 있는 맥스 → 기본 스탠딩 1번 몸을 흑백 · 조금 어둡게 (얼굴도 같이)
+const BODY_TINT={max2_avg:'grayscale(1) brightness(.85)'};
 const charURL=p=>{p=charName(p);p=BODY_ALIAS[p]||p;return ART+'character/'+p+'/lpic_'+p+'/lpic_'+p+'.webp'};
 // v1.9.38 표정: data/avg_face.json = 이름 → [x, y, 크기, 몸 그림 가로, 세로] (몸 그림 안 얼굴 자리, 그림 맞춰 찾은 값)
 let FACE=null;const faceLoad=()=>FACE?Promise.resolve(FACE):fetch(new URL('/data/avg_face.json',location.origin).href).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>FACE=j);
@@ -113,7 +115,7 @@ function node(id,hint){let o=S.imgs.get(id);if(o)return o;
   w.classList.add('miss');w.dataset.name=path.replace(/_avg$/,'');soloFace(S.imgs.get(id))};w.style.zIndex=String(100+(id%100))}
  let fit=null,face=null;if(isBg)w.append(im);else{fit=el('div','avg-fit');face=new Image();face.className='avg-face';face.alt='';face.hidden=true;fit.append(im,face);w.append(fit)}
  (isBg?S.bg:S.cl).append(w);
- o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
+ o={id,isBg,w,path,im,fit,face,faceId:0,name:isBg?'':charName(def.imgPathBoy&&profGender()==='m'?def.imgPathBoy:path),avgName:isBg?'':charName(path),alpha:0,posId:3,dark:false,scale:1,pos:[0,0],flip:false};S.imgs.set(id,o);if(!isBg&&BODY_TINT[o.name])fit.style.filter=BODY_TINT[o.name];if(!isBg){layoutChar(o);im.addEventListener('load',()=>layoutChar(o))}apply(o,0);void w.offsetWidth;return o}
 function apply(o,dur){const w=o.w;
  if(o.isVid){if(o.alpha>0.01){if(o.v.paused)o.v.play().catch(()=>{})}else if(!dur)o.v.pause()}
  // 번쩍임(번개)은 광과민성 때문에 검정으로 · 최대 70% · 0.25초보다 빠르게 안 바뀜 (움직임 줄이기 켜면 30%)

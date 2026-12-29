@@ -2818,7 +2818,7 @@ function ultZoom(src){const ov=el('div','ult-zoom');ov.setAttribute('role','dial
  const close=()=>{ov.classList.add('out');document.removeEventListener('keydown',key);setTimeout(()=>ov.remove(),180)};const key=e=>{if(e.key==='Escape')close()};
  ov.onclick=close;x.onclick=e=>{e.stopPropagation();close()};v.onclick=e=>{e.stopPropagation();v.paused?v.play().catch(()=>{}):v.pause()};
  document.addEventListener('keydown',key);ov.append(v,x);document.body.append(ov);v.play().catch(()=>{})}
-const ULT_SKIN=['ultskill1001_persicaria_anniversary',/* 'ultskill1001_persicaria_christmas' — 게임 파일 내용이 크로크 궁극기라 뺌 (v1.9.31) */'ultskill1018_florence_christmas','ultskill1037_hubble_dress','ultskill1071_persicaria_species_newyear'];
+const ULT_SKIN=['ultskill1001_persicaria_anniversary',/* 'ultskill1001_persicaria_christmas'(고요한 밤의 선물) — 이 스킨은 전용 궁극기 컷씬이 없음(사용자 확인 2026-12-28). 파일 내용은 크로크 것이라 뺌 */'ultskill1018_florence_christmas','ultskill1037_hubble_dress','ultskill1071_persicaria_species_newyear'];
 const SKILL_TYPE={1:'자동',2:'패시브',3:'궁극기'},SKILL_ORDER={2:0,1:1,3:2};
 const TERM_TONE={1:'green',2:'red',3:'orange'};
 let skillLv=get('skillLv','max');
