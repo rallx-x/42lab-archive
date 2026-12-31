@@ -386,8 +386,8 @@ const D=[
 ['회차를 먼저 열어 주세요','先に話を開いてください','Open an episode first','請先開啟章節','请先打开章节'],
 ['1부','第1部','Part 1','第一部','第一部'],
 ['2부','第2部','Part 2','第二部','第二部'],
-['점진회절','漸進回折','Progressive Diffraction','漸進繞射','渐进绕射'],
-['부정 본격전','不正本格戦','Irregular Offensive','不正本格戰','不正本格战'],
+['점진 회절','回析漸進','Progressive Diffraction','漸進衍射','渐进衍射'], // v1.9.51 게임 sector_sector_map 이름 (5개 서버)
+['부정 본격전','真性不定','Static Iteration','不定本徵','不定本征'],
 ['개 챕터','章','chapters','章','章'],
 ['연출 보기 설정','演出設定','Replay settings','演出設定','演出设置'],
 ['대사 속 교수 모습과 호칭','会話内の教授の姿と呼び方','How the Professor appears in dialogue','對話中教授的形象與稱呼','对话中教授的形象与称呼'],

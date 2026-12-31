@@ -230,8 +230,8 @@ async function restoreRoute(){
 function shelfFor(g){const v=g.shelf;return typeof v==='string'&&v.trim()?v.trim():null}
 // v0.9.15 전체 기록: 메인 · 전속 · 이벤트 · 그 외 4칸 (제목 옆 ▶ 로 접고 펼침, 이 창에서만 기억)
 const allFold=new Set();
-// v1.9.38 메인 스토리 1부 · 2부 (사용자 정리): 1부 점진회절 00~06 · 2부 부정 본격전 07~15
-const MAIN_PARTS=[['1부','점진회절',n=>n<7],['2부','부정 본격전',n=>n>=7]];
+// v1.9.38 메인 스토리 1부 · 2부 (사용자 정리): 1부 점진 회절(게임 표기) 00~06 · 2부 부정 본격전 07~15
+const MAIN_PARTS=[['1부','점진 회절',n=>n<7],['2부','부정 본격전',n=>n>=7]];
 function mainPartGrid(list,makeCard){
  const wrap=el('div','main-parts');let i=0;
  for(const [no,name,test] of MAIN_PARTS){
@@ -2210,7 +2210,7 @@ function techGift(b,D){openInfo({title:b.name,items:[]});const body=$('#infoBody
  const top=el('div','tech-pop-top');const bx=el('span','tech-gift-box big');bx.append(el('span','','🎁'));const tt=el('div','');tt.append(el('strong','',b.name),el('span','tech-pop-lv',L('미개방')+' → '+L('수령함')));top.append(bx,tt);body.append(top);
  if(b.intro)body.append(el('p','tech-pop-desc',cleanTags(b.intro)));
  const nd=b.levels[0]?.need||[];if(nd.length){const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('해금 조건')));const m=el('div','oa-needs');for(const x of nd)m.append(el('span','oa-need',x));r.append(m);body.append(r)}
- const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('보상')));r.append(el('span','tech-pop-none',L('보상 목록(석영가루 · 디그코인 등)은 게임 데이터에서 찾는 중이에요.')));body.append(r);
+ const r=el('div','tech-pop-row');r.append(el('b','tech-pop-n',L('보상')));{const rw=b.levels[0]?.reward;if(rw&&Object.keys(rw).length)r.append(techCostChips(rw,D));else r.append(el('span','tech-pop-none','-'))}body.append(r); /* v1.9.51 보상 = oasis_building_level.reward */
  const tg=el('button','tech-claim-btn');tg.type='button';const sync=()=>{const on=eaClaimed.has(b.id);tg.classList.toggle('on',on);tg.textContent=L(on?'✓ 수령 완료 (누르면 취소)':'수령하기');st.textContent=L(on?'수령 완료':'미수령')};
  const st=top.querySelector('.tech-pop-lv');tg.onclick=()=>{eaToggle(b.id);sync()};sync();body.append(tg,el('p','tech-claim-note',L('받음 표시는 이 브라우저에만 저장돼요.')))}
 async function showTech({push=true,cat=null}={}){
