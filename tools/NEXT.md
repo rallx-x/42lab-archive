@@ -521,3 +521,4 @@
 - 게임 설정 표: event(글 1,261 · 실제 1,208) · event_choice(선택지 2,149) · event_random · event_replace_txt 등. CN · TW configs 에서 확인 (운디네 장면은 event_txt 에 바로 안 나옴 → 선택지 / 바꿔 끼우는 글 표 쪽)
 - 하려면: 서버별 configs.ab 필요 (KR + JP · EN 은 사용자가 클라이언트 다시 받아야 함, CN · TW 는 받아 둔 것 있음 D:\pnc-ref\01_extract\fixed\)
 - 모양 안: 기록 > 「탐색 이벤트」 — 글 → 선택지 → 결과, 인형 나오는 이벤트는 인형 정보에서 이어 주기
+- 위치 · 분류: event 표 자체엔 없음 (event_tag 0 · 2 가 대부분 = 종류 표시 정도). 어느 맵 · 섹터에서 나오는지는 맵 · 스테이지 데이터를 따로 추적해야 함(configs 밖일 수도). 안 되면 번호대 · 등장 인형 · 글 내용으로 묶기
