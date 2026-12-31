@@ -10,7 +10,10 @@ sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..','client_extract'))
 import cfg
 from vm import clean
 LANG=sys.argv[1];C=os.environ['CFG'];ROOT=os.path.join(os.path.dirname(__file__),'..','..')
-W={'zh':dict(shelf='关卡记录',common='通用事件',stage='关卡',opt='选项',opts='选项一览',ev='事件',note='探索地图中「异常区域」等事件的文本与选项。按扇区整理，不含具体地图位置。'),
+W={'ko':dict(shelf='스테이지 로그',common='공통 이벤트',stage='스테이지',opt='선택지',opts='선택지 목록',ev='이벤트',note='탐색 지도 「이상 구역」 등에서 나오는 이벤트 글과 선택지. 구역별로 정리했고, 지도 위 정확한 위치는 없음.'),
+   'ja':dict(shelf='ステージログ',common='共通イベント',stage='ステージ',opt='選択肢',opts='選択肢一覧',ev='イベント',note='探索マップの「異常エリア」などで発生するイベントの文章と選択肢。セクター別に整理（マップ上の位置は含まない）。'),
+   'en':dict(shelf='Stage Log',common='Common Events',stage='Stage',opt='Option',opts='Options',ev='Event',note='Event text and options from exploration maps (e.g. Anomaly nodes), sorted by sector. Exact map positions are not included.'),
+   'zh':dict(shelf='关卡记录',common='通用事件',stage='关卡',opt='选项',opts='选项一览',ev='事件',note='探索地图中「异常区域」等事件的文本与选项。按扇区整理，不含具体地图位置。'),
    'tw':dict(shelf='關卡記錄',common='通用事件',stage='關卡',opt='選項',opts='選項一覽',ev='事件',note='探索地圖中「異常區域」等事件的文字與選項。依扇區整理，不含具體地圖位置。')}[LANG]
 L=cfg.loc()
 def T(v):
@@ -26,7 +29,7 @@ for k,c in ch.items():
 stname={}
 for s in sa.values():
     if s.get('set_place') and s.get('name') and s['set_place'] not in stname:stname[s['set_place']]=tidy(T(s['name']) or s['name'])
-def bad(t):return not t or t in('废弃','廢棄')
+def bad(t):return not t or t in('废弃','廢棄','폐기','廃棄','Discarded','Abandoned')
 def ctext(c,t):
     ex=tidy(T(c.get('exDescribe')));return t+(' '+ex if ex and ex not in t else '')
 def entries_common():
