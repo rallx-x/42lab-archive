@@ -535,3 +535,10 @@
   - 섹터 이름 7개 · 전략 총괄(战略总览 CN 에 있음) 은 이미 맞음
   - 지도 위치 · 이벤트 ↔ 선택지 짝: configs 에 없음 확인 (exploration_function_pool = 함수 카드 풀). 남은 후보 = luascripts.ab(게임 동작 스크립트, KR 12MB) — 없으면 서버에서 정해지는 것
 - 2026-12-31 CN luascripts.ab 확인 (scratchpad 에만): 탐색 이벤트 방은 서버가 보내 줌 — DynEpRoomData.InitEventAndRecoveryRoomData 가 서버 메시지의 eventGroup(eMsgEventId · choiceDatalist)로 이벤트와 선택지를 정함. 클라이언트 파일에는 짝 · 지도 위치 없음 → 더 찾지 않기
+
+## 💾 세이브 (2027-01-01) — 중섭 통신 기록으로 탐색 이벤트 짝 찾기 (사용자: 오후에 이어서)
+- 정정: 게임은 아직 서비스 중 (섭종 아님)
+- 사용자 결정: 계정 정지 위험 감수, 중섭(CN)으로. LD플레이어에 중섭 재설치 중 — 새해 0시 인터넷 몰림으로 리소스 다운로드 실패(下载资源失败) → 오후에 다시
+- 방법: LD플레이어 안 PCAPdroid (대상 앱 = 云图计划만 · 덤프 모드 PCAP 파일 · TLS 복호화 끔) → 탐색 이벤트 칸 2~3개 + 선택지 → .pcap 을 공유 폴더로 꺼내 업로드. 데이터 받는 동안은 PCAPdroid 끄기
+- 내가 할 일: pcap 에서 게임 TCP 메시지 찾기 → 암호화 여부 확인. 평문이면 luascripts 의 protobuf 설계도(NetworkProto · *.pb.bytes)로 이벤트 방 메시지(eventGroup: eMsgEventId · choiceDatalist, 방 위치) 풀기 → 스테이지 로그에 정확한 짝 넣기. 암호화면 멈추고 캡처 방식(+ 번호 순서 추정)으로
+- 받은 pcap · luascripts 는 scratchpad 에만 (로그인 정보 섞일 수 있음 — 저장소에 절대 안 올림)
