@@ -534,3 +534,4 @@
   - 1부 · 2부 이름 = 게임 sector_sector_map: 점진 회절(띄어쓰기) / 回析漸進 · 真性不定 / Progressive Diffraction · Static Iteration / 漸進衍射 · 不定本徵 / 渐进衍射 · 不定本征 (CN 에는 3부 「朝光往始」도 있음)
   - 섹터 이름 7개 · 전략 총괄(战略总览 CN 에 있음) 은 이미 맞음
   - 지도 위치 · 이벤트 ↔ 선택지 짝: configs 에 없음 확인 (exploration_function_pool = 함수 카드 풀). 남은 후보 = luascripts.ab(게임 동작 스크립트, KR 12MB) — 없으면 서버에서 정해지는 것
+- 2026-12-31 CN luascripts.ab 확인 (scratchpad 에만): 탐색 이벤트 방은 서버가 보내 줌 — DynEpRoomData.InitEventAndRecoveryRoomData 가 서버 메시지의 eventGroup(eMsgEventId · choiceDatalist)로 이벤트와 선택지를 정함. 클라이언트 파일에는 짝 · 지도 위치 없음 → 더 찾지 않기
