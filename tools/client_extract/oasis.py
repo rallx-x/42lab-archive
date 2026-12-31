@@ -91,6 +91,9 @@ def main():
                     continue
                 g = lambda f: clean(row[f]) if f in row else clean(dflt.get(f))
                 ids, nums = g('consumeIds') or {}, g('consumeNums') or {}
+                # v1.9.51 전자대항 「~-수위」 줄은 consumeIds 가 표의 기본값(1601 수위 샘플 변수)이라 줄에 없음 → 채움 (나머지 직군은 줄마다 1602~1605 가 적혀 있음)
+                if nums and not ids and 3000 <= bid < 4000:
+                    ids = {'1': 1601}
                 cost = {str(i): nums.get(j) for j, i in ids.items() if nums.get(j)}
                 used.update(cost)
                 # 효과 글: 그 줄에 직접 적힌 custom_logic 만 (기본값으로 물려받은 글은 레벨마다 같아서 뺌)
@@ -102,7 +105,13 @@ def main():
                 fx = [x for x in (fx_text(lg[j], pa.get(j), pb.get(j), pc.get(j)) for j in sorted(lg)) if x and x[0] and '%s' not in x[0] + x[1] and 'None' not in x[0]]  # 틀이 다 안 채워지면 뺌
                 used.update(v['item'] for v in vals)
                 need = cond(g('pre_condition') or {}, g('pre_para1') or {}, g('pre_para2') or {})
-                levels.append({'lv': lv, 'cost': cost, 'effect': [e for e in eff if e], 'vals': vals, 'fx': fx, 'need': need})
+                # v1.9.51 보상 상자(전자대항 「방정식 확장 피드백」 등): reward = {아이템: 개수}
+                rw = {str(k): v for k, v in (g('reward') or {}).items() if v}
+                used.update(rw)
+                lvd = {'lv': lv, 'cost': cost, 'effect': [e for e in eff if e], 'vals': vals, 'fx': fx, 'need': need}
+                if rw:
+                    lvd['reward'] = rw
+                levels.append(lvd)
             icon = b.get('icon_res') or ''
             buildings.append({'id': bid, 'name': T(b.get('name')), 'en': b.get('name_en') or '', 'intro': T(b.get('intro')), 'long': T(b.get('intro_long')),
                               'company': b.get('enterprise') or '', 'kind': 'oasis' if icon.startswith('OasisBul') else 'sector',
