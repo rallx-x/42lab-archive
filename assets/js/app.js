@@ -702,7 +702,14 @@ function renderLanding(host){
  // 생일 달력 (PC만)
  const cal=landingCard('home-birthday','생일');renderBirthday(cal);
  // v1.9.7 픽업 일정은 따로 한 칸 (홈 아래: 픽업 일정 | 생일 → 공지)
- const pick=landingCard('home-pickup','픽업 일정');renderGacha(pick);pick.append(el('p','cal-note','매일 오전 5시(KST)에 갱신됩니다.'));
+ const pick=landingCard('home-pickup','픽업 일정');
+ // v1.9.52 모바일: 픽업 일정 칸 위에 「픽업 일정 | 생일」 전환 (PC 는 생일 칸이 따로 있어 전환 숨김)
+ {const pb=el('div','pick-pane'),bb=el('div','pick-pane bday-pane');bb.hidden=true;renderGacha(pb);pb.append(el('p','cal-note','매일 오전 5시(KST)에 갱신됩니다.'));
+  const sw=el('div','pick-switch');const h2=pick.querySelector('.home-card-head h2');
+  const mk=(k,t)=>{const b=el('button','pick-sw-btn',L(t));b.type='button';b.dataset.k=k;b.onclick=()=>{set('homePickTab',k);paint()};return b};
+  sw.append(mk('pick','픽업 일정'),mk('bday','생일'));pick.querySelector('.home-card-head').append(sw);
+  const paint=()=>{const k=get('homePickTab','pick');pb.hidden=k==='bday';bb.hidden=k!=='bday';pick.classList.toggle('show-bday',k==='bday');if(h2)h2.textContent=L(k==='bday'?'생일':'픽업 일정');sw.querySelectorAll('.pick-sw-btn').forEach(b=>b.classList.toggle('on',b.dataset.k===k));if(k==='bday'&&!bb.childElementCount)renderBirthday(bb)};
+  pick.append(pb,bb);paint()}
  // 외부 URL · 피드백 · 연락처 (PC만) — 한 칸에서 ‹ › 로 쪽 넘김 (v0.12.21)
  const side=el('div','home-side');
  const sites=el('div','home-page');
